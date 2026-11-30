@@ -5054,6 +5054,26 @@ window.__hxAfter=function(sec){ var hx=document.getElementById('hx'); if(!hx||!D
   var _r=render; render=function(){ var o=_r.apply(this,arguments); apply(); return o; };
   document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('#week .day')) setTimeout(apply,0); });
 })();
+
+/* ===== 30.11.26 (אביאל, לאון: "לא נוח לי עם הסליידים, תשים לי כרשימה"): תצוגת רשימה לאפשרויות בתפריט.
+   ברירת מחדל מהשרת (D.menuList / P.menuList, אביאל מדליק למתאמן), והמתאמן יכול להחליף בעצמו בכפתור מעל התפריט (נשמר בטלפון) ===== */
+(function(){ var st=document.createElement('style'); st.textContent=
+  'body.mlist .mgal{flex-direction:column;overflow:visible;scroll-snap-type:none;margin:0;padding:2px 0 4px;gap:8px}'+
+  'body.mlist .mgc{flex:none;min-height:0;flex-direction:row;align-items:center;gap:10px;padding:12px 14px;border-radius:14px}'+
+  'body.mlist .mgc .mgt{flex:1;font-size:15px;padding-inline-end:28px}body.mlist .mgc small{display:none}body.mlist .mgc.on small{display:inline}'+
+  'body.mlist .mgc .mgk{top:50%;transform:translateY(-50%)}body.mlist .mgalhint{display:none}'+
+  '#mlTog{display:flex;justify-content:flex-end;gap:6px;margin:0 0 10px}#mlTog button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:0;background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}'+
+  '#mlTog button[aria-pressed="true"]{color:var(--text);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--gold-d,#8a6d35)}#mlTog button:focus-visible{outline:2px solid var(--gold,#d6b066);outline-offset:2px}';
+  document.head.appendChild(st);
+  function pref(){ try{ var v=localStorage.getItem('aviel_menu_list'); if(v==='1') return true; if(v==='0') return false; }catch(e){}
+    return !!((typeof D!=='undefined'&&D&&D.menuList)||(typeof P!=='undefined'&&P&&P.menuList)); }
+  function apply(){ var on=pref(); document.body.classList.toggle('mlist',on); var box=document.getElementById('menuBox'); if(!box) return;
+    var t=document.getElementById('mlTog'); if(!t){ t=document.createElement('div'); t.id='mlTog'; t.innerHTML='<button type="button" data-v="1">רשימה</button><button type="button" data-v="0">החלקה</button>'; box.parentNode.insertBefore(t,box);
+      t.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; try{ localStorage.setItem('aviel_menu_list',b.dataset.v); }catch(x){} apply(); }); }
+    [].forEach.call(t.children,function(b){ b.setAttribute('aria-pressed',String((b.dataset.v==='1')===on)); }); }
+  if(typeof renderMenu==='function'){ var _rm=renderMenu; renderMenu=function(){ var r=_rm.apply(this,arguments); try{ apply(); }catch(e){} return r; }; }
+  try{ apply(); }catch(e){}
+})();
 </script>
 <script>
 (function(){ var b=document.getElementById('thBtn'); if(!b) return;
