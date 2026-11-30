@@ -5074,6 +5074,36 @@ window.__hxAfter=function(sec){ var hx=document.getElementById('hx'); if(!hx||!D
   if(typeof renderMenu==='function'){ var _rm=renderMenu; renderMenu=function(){ var r=_rm.apply(this,arguments); try{ apply(); }catch(e){} return r; }; }
   try{ apply(); }catch(e){}
 })();
+
+/* ===== 1.12.26 (אביאל בחר "נטישה שקטה"): 5 מתאמנים נכנסים ולא רושמים כלום. מ-13:00, אם היום אין ביומן אף פריט — כרטיס אחד בבית "איך עובר היום?"
+   עם לחיצה אחת: "לפי התפריט עד עכשיו" רושם את הארוחות שהיו אמורות להיות עד השעה הזו (כמו "אכלתי" בתפריט, עם השומר מכפילויות),
+   "לא ממש" פותח את היומן לרישום מהיר, "התאמנתי" פותח את האימון. מוסתר אחרי בחירה או "לא עכשיו" (נשמר בטלפון להיום) ===== */
+(function(){ var st=document.createElement('style'); st.textContent=
+  '#qday{margin:0 0 12px;padding:14px 16px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}#qday b{display:block;font-size:16px;margin-bottom:10px}'+
+  '#qday .qb{display:grid;gap:8px}#qday button{font:inherit;font-size:14.5px;padding:11px 12px;border-radius:12px;border:0;background:var(--panel2);color:var(--text);text-align:start;cursor:pointer}'+
+  '#qday button.qx{background:transparent;color:var(--mute);font-size:13px;padding:6px 0 0;text-align:center}#qday button:focus-visible{outline:2px solid var(--gold,#d6b066);outline-offset:2px}';
+  document.head.appendChild(st);
+  var K='aviel_qday_'+TODAY;
+  function items(){ return (typeof FDAY!=='undefined'&&FDAY&&FDAY.d===TODAY&&FDAY.items)||null; }
+  function due(){ var M=typeof P!=='undefined'&&P&&P.menu, h=new Date().getHours(); if(!M||!M.blocks||(P.mode==='ערכים')||typeof mealVals!=='function') return [];
+    return M.blocks.filter(function(b){ var t=b.title||''; if(!mealVals(b)||/לפני אימון|חופשי|תוספת/.test(t)) return false; var m=t.match(/(\d{1,2}):\d{2}/); if(m) return +m[1]<=h;
+      return /בוקר/.test(t)?h>=11:/צהר/.test(t)?h>=15:/ביניים/.test(t)?h>=17:/ערב|לילה/.test(t)?h>=21:false; }); }
+  function hide(){ try{ localStorage.setItem(K,'1'); }catch(e){} var c=document.getElementById('qday'); if(c) c.remove(); }
+  function mount(){ try{ if(new Date().getHours()<13) return; try{ if(localStorage.getItem(K)) return; }catch(e){}
+    var it=items(); if(!it||it.length) { var o=document.getElementById('qday'); if(o&&it&&it.length) o.remove(); return; }
+    var hx=document.getElementById('hx'); if(!hx||document.getElementById('qday')) return; var D2=due();
+    var c=document.createElement('div'); c.id='qday'; c.innerHTML='<b>איך עובר היום?</b><div class="qb">'+(D2.length?'<button type="button" data-q="menu">אכלתי לפי התפריט עד עכשיו</button>':'')+
+      '<button type="button" data-q="food">לא ממש, ארשום מה אכלתי</button><button type="button" data-q="train">התאמנתי היום</button><button type="button" class="qx" data-q="x">לא עכשיו</button></div>';
+    hx.insertAdjacentElement('afterend',c);
+    c.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var q=b.dataset.q; hide();
+      if(q==='menu'){ var L=due(), n=0; L.forEach(function(bl){ var v=mealVals(bl), ml=/בוקר/.test(bl.title)?'בוקר':/צהר/.test(bl.title)?'צהריים':/ערב|לילה/.test(bl.title)?'ערב':'ביניים';
+          api('food',{f:bl.title+' (מהתפריט)',g:0,k:v.k,p:v.p||0,c:v.c||0,fat:v.fat||0,m:ml}).then(function(r){ FDAY=r; if(typeof renderFood==='function') renderFood(); }).catch(function(){}); n+=v.k||0; });
+        toast('נרשם ביומן: '+L.length+(L.length===1?' ארוחה':' ארוחות')+', כ-'+n+' קק״ל'); }
+      else if(q==='food') show('food'); else if(q==='train') show('train'); }); }catch(e){} }
+  if(typeof render==='function'){ var _r=render; render=function(){ var o=_r.apply(this,arguments); setTimeout(mount,0); return o; }; }
+  if(typeof renderFood==='function'){ var _f=renderFood; renderFood=function(){ var o=_f.apply(this,arguments); setTimeout(mount,0); return o; }; }
+  setTimeout(function(){ if(!items()&&typeof api==='function') api('foodday',{}).then(function(r){ FDAY=r; mount(); }).catch(function(){}); },1500);
+})();
 </script>
 <script>
 (function(){ var b=document.getElementById('thBtn'); if(!b) return;
