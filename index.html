@@ -2085,6 +2085,8 @@ function trkGoalHtml(){ var d=D||{}, rows=trkRows().filter(function(r){ return r
     h+='<div class="tgoal"><div class="row"><b>'+(up?'עלייה ל-':'ירידה ל-')+goal+' ק״ג</b><button type="button" class="linkbtn" id="trkGoal">שינוי</button></div><div class="tbar"><i style="width:'+pc+'%"></i><span class="tknob" style="right:'+pc+'%"></span></div><div class="tends"><span class="num">'+start+' ק״ג</span><b class="num">'+pc+'%</b><span class="num">'+goal+' ק״ג</span></div><div class="tnote">'+(pc>=100?'הגעת ליעד. עכשיו שומרים.':'עברת '+Math.abs(Math.round((start-cur)*10)/10)+' ק״ג מתוך '+Math.abs(Math.round((start-goal)*10)/10)+'. נשארו '+Math.abs(Math.round((cur-goal)*10)/10)+'.')+'</div></div>'; }
   else h+='<div class="tgoal"><div class="row"><b>היעד שלך</b><button type="button" class="linkbtn" id="trkGoal">הגדרת יעד משקל</button></div><div class="tnote">אביאל יגדיר כאן את היעד שלך, ותראו כמה אחוז מהדרך כבר עשית.</div></div>';
   /* 1.11.26 (אביאל): "שקילות החודש 1/1" ב-1 לחודש לא אמר כלום. עכשיו 7 הימים האחרונים מול יעד של 5 שקילות */
+  /* 30.11.26 (אביאל, שני): מתאמן/ת עם יום שקילה קבוע (weighDow) — שקילה אחת בשבוע, לא 5 */
+  if(typeof D!=='undefined'&&D&&D.weighDow!=null){ var w7=trkYmd(new Date(Date.now()-6*864e5)), n7=rows.filter(function(r){ return r.k>=w7; }).length; h+='<div class="tgoal"><div class="row"><b>שקילה שבועית</b><b class="num'+(n7?' tok':'')+'">'+Math.min(n7,1)+'/1</b></div><div class="tnote">נשקלים פעם בשבוע, ביום '+['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'][D.weighDow]+' בבוקר.</div></div>'; return h; }
   var now=new Date(), s7=trkYmd(new Date(now.getTime()-6*864e5)), n=rows.filter(function(r){ return r.k>=s7; }).length, ap=Math.min(100,Math.round(n/5*100));
   h+='<div class="tgoal"><div class="row"><b>שקילות ב-7 ימים</b><b class="num'+(n>=5?' tok':'')+'">'+Math.min(n,5)+'/5</b></div><div class="tbar ok"><i style="width:'+ap+'%"></i></div><div class="tnote">'+(n>=5?'התמדה מצוינת. ככה הממוצע אמין.':'עוד '+(5-n)+(5-n===1?' שקילה':' שקילות')+' השבוע, ו-5 בשבוע נותנות ממוצע אמין.')+'</div></div>';
   return h; }
@@ -5042,6 +5044,16 @@ window.__hxAfter=function(sec){ var hx=document.getElementById('hx'); if(!hx||!D
 (function(){ try{ var st=document.createElement('style'); st.textContent='#hx ~ #wkStrip, body.hxon #wkStrip{display:none!important}'; document.head.appendChild(st);
   var mark=function(){ document.body.classList.toggle('hxon', !!document.getElementById('hx')); };
   mark(); new MutationObserver(function(){ mark(); var s=document.getElementById('wkStrip'); if(s&&document.getElementById('hx')) s.hidden=true; }).observe(document.getElementById('stack')||document.body,{childList:true}); }catch(e){} })();
+
+/* ===== 30.11.26 (אביאל, שני: "שונאת לעלות על המשקל כל יום"): יום שקילה קבוע. D.weighDow (0=ראשון … 4=חמישי) מהשרת.
+   בשאר הימים אין שדה משקל בבית, רק שורה שאומרת מתי השקילה הבאה. השלמה של יום קודם (לחיצה על יום בשורת השבוע) נשארת ===== */
+(function(){ var DN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+  function apply(){ try{ var f=document.getElementById('wForm'); if(!f||typeof D==='undefined'||!D) return; var wd=D.weighDow, off=(wd!=null&&new Date().getDay()!==+wd);
+    var picked=document.querySelector('#week .day.wpick'); if(picked) off=false; f.hidden=off;
+    var n=document.getElementById('wWeekly'); if(off){ if(!n){ n=document.createElement('div'); n.id='wWeekly'; n.className='sub'; n.style.marginTop='8px'; f.after(n); } n.textContent='השקילה הבאה ביום '+DN[+wd]+' בבוקר, לפני אוכל ושתייה'; } else if(n) n.remove(); }catch(e){} }
+  var _r=render; render=function(){ var o=_r.apply(this,arguments); apply(); return o; };
+  document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('#week .day')) setTimeout(apply,0); });
+})();
 </script>
 <script>
 (function(){ var b=document.getElementById('thBtn'); if(!b) return;
