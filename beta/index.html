@@ -1365,10 +1365,10 @@ function scanStart(){ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUse
 function onCode(code){ code=String(code||'').replace(/\D/g,''); if(!code) return; scanStop(); try{ if(navigator.vibrate) navigator.vibrate(60); }catch(e){}
   var nz=function(c){ return String(c||'').replace(/^0+/,''); }, ex=EXTRA.filter(function(f){ return f.code&&nz(f.code)===nz(code); })[0]; /* ברקוד שמתחיל ב-0 נשמר בגיליון בלי האפס */ if(ex){ pickExtra(ex); toast('נמצא במאגר של אביאל'); return; }
   toast('מחפש את הברקוד…');
-  fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,product_name_he,brands,nutriments,serving_quantity').then(function(r){ return r.json(); }).then(function(j){
-    var p=j&&j.status===1&&j.product, n=(p&&p.nutriments)||{}; var k=+n['energy-kcal_100g']||0, pr=+n.proteins_100g||0, c=+n.carbohydrates_100g||0, fat=+n.fat_100g||0;
+  fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,product_name_he,product_name_en,brands,nutriments,serving_quantity').then(function(r){ return r.json(); }).then(function(j){
+    var p=j&&j.status===1&&j.product, n=(p&&p.nutriments)||{}; var k=+n['energy-kcal_100g']||Math.round((+n['energy-kj_100g']||+n.energy_100g||0)/4.184)||0, pr=+n.proteins_100g||0, c=+n.carbohydrates_100g||0, fat=+n.fat_100g||0;
     if(!p||(!k&&!pr&&!c&&!fat)){ showLabel(code,''); return; }
-    var it={code:code, name:String(p.product_name_he||p.product_name||('מוצר '+code)).slice(0,80), brand:String(p.brands||'').split(',')[0].trim(), k100:k, p:pr, c:c, fat:fat, g:Math.round(+p.serving_quantity)||100, ok:false};
+    var it={code:code, name:String(p.product_name_he||p.product_name||p.product_name_en||('מוצר '+code)).slice(0,80), brand:String(p.brands||'').split(',')[0].trim(), k100:k, p:pr, c:c, fat:fat, g:Math.round(+p.serving_quantity)||100, ok:false};
     pickExtra(it); toast('נמצא: '+it.name); api('foodsave',it).then(function(){ loadExtra(); }).catch(function(){});
   }).catch(function(){ showLabel(code,''); });
 }
@@ -3023,6 +3023,7 @@ var _renderTrain1=renderTrain; renderTrain=function(){
 /* ===== ברקוד שלא במאגר → קודם רמי לוי (ערכי התווית), ורק אז Open Food Facts / צילום תווית (29.10.26) ===== */
 var _onCodeRL=onCode; onCode=function(code){ code=String(code||'').replace(/\D/g,''); if(!code) return; var nz=function(c){ return String(c||'').replace(/^0+/,''); };
   if(EXTRA.some(function(f){ return f.code&&nz(f.code)===nz(code); })) return _onCodeRL(code);
+  if(code.length>=12&&nz(code).indexOf('729')!==0) return _onCodeRL(code); /* 7.12.26 (רותם בדובאי): ברקוד לא ישראלי לא מחכה לרמי לוי, ישר למאגר העולמי ואז לצילום תווית */
   scanStop(); toast('מחפש את הברקוד…');
   var done=false, t=setTimeout(function(){ if(!done){ done=true; _onCodeRL(code); } },9000);
   api('ramibar',{code:code}).then(function(it){ if(done) return; done=true; clearTimeout(t); if(it&&it.k100){ pickExtra(it); toast('נמצא: '+it.name); try{ loadExtra(); }catch(e){} } else _onCodeRL(code); })
@@ -3421,14 +3422,10 @@ window.addEventListener('click',function(e){ var b=e.target.closest&&e.target.cl
     '<button type="button" class="installbtn" id="osNow">להשלים עכשיו</button><button type="button" class="installbtn ghost" id="osNext" style="margin-top:8px">להזכיר לי באימון הבא</button><button type="button" class="linkbtn" id="osSkip" style="margin-top:6px">לא אספיק, לסיים בלי</button>');
   var fin=function(){ vClose(); FINOK=true; try{ b.click(); }finally{ FINOK=false; } };
   document.getElementById('osNow').onclick=function(){ vClose(); if(typeof fxGo==='function'&&!FXOFF) fxGo(L[0].j); else { var c=fxCards()[L[0].j]; if(c) c.scrollIntoView({behavior:'smooth',block:'start'}); } };
-  document.getElementById('osNext').onclick=function(){ lsSet('aviel_carry',{d:TODAY,day:DAY,items:L.filter(function(x){ return !x.part; }).map(function(x){ return {ex:x.ex,left:x.left}; })}); fin(); setTimeout(function(){ toast('אזכיר לך באימון הבא'); },500); };
+  document.getElementById('osNext').onclick=function(){ lsSet('aviel_carry',{d:TODAY,day:DAY,items:L.map(function(x){ return {ex:x.ex,left:x.left}; })}); fin(); setTimeout(function(){ toast('אזכיר לך באימון הבא'); },500); };
   document.getElementById('osSkip').onclick=fin; },true);
-/* באימון הבא: תזכורת למעלה עם מה שנשאר */
-var _renderTrainCarry=renderTrain; renderTrain=function(){ var r=_renderTrainCarry.apply(this,arguments); try{ var cr=ls('aviel_carry',null), box=document.getElementById('progBox'); if(!cr||!cr.items||!cr.items.length||cr.d===TODAY||!box||document.getElementById('carryCard')) return r;
-  var el=document.createElement('div'); el.id='carryCard'; el.className='card'; el.style.borderColor='var(--gold)';
-  el.innerHTML='<b>נשאר מהאימון הקודם</b><div class="exnote" style="margin:4px 0 8px">'+cr.items.map(function(x){ return esc(x.ex)+' · '+x.left+' סטים'; }).join('<br>')+'</div><div style="display:flex;gap:8px"><button type="button" class="installbtn" id="carryOk" style="flex:1">עשיתי</button><button type="button" class="linkbtn" id="carryNo">לא הפעם</button></div>';
-  box.insertBefore(el,box.firstChild); var x=function(){ try{ localStorage.removeItem('aviel_carry'); }catch(e){} el.remove(); };
-  document.getElementById('carryOk').onclick=function(){ x(); toast('מעולה, נסגר'); }; document.getElementById('carryNo').onclick=x; }catch(e){} return r; };
+/* באימון הבא: תזכורת למעלה עם מה שנשאר. 7.12.26 (שני: "אני לא רואה באימון את מה שחסר לי כדי להשלים"): גם תרגיל חלקי נכנס, וליד כל תרגיל כפתור שפותח אותו כדי לרשום את הסטים */
+/* הקוד עבר לסוף הקובץ (carryCardShow), כדי שירוץ אחרי מסך בחירת האימון */
 
 /* ===== 2.11.26 (אביאל, השראה מנוטריקל): "התאמנת N פעמים ב-7 הימים האחרונים" — מפת שרירים שעבדו השבוע + 7 ימים, כרטיס באימון ותמונה לסטורי ===== */
 function wkTrainData(){ var muOf={}, days={}, mus={}, now=new Date(), keys=[];
@@ -5104,6 +5101,25 @@ window.__hxAfter=function(sec){ var hx=document.getElementById('hx'); if(!hx||!D
   if(typeof renderFood==='function'){ var _f=renderFood; renderFood=function(){ var o=_f.apply(this,arguments); setTimeout(mount,0); return o; }; }
   setTimeout(function(){ if(!items()&&typeof api==='function') api('foodday',{}).then(function(r){ FDAY=r; mount(); }).catch(function(){}); },1500);
 })();
+
+/* ===== 7.12.26: תזכורת "נשאר מהאימון הקודם" — אחרונה בשרשרת, כדי שתופיע גם במסך בחירת האימון וגם בתוך האימון ===== */
+var CARRYBACK=null;
+var _renderTrainCarry=renderTrain; renderTrain=function(){ var r=_renderTrainCarry.apply(this,arguments); try{ var cr=ls('aviel_carry',null), box=document.getElementById('progBox'); if(!cr||!cr.items||!cr.items.length||cr.d===TODAY||!box||document.getElementById('carryCard')) return r;
+  var onDay=(DAY===cr.day&&CARRYBACK!=null);
+  var el=document.createElement('div'); el.id='carryCard'; el.className='card'; el.style.borderColor='var(--gold)';
+  el.innerHTML='<b>'+(onDay?'משלימים מהאימון הקודם':'נשאר מהאימון הקודם')+'</b><div style="margin:6px 0 8px">'+cr.items.map(function(x,k){ return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0"><span class="exnote" style="margin:0">'+esc(x.ex)+', '+(x.left>1?x.left+' סטים':'סט אחד')+'</span><button type="button" class="linkbtn" data-carry="'+k+'">לפתוח</button></div>'; }).join('')+'</div><div style="display:flex;gap:8px;align-items:center">'+(onDay?'<button type="button" class="installbtn" id="carryBack" style="flex:1">סיימתי, חזרה לאימון של היום</button>':'<button type="button" class="installbtn" id="carryOk" style="flex:1">השלמתי הכול</button>')+'<button type="button" class="linkbtn" id="carryNo">לא הפעם</button></div>';
+  box.insertBefore(el,box.firstChild);
+  var clear=function(){ try{ localStorage.removeItem('aviel_carry'); }catch(e){} };
+  var back=function(){ var b=CARRYBACK; CARRYBACK=null; if(b!=null){ DAY=b.day; SHOWALL=b.all; if(b.pick&&typeof PICK_ON!=='undefined'){ PICK_ON=true; PICK_FORCE=true; } renderTrain(); window.scrollTo(0,0); } else el.remove(); };
+  el.querySelectorAll('[data-carry]').forEach(function(bt){ bt.onclick=function(){ var it=cr.items[+bt.dataset.carry]; if(CARRYBACK==null) CARRYBACK={day:DAY,all:SHOWALL,pick:(typeof PICK_ON!=='undefined'&&PICK_ON)};
+    SHOWALL=true; DAY=cr.day; DAYSET=true; if(typeof PICK_ON!=='undefined'){ PICK_ON=false; PICK_FORCE=false; window.PICK_AT=Date.now(); } renderTrain(); var cards=fxCards(), j=-1; cards.forEach(function(c,q){ if(j<0&&((c.querySelector('.nm')||{}).textContent||'').trim()===it.ex) j=q; });
+    if(j<0){ toast('התרגיל כבר לא בתוכנית',1); return; } if(typeof fxGo==='function'&&!FXOFF) fxGo(j); else cards[j].scrollIntoView({behavior:'smooth',block:'start'}); }; });
+  var ok=document.getElementById('carryOk'), bk=document.getElementById('carryBack');
+  if(ok) ok.onclick=function(){ clear(); el.remove(); toast('מעולה, נסגר'); };
+  if(bk) bk.onclick=function(){ clear(); back(); toast('מעולה, נסגר'); };
+  document.getElementById('carryNo').onclick=function(){ clear(); back(); }; }catch(e){} return r; };
+/* 7.12.26: עד שתמונת התרגיל נטענת הופיע ריבוע לבן בוהק; עכשיו רקע כהה כמו שאר הכרטיס */
+(function(){ var st=document.createElement('style'); st.textContent='#progBox .card.ex .exthumb{background:var(--panel2)}#progBox .card.ex .exthumb img{background:var(--panel2)}'; document.head.appendChild(st); })();
 </script>
 <script>
 (function(){ var b=document.getElementById('thBtn'); if(!b) return;
