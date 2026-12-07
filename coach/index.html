@@ -581,6 +581,13 @@ function clFilters(){ var P=function(c){ return PU&&PU[c.name]; };
     ['end','לחידוש',function(c){ return c.daysLeft!=null&&c.daysLeft>=-30&&c.daysLeft<=14; }],
     ['sc','לפי ציון שבועי',function(c){ var p=P(c); return !!(p&&p.score!=null); }] /* 14 יום לפני הסוף עד סוף חודש החסד */].concat(tagFilters()); }
 document.addEventListener('click',function(e){ var b=e.target&&e.target.closest&&e.target.closest('[data-fcl]'); if(!b) return; FCL=FCL===b.dataset.fcl?'':b.dataset.fcl; renderClients(); });
+/* 7.12.26 (אביאל: "נראה לאחרונה מתחת לכל משתמש"): שורה מתחת לשם — מתי נכנס/ה לאפליקציה בפעם האחרונה, עם שעה. ירוק עד יום, כתום 2–4 ימים, אדום 5+ */
+function seenLine(c,p){ if(c.status&&c.status!=='פעיל') return ''; var sn=c.seen||{}; if(((typeof TAGS!=='undefined'&&TAGS[c.name])||[]).indexOf('בלי אפליקציה')>=0&&!sn.d) return '<div class="seenl">בלי אפליקציה</div>';
+  if(!sn.d) return '<div class="seenl bad">עוד לא נכנס/ה לאפליקציה</div>';
+  var t0=new Date(new Date().toDateString()), dd=Math.round((t0-new Date(sn.d+'T00:00:00'))/864e5), hm='';
+  if(sn.at){ var at=new Date(+sn.at); if(!isNaN(at)) hm=' ב-'+('0'+at.getHours()).slice(-2)+':'+('0'+at.getMinutes()).slice(-2); }
+  return '<div class="seenl '+(dd<=1?'ok':dd>=5?'bad':'mid')+'">נכנס/ה לאחרונה '+(dd<=0?'היום'+hm:dd===1?'אתמול'+hm:'לפני '+dd+' ימים')+'</div>'; }
+(function(){ var st=document.createElement('style'); st.textContent='.card.cl .seenl{font-size:12.5px;margin:2px 0 4px;color:var(--mute)}.card.cl .seenl.ok{color:var(--green)}.card.cl .seenl.mid{color:var(--orange)}.card.cl .seenl.bad{color:var(--red)}'; document.head.appendChild(st); })();
 /* השבוע במבט: שורה לכל מתאמן/ת — שקילות ב-7 ימים, ימי אימון מיום ראשון, צ׳ק-אין, כניסה אחרונה. ירוק = בסדר, אדום = דורש פנייה */
 function weekTable(list){ if(!PU) return ''; var dow=new Date().getDay(), t0=new Date(new Date().toDateString());
   var ago=function(p,n){ if(!p.app) return '<td class="mu">'+(MODE?'בלי אפליקציה':'<button class="qrc" data-appinv="'+esc(n)+'" aria-label="הזמנה לאפליקציה">הזמנה</button>')+'</td>'; if(!p.seen) return '<td class="bad">לא נכנס/ה</td>'; var g=Math.round((t0-new Date(p.seen+'T00:00:00'))/864e5); return '<td class="'+(g<=1?'ok':g>=5?'bad':'')+'">'+(g<=0?'היום':g===1?'אתמול':'לפני '+g+' ימים')+'</td>'; };
@@ -607,7 +614,7 @@ function renderClients(){
   h+='<div class="sec"><span>'+list.length+((FCL||q)?' מתוך '+active().length:'')+' פעילים</span><span>לחיצה פותחת פעולות</span></div>';
   h+=list.map(function(c){ var p=PU&&PU[c.name], tags=[]; (TAGS[c.name]||[]).forEach(function(t){ tags.push('<span class="tag ct">'+esc(t)+'</span>'); });
     if(p&&p.score!=null) tags.push('<span class="tag sc" title="ציון שבועי: שקילות, אימונים, כניסות, צ׳ק-אין">ציון '+p.score+'</span>');
-    try{ var sn=c.seen; if(sn){ var dd=sn.d?Math.round((new Date(new Date().toDateString())-new Date(sn.d+'T00:00:00'))/864e5):null; tags.push('<span class="tag" title="כניסה אחרונה לאפליקציה">'+(dd==null?'לא נכנס/ה לאפליקציה':dd<=0?'נכנס/ה היום':dd===1?'נכנס/ה אתמול':'נכנס/ה לפני '+dd+' ימים')+'</span>'); if(sn.mute) tags.push('<span class="tag">בלי התראות (לבקשתך)</span>'); else if(sn.d&&!sn.push) tags.push('<span class="tag" style="color:var(--orange)">לא הפעיל/ה התראות</span>'); } }catch(e){} /* 1.11.26 אביאל: "נכנס לאחרונה" */
+    try{ var sn=c.seen; if(sn){ if(sn.mute) tags.push('<span class="tag">בלי התראות (לבקשתך)</span>'); else if(sn.d&&!sn.push) tags.push('<span class="tag" style="color:var(--orange)">לא הפעיל/ה התראות</span>'); } }catch(e){} /* 1.11.26 אביאל: "נכנס לאחרונה" */
     if(p&&p.risk) tags.push('<span class="tag'+(p.risk.lvl==='red'?' r':p.risk.lvl==='yellow'?' w':' g')+'">'+(p.risk.lvl==='red'?'אדום':p.risk.lvl==='yellow'?'צהוב':'ירוק')+'</span>');
     if(p&&p.fend){ var fdl=Math.round((new Date(p.fend+'T00:00:00')-new Date(new Date().toDateString()))/864e5); if(fdl<0) tags.push('<span class="tag r">קובץ המעקב נגמר ב-'+p.fend.slice(8,10)+'/'+p.fend.slice(5,7)+'</span>'); else if(fdl<=7) tags.push('<span class="tag w">קובץ המעקב נגמר בעוד '+fdl+' ימים</span>'); }
     if(p&&!p.err){ if(p.never) tags.push('<span class="tag w">לא נשקל/ה</span>'); else if(p.gap>=3) tags.push('<span class="tag w">לא נשקל/ה '+p.gap+' ימים</span>');
@@ -617,7 +624,7 @@ function renderClients(){
     if(c.balance>0) tags.push('<span class="tag r money">יתרה '+c.balance.toLocaleString('he-IL')+' ₪</span>');
     if(c.daysLeft!=null&&c.daysLeft<=14&&c.daysLeft>=0) tags.push('<span class="tag">עוד '+c.daysLeft+' ימים</span>');
     var kg=p&&p.lastKg!=null?p.lastKg+(p.change!=null?'<small>'+(p.change>0?'+':'')+p.change+'</small>':''):'';
-    return '<div class="card cl'+(OPEN===c.name?' open':'')+'" data-c="'+esc(c.name)+'"><div class="row1"><span class="nm">'+esc(c.name)+'</span><span class="kg">'+kg+'</span></div>'+(PU?dots(p,c.goal):'')+'<div class="tags">'+tags.join('')+'</div>'+
+    return '<div class="card cl'+(OPEN===c.name?' open':'')+'" data-c="'+esc(c.name)+'"><div class="row1"><span class="nm">'+esc(c.name)+'</span><span class="kg">'+kg+'</span></div>'+seenLine(c,p)+(PU?dots(p,c.goal):'')+'<div class="tags">'+tags.join('')+'</div>'+
       '<div class="acts"><button class="btn p" data-card="'+esc(c.name)+'" style="width:100%;text-align:center">כרטיס מתאמן · משקל, הרמות, יומן אוכל</button><span class="lbl">הודעה מוכנה בוואטסאפ</span><button class="wa" data-wa="'+esc(c.name)+'" data-k="weigh">שקילה</button><button class="wa" data-wa="'+esc(c.name)+'" data-k="checkin">צ׳ק-אין</button><button class="wa" data-wa="'+esc(c.name)+'" data-k="meeting">פגישה</button>'+(c.balance>0?'<button class="wa" data-wa="'+esc(c.name)+'" data-k="payment">תשלום</button>':'')+(c.daysLeft!=null&&c.daysLeft<=30?'<button class="wa" data-wa="'+esc(c.name)+'" data-k="renew">חידוש</button>':'')+
       '<span class="lbl">'+((c.trackUrl||c.folderUrl)?(c.phone?'קבצים וטלפון':'קבצים'):'טלפון')+'</span>'+(c.trackUrl?'<a class="btn" href="'+esc(c.trackUrl)+'" target="_blank" rel="noopener">קובץ מעקב</a>':'')+(c.folderUrl?'<a class="btn" href="'+esc(c.folderUrl)+'" target="_blank" rel="noopener">תיקייה</a>':'')+(c.phone?'<a class="btn" href="tel:'+esc(String(c.phone).replace(/[^0-9+]/g,''))+'">חיוג</a>':'')+'</div></div>';
   }).join('')||'<div class="empty">לא נמצאו מתאמנים</div>';
