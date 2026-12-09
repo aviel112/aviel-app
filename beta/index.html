@@ -2250,7 +2250,7 @@ function oqTyping(){ var ae=document.activeElement; return !!(ae&&ae.closest&&ae
 function oqFlush(){ if(OQ_BUSY) return;
   if(OQ_FIRST&&typeof P!=='undefined'&&P&&P.lifts&&!SRVL){ OQ_FIRST=false; P.lifts=oqOver(P.lifts); try{ if(!oqTyping()) renderTrain(); }catch(e){} } /* פתיחה: הסטים שבתור מוצגים מיד. 10.12.26: גם בלי קליטה (קודם זה קרה רק כשיש רשת) */
   if(!navigator.onLine) return;
-  var q=ls(OQ_KEY,[]); if(!q.length) return; var y=oqYest(), d3=trkYmd(new Date(Date.now()-3*864e5)), okd=function(x){ return (x.a==='lift'||x.a==='liftdel')?x.d>=y:(x.a==='weigh'||x.a==='water'||x.a==='vit')?x.d>=d3:x.d===trkYmd(new Date()); }, keep=q.filter(okd); /* 29.11.26 (P19): שקילה/מים/תוספים מעד 3 ימים אחורה נשלחים עם התאריך שלהם, לא נמחקים בחצות */
+  var q=ls(OQ_KEY,[]); if(!q.length) return; var y=oqYest(), d3=trkYmd(new Date(Date.now()-3*864e5)), okd=function(x){ return (x.a==='lift'||x.a==='liftdel')?x.d>=y:(x.a==='weigh'||x.a==='water'||x.a==='vit'||x.a==='food'||x.a==='cardio'||x.a==='habit'||x.a==='checkin'||x.a==='measure'||x.a==='bodyfat')?x.d>=d3:x.d===trkYmd(new Date()); } /* 10.12.26: גם אוכל, אירובי, הרגלים, צ׳ק-אין ומדידות נשלחים עם התאריך שלהם עד 3 ימים אחורה */, keep=q.filter(okd); /* 29.11.26 (P19): שקילה/מים/תוספים מעד 3 ימים אחורה נשלחים עם התאריך שלהם, לא נמחקים בחצות */
   if(keep.length<q.length){ lsSet(OQ_KEY,keep); toast('עדכון ישן שנשמר בטלפון לא נשלח. כדאי לספר לאביאל.',1); } if(!keep.length) return;
   OQ_BUSY=true; var sent=0, lifted=false, cons={};
   (function next(){ var cur=ls(OQ_KEY,[]).filter(okd);
@@ -2264,7 +2264,7 @@ function oqFlush(){ if(OQ_BUSY) return;
     var key=oqKey(x), isL=x.a==='lift'||x.a==='liftdel', run; OQ_INFL=key;
     var xp=x.p; if(x.a==='weigh'&&x.d&&x.d!==trkYmd(new Date())&&!(xp&&xp.d)){ xp=JSON.parse(JSON.stringify(xp||{})); xp.d=x.d; } /* 29.11.26 (P19): שקילה מאתמול נרשמת לאתמול */
     if(isL){ run=LQ.then(function(){ return oqRace(x.a,xp); }); LQ=run.then(function(){},function(){}); } else run=oqRace(x.a,xp);
-    run.then(function(r){ OQ_INFL=''; oqDrop(key); if(isL){ lifted=true; if(x.a==='lift'){ var lk=exKey(x.p.ex)+'|'+(+x.p.kg)+'|'+(+x.p.reps); (LCONF[lk]=LCONF[lk]||[]).push(x.p.id); } if(P&&r) P.lifts=oqOver(r); } else { sent++; if(r&&(x.a==='weigh'||x.a==='steps')) D=r; } next(); },
+    run.then(function(r){ OQ_INFL=''; oqDrop(key); if(isL){ lifted=true; if(x.a==='lift'){ var lk=exKey(x.p.ex)+'|'+(+x.p.kg)+'|'+(+x.p.reps); (LCONF[lk]=LCONF[lk]||[]).push(x.p.id); } if(P&&r) P.lifts=oqOver(r); } else { sent++; if(r&&(x.a==='weigh'||x.a==='steps')) D=r; try{ if(x.a==='food'&&r&&r.d&&typeof FDAY!=='undefined'&&FDAY&&FDAY.d===r.d){ FDAY=r; renderFood(); } if(x.a==='cardio'&&r&&r.log&&D&&D.cardio) D.cardio.log=r.log; if(x.a==='measure'&&r&&r.week) D=r; }catch(e){} } next(); },
       function(er){ var m=er&&er.message||''; OQ_INFL='';
         if(OQ_PERM.test(m)){ oqDrop(key); toast(m,1); if(isL&&P&&SRVL){ P.lifts=oqOver(SRVL); lifted=true; } next(); return; } /* שגיאה קבועה: לא מנסים שוב לנצח */
         /* 29.11.26 (P19): השרת דחה את הרישום (לא בעיית קליטה) — אחרי 3 פעמים עובר לרשימה נפרדת, אביאל מקבל דיווח, והתור ממשיך */
@@ -5183,6 +5183,43 @@ var _renderTrainCarry=renderTrain; renderTrain=function(){ var r=_renderTrainCar
       if(a==='lift'){ if(!(p.id&&L.some(function(x){ return x.id===p.id; }))) L.push({d:d0,day:DAY,ex:k,id:p.id||''}); }
       else { for(var i=L.length-1;i>=0;i--){ if(L[i].d===d0&&L[i].ex===k){ L.splice(i,1); break; } } }
       lsSet('aviel_sesslog',L.filter(function(x){ return x.d>=lim; }).slice(-400)); } }catch(e){} return _apiSL.apply(this,arguments); }; })();
+
+/* ===== 10.12.26 לילה (אביאל: "שום דבר לא הולך לאיבוד"): שכבת אמינות לכל השמירות שאינן סטים =====
+   1. לחיצה כפולה/משולשת (שני, 7.12: שלוש לחיצות על 10 דק׳ אירובי = 3 רישומים): אותה פעולה עם אותם ערכים — כל עוד הקודמת בדרך, או עד 2.5 שניות אחריה — לא נשלחת שוב.
+   2. בלי קליטה / שרת איטי / האפליקציה נסגרה באמצע: הרישום נשמר בטלפון (עם מזהה, כדי שהשרת לא ירשום פעמיים), מוצג כממתין, ונשלח לבד כשחוזר חיבור.
+   3. שגיאה מהשרת: תמיד הודעה בעברית — גם בהרגלים, שקודם נכשלו בשקט. */
+(function(){
+  var NET=/אין חיבור|השרת לא זמין/, GUARD={cardio:1,activity:1,food:1,checkin:1,measure:1,bodyfat:1,habit:1,weigh:1,steps:1,water:1,vit:1}, QUEUE={cardio:1,activity:1,food:1,checkin:1,measure:1,bodyfat:1};
+  var FLY={}, RECENT={};
+  var sig=function(a,p){ var q={}; Object.keys(p||{}).sort().forEach(function(k){ if(k!=='id') q[k]=p[k]; }); return a+'|'+JSON.stringify(q); };
+  var qFood=function(d){ return ls(OQ_KEY,[]).filter(function(x){ return x.a==='food'&&x.p&&(x.p.d||x.d)===d; }); };
+  var fallback=function(a,p){ if(a==='food'){ var f=(typeof FDAY!=='undefined'&&FDAY&&FDAY.d===p.d)?FDAY:{d:p.d,items:[]}; var o=Object.assign({},f,{items:(f.items||[]).filter(function(x){ return !(x._p&&!x._qid&&x.f===String(p.f).slice(0,80)&&+x.k===+p.k); })}); return mergeQ(o); }
+    if(a==='cardio') return {log:(D&&D.cardio&&D.cardio.log)||{}}; if(a==='measure') return D; if(a==='bodyfat') return null; return {queued:true}; };
+  function mergeQ(fd){ try{ if(!fd||!fd.d) return fd; var have={}; (fd.items||[]).forEach(function(x){ if(x._qid) have[x._qid]=1; }); var add=qFood(fd.d).filter(function(x){ return !have[x.p.id]; }).map(function(x){ return {f:String(x.p.f||'').slice(0,80),g:x.p.g,k:x.p.k,p:x.p.p,c:x.p.c,fat:x.p.fat,m:x.p.m,t:x.p.t,_p:1,_qid:x.p.id}; });
+      if(add.length) fd.items=(fd.items||[]).concat(add); }catch(e){} return fd; }
+  window.relMergeFood=mergeQ;
+  var _apiRel=api;
+  api=function(a,p){ if(!GUARD[a]) return _apiRel.apply(this,arguments);
+    p=p||{}; if(QUEUE[a]&&!p.id) p.id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); if((a==='food'||a==='cardio'||a==='habit')&&!p.d) p.d=TODAY;
+    var k=sig(a,p), now=Date.now(); if(FLY[k]) return FLY[k]; if(RECENT[k]&&now-RECENT[k].at<2500) return RECENT[k].pr; /* לחיצה כפולה */
+    var self=this, pr=_apiRel.call(self,a,p).catch(function(e){ var m=e&&e.message||'';
+      if(NET.test(m)&&QUEUE[a]){ var q=ls(OQ_KEY,[]); if(!q.some(function(x){ return x.a===a&&x.p&&x.p.id===p.id; })){ q.push({a:a,p:p,d:(p.d||trkYmd(new Date())),at:Date.now()}); lsSet(OQ_KEY,q); }
+        setTimeout(function(){ toast('אין קליטה כרגע. נשמר בטלפון ויישלח לבד כשיחזור חיבור'); relBadge(); },80); return fallback(a,p); }
+      if(NET.test(m)&&a==='habit'){ try{ oqPut('habit',p,e); }catch(er){} setTimeout(function(){ toast('אין קליטה כרגע. נשמר בטלפון ויישלח לבד'); relBadge(); },80); return null; }
+      if(a==='habit') setTimeout(function(){ toast(m||'ההרגל לא נשמר, נסו שוב',1); },80); /* קודם: נכשל בשקט */
+      throw e; });
+    FLY[k]=pr; var done=function(){ delete FLY[k]; RECENT[k]={at:Date.now(),pr:pr}; }; pr.then(done,done); return pr; };
+  /* אירובי: הלחיצה מוסיפה מיד למסך — לחיצה כפולה לא מוסיפה פעמיים */
+  if(typeof cardioLog==='function'){ var _cl=cardioLog, CL={}; cardioLog=function(min,del){ var k2=del!=null?'d'+del:'a'+min, n=Date.now(); if(CL[k2]&&n-CL[k2]<2500) return; CL[k2]=n; return _cl.apply(this,arguments); }; }
+  /* היומן מציג גם מה שממתין בטלפון */
+  if(typeof renderFood==='function'){ var _rf=renderFood; renderFood=function(){ try{ if(typeof FDAY!=='undefined'&&FDAY) mergeQ(FDAY); }catch(e){} return _rf.apply(this,arguments); }; }
+  /* תג קטן למעלה: כמה עדכונים ממתינים לשליחה (רק אם משהו מחכה יותר מ-20 שניות, כדי שלא יהבהב בכל סט) */
+  var SEEN={};
+  window.relBadge=function(){ try{ var q=ls(OQ_KEY,[]), n=Date.now(), old=0; q.forEach(function(x){ var kk=oqKey(x); if(!SEEN[kk]) SEEN[kk]=x.at||n; if(n-SEEN[kk]>20000) old++; });
+      var el=document.getElementById('relQB'); if(!old){ if(el) el.remove(); return; } if(!el){ el=document.createElement('button'); el.id='relQB'; el.type='button'; el.className='lqb'; el.onclick=function(){ toast('שולח…'); try{ oqFlush(); }catch(e){} setTimeout(relBadge,4000); }; document.body.appendChild(el); }
+      el.textContent=(q.length===1?'עדכון אחד ממתין':q.length+' עדכונים ממתינים')+' לשליחה. לחיצה שולחת עכשיו'; }catch(e){} };
+  setInterval(relBadge,10000); window.addEventListener('online',function(){ setTimeout(relBadge,3000); });
+})();
 </script>
 <script>
 (function(){ var b=document.getElementById('thBtn'); if(!b) return;
