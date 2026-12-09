@@ -1518,6 +1518,20 @@ function e1Line(L){ if(!L||!L.hist) return ''; var by={}; L.hist.forEach(functio
   var ds=Object.keys(by).sort(); if(ds.length<2) return ''; var cur=by[ds[ds.length-1]], lim=new Date(Date.now()-28*864e5).toISOString().slice(0,10), base=ds.filter(function(d){ return d<=lim; }).pop()||ds[0], b=by[base], pc=b?Math.round((cur-b)/b*100):0;
   return '<div class="exnote">כוח משוער (1RM): <b dir="ltr">'+Math.round(cur)+' ק״ג</b>'+(pc?' · <b style="color:var('+(pc>0?'--good':'--mute')+')">'+(pc>0?'↑':'↓')+Math.abs(pc)+'%</b> מאז '+base.slice(8,10)+'/'+base.slice(5,7):'')+'</div>'; }
 function r25(x){ return Math.max(0,Math.round(x/2.5)*2.5); }
+/* 10.12.26: האם האימון הזה נשאר באמצע — התאריך של החלק שכבר נעשה (אתמול, או שלשום אם אתמול לא היה שום אימון), או ריק */
+function carryDate(di){ try{ var p=P&&P.program, days=p?(p.blocks||[]).filter(function(b){ return b.ex&&b.ex.length; }):[]; if(!days[di]||!P.lifts) return '';
+  if(ls('aviel_nocarry','')===TODAY+'|'+di) return '';
+  var ex=applySwaps(days[di]).ex.filter(function(e){ return !/חימום/.test(e.mu||''); }), nms=ex.map(function(e){ return e.ex; }), LL=P.lifts, dm=ls('aviel_done',{});
+  var inW=function(k){ return nms.some(function(n){ return n===k||exKey(n)===k; }); };
+  var cnt=function(n,Y){ var L=LL[n]||LL[exKey(n)]; return L&&L.hist?L.hist.filter(function(x){ return x.d===Y; }).length:0; };
+  var any=function(Y){ return Object.keys(LL).some(function(k){ var L=LL[k]; return L&&L.hist&&L.hist.some(function(x){ return x.d===Y; }); }); };
+  for(var b=1;b<=2;b++){ var yd=new Date(); yd.setDate(yd.getDate()-b); var Y=trkYmd(yd); if(!any(Y)) continue;
+    if(!nms.some(function(n){ return cnt(n,Y)>0; })) return ''; /* באותו יום היה אימון אחר */
+    if(Object.keys(LL).some(function(k){ return !inW(k)&&cnt(k,Y)>0; })) return ''; /* היו גם תרגילים מאימון אחר */
+    if(Object.keys(dm).some(function(k){ return +k!==di&&dm[k]===Y; })) return ''; /* באותו יום סומן אימון אחר כבוצע */
+    var need=0, got=0; ex.forEach(function(e){ var n=parseInt(e.s,10)||3; need+=n; got+=Math.min(n,cnt(e.ex,Y)); }); if(got>=need) return ''; /* האימון הושלם כולו */
+    return Y; }
+  return ''; }catch(e){ return ''; } }
 function renderTrain(){
   DL=null;
   var p=P&&P.program, box=$('#progBox');
@@ -1527,7 +1541,8 @@ function renderTrain(){
   var days=(p.blocks||[]).filter(function(b){ return b.ex&&b.ex.length; });
   if(p.file||!days.length){ box.innerHTML=fileBlock(p,'תוכנית'); return; }
   var done=doneMap();
-  if(!DAYSET){ DAYSET=true; for(var q=0;q<days.length;q++){ if(!done[q]){ DAY=q; break; } } }
+  if(!DAYSET){ DAYSET=true; var cq=-1; for(var q0=0;q0<days.length;q0++){ if(!done[q0]&&carryDate(q0)){ cq=q0; break; } } /* 10.12.26: אימון שנשאר באמצע אתמול נפתח ראשון */
+    if(cq>=0) DAY=cq; else for(var q=0;q<days.length;q++){ if(!done[q]){ DAY=q; break; } } }
   if(DAY>=days.length) DAY=0;
   /* אימון שבוצע השבוע נעלם עד יום ראשון (אביאל, 27.10.26). אפשר לפתוח בכל זאת מהקישור הקטן */
   var left=[]; for(var q2=0;q2<days.length;q2++) if(!done[q2]) left.push(q2);
@@ -1540,11 +1555,12 @@ function renderTrain(){
   var S0=deloadState(); if(S0.on) h+='<div class="card" style="border-color:var(--gold);margin-top:8px"><b>השבוע: שבוע הורדה (דילואד)</b><div class="exnote" style="margin-top:4px">אחרי 7 שבועות של עבודה הגוף צריך שבוע קל כדי להתאושש ולהתחזק. השבוע עובדים על 85% מהמשקל, סט אחד פחות בכל תרגיל, ולא מגיעים לכשל. בשבוע הבא חוזרים חזקים יותר.</div></div>';
   /* 28.10.26: בלי "שבוע X מתוך 6" — ההסבר מופיע רק בשבוע ההורדה עצמו */
   h+='<div class="sub" style="margin-top:4px">'+esc(String(d.title||'').replace(/^(אימון\s*\d+\s*[–-]\s*)(יום\s+)?(ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)\s*[·:,–-]\s*/,'$1'))+'</div>';
-  /* 11.11.26 (שני א׳): אימון שהתחילו אתמול ולא סיימו — הסטים שכבר נרשמו נשארים מסומנים, וממשיכים מהמקום שעצרו */
+  /* 11.11.26 (שני א׳): אימון שהתחילו אתמול ולא סיימו — הסטים שכבר נרשמו נשארים מסומנים, וממשיכים מהמקום שעצרו.
+     10.12.26 (שני: "זה שוב לא שמר את אימון 3"): עשתה 5 מ-8 תרגילים ב-8.12 והמשיכה ב-9.12. התנאי הישן ("פחות מ-60% מהתרגילים") חסם את ההמשך,
+     וכל מה שנרשם אתמול הופיע כפתוח. עכשיו: ממשיכים כל עוד לא כל הסטים של האימון נרשמו (אתמול, או שלשום אם אתמול לא היה אימון) */
   var CARRYD='';
-  try{ var yd=new Date(); yd.setDate(yd.getDate()-1); var Y=trkYmd(yd), nms=d.ex.filter(function(e){ return !/חימום/.test(e.mu); }).map(function(e){ return e.ex; }), LL=P.lifts||{},
-      onY=function(n){ return !!(LL[n]&&LL[n].hist&&LL[n].hist.some(function(x){ return x.d===Y; })); }, hitN=nms.filter(onY).length, other=Object.keys(LL).some(function(n){ return nms.indexOf(n)<0&&onY(n); }), dm=ls('aviel_done',{});
-    if(hitN&&!other&&hitN<Math.ceil(nms.length*0.6)&&!Object.keys(dm).some(function(k){ return dm[k]===Y; })){ CARRYD=Y; h+='<div class="exnote" style="color:var(--gold);margin-top:6px">ממשיכים את האימון מאתמול: הסטים שכבר נרשמו נשארו מסומנים</div>'; } }catch(er){}
+  try{ if(!done[DAY]||SHOWALL) CARRYD=carryDate(DAY);
+    if(CARRYD){ var yd0=new Date(); yd0.setDate(yd0.getDate()-1); h+='<div class="exnote" id="carryNote" style="color:var(--gold);margin-top:6px">ממשיכים את האימון מ'+(CARRYD===trkYmd(yd0)?'אתמול':'שלשום')+': הסטים שכבר נרשמו נשארו מסומנים · <button type="button" class="linkbtn" id="carryFresh" style="font-size:inherit">להתחיל מחדש</button></div>'; } }catch(er){}
   var heavyN=0, rirHelp=0;
   d.ex.forEach(function(e,i){
     var warm=/חימום/.test(e.mu), L=P.lifts&&P.lifts[e.ex];
@@ -1584,6 +1600,7 @@ function renderTrain(){
   h+='<button type="button" class="installbtn" id="finish">'+(done[DAY]?'✓ האימון הזה כבר סומן השבוע':'✓ סיימתי את אימון '+(DAY+1))+'</button>';
   box.innerHTML=h;
   box.querySelectorAll('.chip').forEach(function(c){ c.onclick=function(){ DAY=+c.dataset.day; renderTrain(); window.scrollTo(0,0); }; });
+  var cfb=document.getElementById('carryFresh'); if(cfb) cfb.onclick=function(){ lsSet('aviel_nocarry',TODAY+'|'+DAY); renderTrain(); window.scrollTo(0,0); toast('מתחילים את האימון מההתחלה'); };
   $('#finish').onclick=function(){ var m=ls('aviel_done',{}); m[DAY]=TODAY; lsSet('aviel_done',m);
     var sets=0, vol=0, prs=0, rdy=0; d.ex.forEach(function(e){ var L=P.lifts&&P.lifts[e.ex]; if(!L||!L.hist) return; var td=L.hist.filter(function(x){ return x.d===TODAY; }); if(!td.length) return; var pb=L.hist.filter(function(x){ return x.d&&x.d<TODAY; }).reduce(function(a,x){ return Math.max(a,x.kg); },0), tt=Math.max.apply(null,td.map(function(x){ return x.kg; }));
       sets+=td.length; td.forEach(function(x){ vol+=x.kg*x.reps; }); if(pb&&tt>pb) prs++; var R3=/כשל/.test(e.r)?null:rng(e.r), at=td.filter(function(x){ return x.kg===tt; }), ns=parseInt(e.s,10)||1; if(R3&&at.length>=ns&&at.every(function(x){ return x.reps>=R3[1]; })) rdy++; });
@@ -2213,8 +2230,9 @@ function oqRace(a,p){ return Promise.race([_apiO(a,p), new Promise(function(_,rj
 function oqKey(x){ return x&&x.p&&x.p.id?x.a+'#'+x.p.id:JSON.stringify(x); }
 function oqYest(){ var y=new Date(); y.setDate(y.getDate()-1); return trkYmd(y); }
 function oqTyping(){ var ae=document.activeElement; return !!(ae&&ae.closest&&ae.closest('form.setrow')); }
-function oqFlush(){ if(OQ_BUSY||!navigator.onLine) return;
-  if(OQ_FIRST&&typeof P!=='undefined'&&P&&P.lifts&&!SRVL){ OQ_FIRST=false; P.lifts=oqOver(P.lifts); try{ if(!oqTyping()) renderTrain(); }catch(e){} } /* פתיחה: הסטים שבתור מוצגים מיד */
+function oqFlush(){ if(OQ_BUSY) return;
+  if(OQ_FIRST&&typeof P!=='undefined'&&P&&P.lifts&&!SRVL){ OQ_FIRST=false; P.lifts=oqOver(P.lifts); try{ if(!oqTyping()) renderTrain(); }catch(e){} } /* פתיחה: הסטים שבתור מוצגים מיד. 10.12.26: גם בלי קליטה (קודם זה קרה רק כשיש רשת) */
+  if(!navigator.onLine) return;
   var q=ls(OQ_KEY,[]); if(!q.length) return; var y=oqYest(), d3=trkYmd(new Date(Date.now()-3*864e5)), okd=function(x){ return (x.a==='lift'||x.a==='liftdel')?x.d>=y:(x.a==='weigh'||x.a==='water'||x.a==='vit')?x.d>=d3:x.d===trkYmd(new Date()); }, keep=q.filter(okd); /* 29.11.26 (P19): שקילה/מים/תוספים מעד 3 ימים אחורה נשלחים עם התאריך שלהם, לא נמחקים בחצות */
   if(keep.length<q.length){ lsSet(OQ_KEY,keep); toast('עדכון ישן שנשמר בטלפון לא נשלח. כדאי לספר לאביאל.',1); } if(!keep.length) return;
   OQ_BUSY=true; var sent=0, lifted=false, cons={};
@@ -2280,6 +2298,12 @@ api=function(a,p){ var call;
     var qd=(p&&p.d)||trkYmd(new Date()), q=ls(OQ_KEY,[]).filter(function(x){ return !(x.a===a&&(((x.p&&x.p.d)||x.d)===qd)); }); q.push({a:a,p:p,d:qd}); lsSet(OQ_KEY,q); /* 29.11.26 (P19): השלמה ליום קודם לא מוחקת את השקילה של היום שבתור */
     var wk=D.week||[], t=wk.filter(function(x){ return x.d===qd; })[0]; if(t){ if(a==='weigh') t.kg=p.kg; else t.steps=p.n; }
     setTimeout(function(){ toast('אין קליטה. נשמר בטלפון ויישלח לבד כשיחזור חיבור.'); },60); return D; } throw e; }); };
+/* 10.12.26 (שני: "זה לא שמר מה שעשיתי"): התוכנית בפתיחה (PLANP) נטענת לפני שכבת התור, אז סטים שעוד מחכים בטלפון נמחקו מהמסך כשהתשובה מהשרת הגיעה
+   (השרת איטי, הסטים בתור) — והשורות חזרו להיות פתוחות. עכשיו מה שבתור מתווסף מיד, ואם חלק כבר יצא לשרת — טוענים שוב עם המזהים כדי לא להציג פעמיים */
+try{ if(typeof PLANP!=='undefined'&&PLANP&&PLANP.then) PLANP.then(function(r){ if(!r||!P||P!==r) return; var q=ls(OQ_KEY,[]).filter(function(x){ return x.a==='lift'||x.a==='liftdel'; }); if(!q.length) return;
+  var rr=function(){ try{ if(!oqTyping()){ var y=window.scrollY; renderTrain(); window.scrollTo(0,y); drawStrength(); } }catch(e){} };
+  P.lifts=oqOver(P.lifts); OQ_FIRST=false; rr();
+  if(q.some(function(x){ return x.s; })) api('plan',{}).then(function(r2){ if(r2&&r2.lifts&&P){ P.lifts=r2.lifts; rr(); } }).catch(function(){}); },function(){}); }catch(e){}
 window.addEventListener('online',oqFlush); setTimeout(oqFlush,4000); setInterval(oqFlush,60000); document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') setTimeout(oqFlush,1500); }); /* קליטה חלשה: navigator.onLine נשאר true ו-online לא נורה */
 
 /* ===== החלפות באותן קלוריות (מהשרת, לפי התפריט האחרון) בתחתית לשונית התפריט ===== */
@@ -3723,13 +3747,14 @@ var PICK_ON=true, PICK_FORCE=false, WK_IMG={}, WK_HAVE_LIST=['wk-push.jpg','wk-l
   var WK_BY=[[/גב|רחב|טרפז/,'wk-back.jpg'],[/חזה|כתפ|יד אחורית/,'wk-push.jpg'],[/ישבן|מרחיק/,'wk-glutes.jpg'],[/ארבע ראשי|רגליים|המסטרינג|תאומים|מקרבים/,'wk-legs.jpg']], WK_HAVE=WK_HAVE_LIST;
   function imgFor(t,b){ var e=(b&&b.ex&&b.ex[0])||{}, mu=String(e.mu||'')+' '+String(e.ex||''); for(var i=0;i<WK_BY.length;i++){ if(WK_BY[i][0].test(mu)&&WK_HAVE.indexOf(WK_BY[i][1])>=0) return WK_BY[i][1]; } return WK_HAVE.indexOf('wk-full.jpg')>=0?'wk-full.jpg':''; }
   function picker(){ var p=P&&P.program, box=$('#progBox'); if(!p||!box) return false; var days=(p.blocks||[]).filter(function(b){ return b.ex&&b.ex.length; }); if(days.length<2) return false;
-    var done=doneMap(), next=-1; for(var q=0;q<days.length;q++){ if(!done[q]){ next=q; break; } }
+    var done=doneMap(), next=-1, cont=false; for(var q1=0;q1<days.length;q1++){ if(!done[q1]&&carryDate(q1)){ next=q1; cont=true; break; } } /* 10.12.26: אימון שנשאר באמצע — הוא הבא בתור */
+    if(next<0) for(var q=0;q<days.length;q++){ if(!done[q]){ next=q; break; } }
     var h='<div class="wpk"><h2>השבוע: '+Object.keys(done).length+' מתוך '+days.length+' אימונים. בוחרים אימון</h2><div class="wpl">'+days.map(function(b,i){ var t=String(b.title||('אימון '+(i+1))), nm=t.replace(/^אימון\s*\d+\s*[–-]\s*/,'').replace(/^(יום\s+)?(ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)\s*[·:,–-]\s*/,''), ex=b.ex||[], mins=Math.round(ex.reduce(function(a,e){ var s=parseInt(e.s,10)||3, r=parseFloat(e.rest)||1.5; return a+s*(r+0.8); },0)/5)*5, mus=[]; ex.forEach(function(e){ var m=String(e.mu||'').trim(); if(m&&mus.indexOf(m)<0) mus.push(m); });
         var letter=String(i+1), im=imgFor(t,b);
         return '<button type="button" class="wpc'+(done[i]?' done':'')+(i===next?' next':'')+'" data-wp="'+i+'"><div class="wim">'+(im?'<img src="'+esc(im)+'" alt="">':'')+'<span class="wl">'+esc(letter)+'</span></div><div class="wbd"><b>'+esc(nm)+'</b><span>'+ex.length+' תרגילים · בערך '+mins+' דק׳'+(mus.length?' · '+esc(mus.slice(0,3).join(', ')):'')+'</span>'+(done[i]?'<span class="wun" role="button" tabindex="0" data-wun="'+i+'">סומן כבוצע. ביטול הסימון</span>':'')+'</div></button>'; }).join('')+'</div></div>';
     /* 5.11.26 (אביאל אהב אצל חבר): כרטיס "הבא בתור" גדול מעל הרשימה — האימון הבא, כמה תרגילים וזמן, וכפתור התחלה. הרשימה נשארת מתחת לבחירה חופשית */
     if(next>=0){ var nb=days[next], nt=String(nb.title||('אימון '+(next+1))).replace(/^אימון\s*\d+\s*[–-]\s*/,'').replace(/^(יום\s+)?(ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)\s*[·:,–-]\s*/,''), nx=nb.ex||[], nmin=Math.round(nx.reduce(function(a,e){ var s2=parseInt(e.s,10)||3, r2=parseFloat(e.rest)||1.5; return a+s2*(r2+0.8); },0)/5)*5;
-      var card='<button type="button" class="wnx" data-wp="'+next+'"><small>הבא בתור, אימון '+(next+1)+'</small><b>'+esc(nt)+'</b><span>'+nx.length+' תרגילים, בערך '+nmin+' דק׳</span><em>'+esc(nx.slice(0,4).map(function(e){ return e.ex; }).join(' · '))+(nx.length>4?' ועוד '+(nx.length-4):'')+'</em><i>להתחיל אימון</i></button>';
+      var card='<button type="button" class="wnx" data-wp="'+next+'"><small>'+(cont?'ממשיכים מהפעם הקודמת, אימון ':'הבא בתור, אימון ')+(next+1)+'</small><b>'+esc(nt)+'</b><span>'+nx.length+' תרגילים, בערך '+nmin+' דק׳</span><em>'+esc(nx.slice(0,4).map(function(e){ return e.ex; }).join(' · '))+(nx.length>4?' ועוד '+(nx.length-4):'')+'</em><i>'+(cont?'להמשיך את האימון':'להתחיל אימון')+'</i></button>';
       h=h.replace('<div class="wpl">',card+'<h2 class="wall">כל האימונים</h2><div class="wpl">'); }
     box.innerHTML=h; /* 10.11.26 (אביאל: "שיהיה אפשר לבטל לבד"): אימון שסומן בטעות — ביטול ישר מהרשימה, לחיצה שנייה לאישור */
     box.querySelectorAll('[data-wun]').forEach(function(w){ w.onclick=function(ev){ ev.stopPropagation(); var k=+w.dataset.wun; if(w.dataset.arm!=='1'){ w.dataset.arm='1'; w.textContent='לבטל את הסימון של אימון '+(k+1)+'? לחיצה נוספת'; setTimeout(function(){ if(w.isConnected){ w.dataset.arm=''; w.textContent='סומן כבוצע. ביטול הסימון'; } },4000); return; }
@@ -5120,6 +5145,20 @@ var _renderTrainCarry=renderTrain; renderTrain=function(){ var r=_renderTrainCar
   document.getElementById('carryNo').onclick=function(){ clear(); back(); }; }catch(e){} return r; };
 /* 7.12.26: עד שתמונת התרגיל נטענת הופיע ריבוע לבן בוהק; עכשיו רקע כהה כמו שאר הכרטיס */
 (function(){ var st=document.createElement('style'); st.textContent='#progBox .card.ex .exthumb{background:var(--panel2)}#progBox .card.ex .exthumb img{background:var(--panel2)}'; document.head.appendChild(st); })();
+
+/* ===== 10.12.26 (שני): אפליקציה שנשארה פתוחה ברקע מאתמול רשמה סטים עם התאריך של אתמול. חוזרים לאפליקציה ביום חדש — היא נטענת מחדש (הסטים שבתור שמורים בטלפון) ===== */
+(function(){ var chk=function(){ try{ if(document.visibilityState!=='visible') return; if(trkYmd(new Date())!==TODAY){ try{ if(typeof saveC==='function') saveC(); }catch(e){} location.reload(); } }catch(e){} };
+  document.addEventListener('visibilitychange',chk); window.addEventListener('pageshow',chk); window.addEventListener('focus',chk); })();
+
+/* ===== 10.12.26 (יהב: "מוצרים שסרקתי לא נשמרים במאגר"): מאגר המוצרים מהשרת לא נטען (השרת נופל על "הארגומנט גדול מדי" כשהוא שומר את הרשימה בזיכרון הזמני),
+   אז חיפוש לפי שם לא מצא את מה שנסרק. עכשיו: כל מוצר שנסרק או נקרא מתווית נשמר גם בטלפון ונמצא בחיפוש ובסריקה הבאה, והרשימה האחרונה מהשרת שמורה בטלפון ===== */
+(function(){ if(typeof loadExtra!=='function'||typeof pickExtra!=='function') return; var MK='aviel_myfoods', CK2='aviel_extra_c', SRV=null;
+  var mine=function(){ var a=ls(MK,[]); return Array.isArray(a)?a:[]; }, nz=function(c){ return String(c||'').replace(/^0+/,''); };
+  var same=function(a,b){ return !!(a&&b&&((a.code&&b.code&&nz(a.code)===nz(b.code))||String(a.name||'').trim()===String(b.name||'').trim())); };
+  var merge=function(){ var base=SRV; if(!base){ base=ls(CK2,[]); if(!Array.isArray(base)) base=[]; } var my=mine().filter(function(m){ return !base.some(function(f){ return same(f,m); }); }); EXTRA=my.concat(base); };
+  loadExtra=function(){ merge(); return api('foods',{}).then(function(r){ if(Array.isArray(r)&&r.length){ SRV=r; try{ localStorage.setItem(CK2,JSON.stringify(r)); }catch(e){} } merge(); }).catch(function(){ merge(); }); };
+  var _pe=pickExtra; pickExtra=function(f){ try{ if(f&&f.name&&+f.k100>0&&!(SRV||[]).some(function(x){ return same(x,f); })){ var a=mine().filter(function(m){ return !same(m,f); }); a.unshift({code:String(f.code||''),name:String(f.name).slice(0,80),brand:String(f.brand||'').slice(0,60),k100:+f.k100,p:+f.p||0,c:+f.c||0,fat:+f.fat||0,g:+f.g||100,ok:true}); lsSet(MK,a.slice(0,300)); merge(); } }catch(e){} return _pe.apply(this,arguments); };
+  merge(); })();
 </script>
 <script>
 (function(){ var b=document.getElementById('thBtn'); if(!b) return;
