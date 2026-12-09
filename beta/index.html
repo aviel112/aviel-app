@@ -1518,20 +1518,37 @@ function e1Line(L){ if(!L||!L.hist) return ''; var by={}; L.hist.forEach(functio
   var ds=Object.keys(by).sort(); if(ds.length<2) return ''; var cur=by[ds[ds.length-1]], lim=new Date(Date.now()-28*864e5).toISOString().slice(0,10), base=ds.filter(function(d){ return d<=lim; }).pop()||ds[0], b=by[base], pc=b?Math.round((cur-b)/b*100):0;
   return '<div class="exnote">כוח משוער (1RM): <b dir="ltr">'+Math.round(cur)+' ק״ג</b>'+(pc?' · <b style="color:var('+(pc>0?'--good':'--mute')+')">'+(pc>0?'↑':'↓')+Math.abs(pc)+'%</b> מאז '+base.slice(8,10)+'/'+base.slice(5,7):'')+'</div>'; }
 function r25(x){ return Math.max(0,Math.round(x/2.5)*2.5); }
-/* 10.12.26: האם האימון הזה נשאר באמצע — התאריך של החלק שכבר נעשה (אתמול, או שלשום אם אתמול לא היה שום אימון), או ריק */
-function carryDate(di){ try{ var p=P&&P.program, days=p?(p.blocks||[]).filter(function(b){ return b.ex&&b.ex.length; }):[]; if(!days[di]||!P.lifts) return '';
-  if(ls('aviel_nocarry','')===TODAY+'|'+di) return '';
-  var ex=applySwaps(days[di]).ex.filter(function(e){ return !/חימום/.test(e.mu||''); }), nms=ex.map(function(e){ return e.ex; }), LL=P.lifts, dm=ls('aviel_done',{});
-  var inW=function(k){ return nms.some(function(n){ return n===k||exKey(n)===k; }); };
-  var cnt=function(n,Y){ var L=LL[n]||LL[exKey(n)]; return L&&L.hist?L.hist.filter(function(x){ return x.d===Y; }).length:0; };
-  var any=function(Y){ return Object.keys(LL).some(function(k){ var L=LL[k]; return L&&L.hist&&L.hist.some(function(x){ return x.d===Y; }); }); };
-  for(var b=1;b<=2;b++){ var yd=new Date(); yd.setDate(yd.getDate()-b); var Y=trkYmd(yd); if(!any(Y)) continue;
-    if(!nms.some(function(n){ return cnt(n,Y)>0; })) return ''; /* באותו יום היה אימון אחר */
-    if(Object.keys(LL).some(function(k){ return !inW(k)&&cnt(k,Y)>0; })) return ''; /* היו גם תרגילים מאימון אחר */
-    if(Object.keys(dm).some(function(k){ return +k!==di&&dm[k]===Y; })) return ''; /* באותו יום סומן אימון אחר כבוצע */
-    var need=0, got=0; ex.forEach(function(e){ var n=parseInt(e.s,10)||3; need+=n; got+=Math.min(n,cnt(e.ex,Y)); }); if(got>=need) return ''; /* האימון הושלם כולו */
-    return Y; }
-  return ''; }catch(e){ return ''; } }
+/* 10.12.26 (אביאל: "שני מפצלת אימונים — חלק היום, השאר מחר, לפעמים יחד עם חלק מאימון אחר"): כל סט בהיסטוריה משויך לאימון אחד.
+   קודם לפי מה שהטלפון רשם (באיזה אימון סומן הסט), ואם אין — לפי ההקשר של אותו יום: תרגיל שיש רק באימון אחד שייך לו,
+   ותרגיל משותף (לחיצת חזה באימון 2 וגם 3) שייך לאימון שהיו לו באותו יום הכי הרבה תרגילים משלו. ככה אימון אחר לא מקבל סטים שלא שלו */
+function sessLog(){ var a=ls('aviel_sesslog',[]); return Array.isArray(a)?a:[]; }
+function wkNames(){ var p=P&&P.program, days=p?(p.blocks||[]).filter(function(b){ return b.ex&&b.ex.length; }):[];
+  return days.map(function(b){ var s={}; (b.ex||[]).forEach(function(e){ if(!/חימום/.test(e.mu||'')) s[exKey(e.ex)]=1; }); try{ applySwaps(b).ex.forEach(function(e){ if(!/חימום/.test(e.mu||'')) s[exKey(e.ex)]=1; }); }catch(er){} return s; }); }
+var ATTC={}, ATTL=null, ATTN=-1;
+function liftAttr(Y,cur){ var LL=(P&&P.lifts)||{}, SL=localStorage.getItem('aviel_sesslog')||'', ck=Y+'|'+cur; if(ATTL!==LL||ATTN!==SL){ ATTC={}; ATTL=LL; ATTN=SL; } if(ATTC[ck]) return ATTC[ck];
+  var W=wkNames(), H={}, out={}, ev=W.map(function(){ return 0; }), log=sessLog().filter(function(x){ return x.d===Y; });
+  Object.keys(LL).forEach(function(k){ var kk=exKey(k); if(H[kk]!=null) return; var L=LL[k]; H[kk]=L&&L.hist?L.hist.filter(function(x){ return x.d===Y; }).length:0; });
+  var cand=function(k){ var c=[]; W.forEach(function(s,i){ if(s[k]) c.push(i); }); return c; };
+  log.forEach(function(x){ if(x.day>=0&&x.day<W.length) ev[x.day]+=2; });
+  Object.keys(H).forEach(function(k){ if(!H[k]) return; var c=cand(k); if(c.length===1) ev[c[0]]+=1; });
+  Object.keys(H).forEach(function(k){ var n=H[k]; if(!n) return; var o=out[k]={};
+    log.forEach(function(x){ if(n>0&&x.ex===k&&x.day>=0&&x.day<W.length){ o[x.day]=(o[x.day]||0)+1; n--; } });
+    if(!n) return; var c=cand(k); if(!c.length) return; var bv=-1; c.forEach(function(i){ if(ev[i]>bv) bv=ev[i]; }); var top=c.filter(function(i){ return ev[i]===bv; });
+    var w=top.indexOf(cur)>=0?cur:top[0]; o[w]=(o[w]||0)+n; });
+  ATTC[ck]=out; return out; }
+/* הסטים של תרגיל ביום מסוים שמשויכים לאימון di */
+function attSets(L,ex,Y,di){ var hs=L&&L.hist?L.hist.filter(function(x){ return x.d===Y; }):[]; if(!hs.length) return hs; var a=liftAttr(Y,di)[exKey(ex)]; return hs.slice(0,a&&a[di]?a[di]:0); }
+function woClosedAt(di){ var m=ls('aviel_done',{}), au=ls('aviel_autodone',{}); return m[di]&&m[di]!==au[di]?m[di]:''; } /* אימון שנסגר לבד (שעה וחצי בלי סט) לא חוסם המשך */
+/* האם האימון הזה נשאר באמצע: הימים (עד 3 אחורה) שבהם נעשה ממנו חלק שעוד לא הושלם. אימון שהושלם כולו או סומן "סיימתי" — מתחילים נקי */
+function carrySess(di){ try{ var p=P&&P.program, days=p?(p.blocks||[]).filter(function(b){ return b.ex&&b.ex.length; }):[]; if(!days[di]||!P.lifts) return [];
+  if(ls('aviel_nocarry','')===TODAY+'|'+di) return [];
+  var need={}; applySwaps(days[di]).ex.forEach(function(e){ if(!/חימום/.test(e.mu||'')) need[exKey(e.ex)]=parseInt(e.s,10)||3; });
+  var cl=woClosedAt(di), acc={}, sess=[];
+  for(var b=3;b>=1;b--){ var yd=new Date(); yd.setDate(yd.getDate()-b); var Y=trkYmd(yd); if(cl&&cl>=Y) continue;
+    var a=liftAttr(Y,di), got=false; Object.keys(a).forEach(function(k){ if(a[k][di]){ got=true; acc[k]=(acc[k]||0)+a[k][di]; } }); if(!got) continue; sess.push(Y);
+    if(Object.keys(need).every(function(k){ return (acc[k]||0)>=need[k]; })){ acc={}; sess=[]; } }
+  return sess; }catch(e){ return []; } }
+function carryDate(di){ var s=carrySess(di); return s.length?s[s.length-1]:''; }
 function renderTrain(){
   DL=null;
   var p=P&&P.program, box=$('#progBox');
@@ -1541,7 +1558,7 @@ function renderTrain(){
   var days=(p.blocks||[]).filter(function(b){ return b.ex&&b.ex.length; });
   if(p.file||!days.length){ box.innerHTML=fileBlock(p,'תוכנית'); return; }
   var done=doneMap();
-  if(!DAYSET){ DAYSET=true; var cq=-1; for(var q0=0;q0<days.length;q0++){ if(!done[q0]&&carryDate(q0)){ cq=q0; break; } } /* 10.12.26: אימון שנשאר באמצע אתמול נפתח ראשון */
+  if(!DAYSET){ DAYSET=true; var cq=-1; for(var q0=0;q0<days.length;q0++){ if((!done[q0]||!woClosedAt(q0))&&carryDate(q0)){ cq=q0; break; } } /* 10.12.26: אימון שנשאר באמצע אתמול נפתח ראשון */
     if(cq>=0) DAY=cq; else for(var q=0;q<days.length;q++){ if(!done[q]){ DAY=q; break; } } }
   if(DAY>=days.length) DAY=0;
   /* אימון שבוצע השבוע נעלם עד יום ראשון (אביאל, 27.10.26). אפשר לפתוח בכל זאת מהקישור הקטן */
@@ -1558,9 +1575,9 @@ function renderTrain(){
   /* 11.11.26 (שני א׳): אימון שהתחילו אתמול ולא סיימו — הסטים שכבר נרשמו נשארים מסומנים, וממשיכים מהמקום שעצרו.
      10.12.26 (שני: "זה שוב לא שמר את אימון 3"): עשתה 5 מ-8 תרגילים ב-8.12 והמשיכה ב-9.12. התנאי הישן ("פחות מ-60% מהתרגילים") חסם את ההמשך,
      וכל מה שנרשם אתמול הופיע כפתוח. עכשיו: ממשיכים כל עוד לא כל הסטים של האימון נרשמו (אתמול, או שלשום אם אתמול לא היה אימון) */
-  var CARRYD='';
-  try{ if(!done[DAY]||SHOWALL) CARRYD=carryDate(DAY);
-    if(CARRYD){ var yd0=new Date(); yd0.setDate(yd0.getDate()-1); h+='<div class="exnote" id="carryNote" style="color:var(--gold);margin-top:6px">ממשיכים את האימון מ'+(CARRYD===trkYmd(yd0)?'אתמול':'שלשום')+': הסטים שכבר נרשמו נשארו מסומנים · <button type="button" class="linkbtn" id="carryFresh" style="font-size:inherit">להתחיל מחדש</button></div>'; } }catch(er){}
+  var CARRYD='', CDS=[]; window.CARRYDS=[];
+  try{ if(!done[DAY]||SHOWALL||woClosedAt(DAY)==='') CDS=carrySess(DAY); window.CARRYDS=CDS; CARRYD=CDS.length?CDS[CDS.length-1]:'';
+    if(CARRYD){ var yd0=new Date(); yd0.setDate(yd0.getDate()-1); h+='<div class="exnote" id="carryNote" style="color:var(--gold);margin-top:6px">ממשיכים את האימון מ'+(CDS.length>1?'הימים הקודמים':CARRYD===trkYmd(yd0)?'אתמול':'שלשום')+': הסטים שכבר נרשמו נשארו מסומנים · <button type="button" class="linkbtn" id="carryFresh" style="font-size:inherit">להתחיל מחדש</button></div>'; } }catch(er){}
   var heavyN=0, rirHelp=0;
   d.ex.forEach(function(e,i){
     var warm=/חימום/.test(e.mu), L=P.lifts&&P.lifts[e.ex];
@@ -1569,8 +1586,8 @@ function renderTrain(){
       (e.note?'<div class="exnote">'+esc(e.note)+'</div>':'')+(P.exKg&&P.exKg[e.ex]?'<div class="exnote" style="color:var(--gold)">משקל עבודה שסיכמנו: <b dir="ltr">'+esc(P.exKg[e.ex])+'</b> ק״ג</div>':''); /* נקבע ע״י אביאל בדשבורד */
     if(!warm){
       h+=vidLink(e);
-      var hist=L?L.hist:[], today=hist.filter(function(x){ return x.d===TODAY; }), cfN=0, prev=hist.filter(function(x){ return x.d&&x.d<TODAY; }), n=parseInt(e.s,10)||3, sg=sugg(e,L), R=rng(e.r); if(sg&&sg.deload&&n>1) n--;
-      if(CARRYD){ var cs=hist.filter(function(x){ return x.d===CARRYD; }); if(cs.length){ cfN=cs.length; today=cs.concat(today); } }
+      var hist=L?L.hist:[], today=attSets(L,e.ex,TODAY,DAY), cfN=0, /* 10.12.26: רק הסטים של היום ששייכים לאימון הזה */ prev=hist.filter(function(x){ return x.d&&x.d<TODAY; }), n=parseInt(e.s,10)||3, sg=sugg(e,L), R=rng(e.r); if(sg&&sg.deload&&n>1) n--;
+      if(CDS.length){ var cs=[]; CDS.forEach(function(Y){ cs=cs.concat(attSets(L,e.ex,Y,DAY)); }); if(cs.length){ cfN=cs.length; today=cs.concat(today); } }
       var lastD=prev.length?prev[prev.length-1].d:'', ps=prev.filter(function(x){ return x.d===lastD; });
       var Rh=/כשל/.test(e.r)?null:rng(e.r), nsh=parseInt(e.s,10)||0, tdTop=today.length?Math.max.apply(null,today.map(function(x){ return x.kg; })):0, tdAt=today.filter(function(x){ return x.kg===tdTop; });
       if(!repsArr(e.r)&&Rh&&nsh&&tdAt.length>=nsh&&tdAt.every(function(x){ return x.reps>=Rh[1]; })) h+='<div class="hit">'+IC_UP+'<span>יעד הושג היום! בפעם הבאה <b dir="ltr">'+(Math.round((tdTop+incFor(e,tdTop))*100)/100)+' ק״ג</b></span></div>';
@@ -2932,7 +2949,7 @@ function woGet(){ var w=ls('aviel_wo',null); if(w&&w.d===TODAY&&Date.now()-(+w.l
 function woAutoClose(w){ try{ localStorage.removeItem('aviel_wo'); }catch(e){} try{ if(w.d!==TODAY) return; var m=ls('aviel_done',{}); if(m[w.day]===TODAY) return; var tot=0, hit=0; ((P&&P.program&&P.program.blocks)||[]).filter(function(b){ return b.ex&&b.ex.length; }).forEach(function(b,i){ if(i!==w.day) return; var sw=null; try{ sw=applySwaps(b); }catch(er){}
       b.ex.forEach(function(e,k){ if(/חימום/.test(e.mu||'')) return; tot++; var names=[e.ex]; if(sw&&sw.ex&&sw.ex[k]&&sw.ex[k].ex) names.push(sw.ex[k].ex); if(names.some(function(n){ var L=P.lifts&&(P.lifts[n]||P.lifts[exKey(n)]); return L&&L.hist&&L.hist.some(function(x){ return x.d===TODAY; }); })) hit++; }); });
   /* 29.11.26 (אביאל, D8): אימון שנסגר לבד (שעה וחצי בלי סט) נספר כבוצע רק אם ב-60% מהתרגילים לפחות נרשמו סטים. אחרת הוא נשאר פתוח — הסטים של היום שמורים, ובכניסה לאימון ממשיכים מאותה נקודה */
-  if(tot&&hit>=Math.ceil(tot*0.6)){ m[w.day]=TODAY; lsSet('aviel_done',m); setTimeout(function(){ toast('האימון של היום נסגר ונרשם כבוצע'); },600); } try{ audioIdle(); wakeOff(); }catch(e){} }catch(e){} }
+  if(tot&&hit>=Math.ceil(tot*0.6)){ m[w.day]=TODAY; lsSet('aviel_done',m); var au=ls('aviel_autodone',{}); au[w.day]=TODAY; lsSet('aviel_autodone',au); setTimeout(function(){ toast('האימון של היום נסגר ונרשם כבוצע'); },600); } try{ audioIdle(); wakeOff(); }catch(e){} }catch(e){} }
 function woMin(w){ return Math.max(1,Math.round((Date.now()-(+w.start||+w.last))/6e4)); }
 (function(){ var st=document.createElement('style'); st.textContent='.wobar{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--gold);border-radius:16px;padding:12px 14px;margin-bottom:10px}.wobar b{font-size:15px}.wobar .sub{margin:2px 0 0}.wobar button{background:none;border:0;padding:4px 0;font:inherit;font-size:12.5px;color:var(--mute);text-decoration:underline;cursor:pointer;width:auto;min-height:0;flex:none}#woPill{position:fixed;left:50%;transform:translateX(-50%);z-index:40;background:var(--gold);color:var(--cta-t,#16130c);border:0;border-radius:999px;padding:11px 20px;font:inherit;font-weight:800;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap;width:auto;min-height:0}'; document.head.appendChild(st); })();
 var _apiWo=api; api=function(a,p){ var r=_apiWo.apply(this,arguments); if(a==='lift'){ try{ var w=woGet(); lsSet('aviel_wo',{day:w?w.day:DAY,d:TODAY,start:w?w.start:Date.now(),last:Date.now()}); woPill(); }catch(e){} } return r; };
@@ -3439,7 +3456,8 @@ document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.
 
 /* ===== סטים פתוחים בסיום (1.11.26, אביאל): "לא הספקתי בטן" ≠ "שכחתי להזין סט". בסיום עם סטים פתוחים — להשלים עכשיו / להזכיר באימון הבא / לסיים בלי ===== */
 var FINOK=false;
-function openSets(){ var out=[]; (typeof fxCards==='function'?fxCards():[]).forEach(function(c,j){ var open=[].filter.call(c.querySelectorAll('form.setrow'),function(f){ return !f.classList.contains('ok'); }).length; if(open) out.push({j:j,ex:((c.querySelector('.nm')||{}).textContent||'').trim(),left:open,part:!!c.querySelector('form.setrow.ok')}); }); return out; }
+function openSets(){ var out=[]; (typeof fxCards==='function'?fxCards():[]).forEach(function(c,j){ var rows=c.querySelectorAll('form.setrow'), okN=c.querySelectorAll('form.setrow.ok').length, open=rows.length-okN;
+    try{ var nm0=((c.querySelector('.nm')||{}).textContent||'').trim(), L0=P.lifts&&(P.lifts[nm0]||P.lifts[exKey(nm0)]), ds=[TODAY].concat(window.CARRYDS||[]), hn=0; ds.forEach(function(Y){ hn+=attSets(L0,nm0,Y,DAY).length; }); if(hn>okN) open=Math.max(0,rows.length-hn); }catch(er){} /* 10.12.26: סט של האימון הזה שקיים בהיסטוריה (היום או ימי ההמשך) לא נספר כפתוח, גם אם המסך לא התעדכן */ if(open) out.push({j:j,ex:((c.querySelector('.nm')||{}).textContent||'').trim(),left:open,part:!!c.querySelector('form.setrow.ok')}); }); return out; }
 window.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('#finish'); if(!b||FINOK||doneMap()[DAY]) return; var L=openSets(); if(!L.length||!document.querySelector('#progBox form.setrow.ok')) return;
   e.preventDefault(); e.stopImmediatePropagation(); var n=L.reduce(function(a,x){ return a+x.left; },0);
   var s=vSheet('<h2>נשארו '+n+' סטים פתוחים</h2><div class="sub" style="margin-bottom:10px">'+L.map(function(x){ return '<div>'+esc(x.ex)+': '+(x.part?'חסר'+(x.left>1?'ים '+x.left+' סטים':' סט אחד')+' <span style="color:var(--gold)">(אולי שכחת להזין?)</span>':x.left+' סטים')+'</div>'; }).join('')+'</div>'+
@@ -3747,7 +3765,7 @@ var PICK_ON=true, PICK_FORCE=false, WK_IMG={}, WK_HAVE_LIST=['wk-push.jpg','wk-l
   var WK_BY=[[/גב|רחב|טרפז/,'wk-back.jpg'],[/חזה|כתפ|יד אחורית/,'wk-push.jpg'],[/ישבן|מרחיק/,'wk-glutes.jpg'],[/ארבע ראשי|רגליים|המסטרינג|תאומים|מקרבים/,'wk-legs.jpg']], WK_HAVE=WK_HAVE_LIST;
   function imgFor(t,b){ var e=(b&&b.ex&&b.ex[0])||{}, mu=String(e.mu||'')+' '+String(e.ex||''); for(var i=0;i<WK_BY.length;i++){ if(WK_BY[i][0].test(mu)&&WK_HAVE.indexOf(WK_BY[i][1])>=0) return WK_BY[i][1]; } return WK_HAVE.indexOf('wk-full.jpg')>=0?'wk-full.jpg':''; }
   function picker(){ var p=P&&P.program, box=$('#progBox'); if(!p||!box) return false; var days=(p.blocks||[]).filter(function(b){ return b.ex&&b.ex.length; }); if(days.length<2) return false;
-    var done=doneMap(), next=-1, cont=false; for(var q1=0;q1<days.length;q1++){ if(!done[q1]&&carryDate(q1)){ next=q1; cont=true; break; } } /* 10.12.26: אימון שנשאר באמצע — הוא הבא בתור */
+    var done=doneMap(), next=-1, cont=false; for(var q1=0;q1<days.length;q1++){ if((!done[q1]||!woClosedAt(q1))&&carryDate(q1)){ next=q1; cont=true; break; } } /* 10.12.26: אימון שנשאר באמצע — הוא הבא בתור */
     if(next<0) for(var q=0;q<days.length;q++){ if(!done[q]){ next=q; break; } }
     var h='<div class="wpk"><h2>השבוע: '+Object.keys(done).length+' מתוך '+days.length+' אימונים. בוחרים אימון</h2><div class="wpl">'+days.map(function(b,i){ var t=String(b.title||('אימון '+(i+1))), nm=t.replace(/^אימון\s*\d+\s*[–-]\s*/,'').replace(/^(יום\s+)?(ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)\s*[·:,–-]\s*/,''), ex=b.ex||[], mins=Math.round(ex.reduce(function(a,e){ var s=parseInt(e.s,10)||3, r=parseFloat(e.rest)||1.5; return a+s*(r+0.8); },0)/5)*5, mus=[]; ex.forEach(function(e){ var m=String(e.mu||'').trim(); if(m&&mus.indexOf(m)<0) mus.push(m); });
         var letter=String(i+1), im=imgFor(t,b);
@@ -5159,6 +5177,12 @@ var _renderTrainCarry=renderTrain; renderTrain=function(){ var r=_renderTrainCar
   loadExtra=function(){ merge(); return api('foods',{}).then(function(r){ if(Array.isArray(r)&&r.length){ SRV=r; try{ localStorage.setItem(CK2,JSON.stringify(r)); }catch(e){} } merge(); }).catch(function(){ merge(); }); };
   var _pe=pickExtra; pickExtra=function(f){ try{ if(f&&f.name&&+f.k100>0&&!(SRV||[]).some(function(x){ return same(x,f); })){ var a=mine().filter(function(m){ return !same(m,f); }); a.unshift({code:String(f.code||''),name:String(f.name).slice(0,80),brand:String(f.brand||'').slice(0,60),k100:+f.k100,p:+f.p||0,c:+f.c||0,fat:+f.fat||0,g:+f.g||100,ok:true}); lsSet(MK,a.slice(0,300)); merge(); } }catch(e){} return _pe.apply(this,arguments); };
   merge(); })();
+
+/* ===== 10.12.26: הטלפון זוכר באיזה אימון סומן כל סט (לשיוך סטים כשהאימונים מפוצלים על כמה ימים) ===== */
+(function(){ var _apiSL=api; api=function(a,p){ try{ if((a==='lift'||a==='liftdel')&&p&&p.ex){ var L=sessLog(), d0=p.d||TODAY, k=exKey(p.ex), lim=trkYmd(new Date(Date.now()-10*864e5));
+      if(a==='lift'){ if(!(p.id&&L.some(function(x){ return x.id===p.id; }))) L.push({d:d0,day:DAY,ex:k,id:p.id||''}); }
+      else { for(var i=L.length-1;i>=0;i--){ if(L[i].d===d0&&L[i].ex===k){ L.splice(i,1); break; } } }
+      lsSet('aviel_sesslog',L.filter(function(x){ return x.d>=lim; }).slice(-400)); } }catch(e){} return _apiSL.apply(this,arguments); }; })();
 </script>
 <script>
 (function(){ var b=document.getElementById('thBtn'); if(!b) return;
