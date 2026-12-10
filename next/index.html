@@ -5344,6 +5344,61 @@ var _renderTrainCarry=renderTrain; renderTrain=function(){ var r=_renderTrainCar
     var n=0, run=function(){ var t0=Date.now(); return F(u,o).catch(function(e){ var quick=Date.now()-t0<5000||navigator.onLine===false; if(n>=2||!quick) throw e; n++; try{ toast('קליטה חלשה, מנסה שוב…'); }catch(_){} return wait(n===1?3000:8000).then(run); }); };
     return run(); };
 })();
+
+/* ===== 10.12.26b: כרטיס סטורי חדש לסיום אימון (גופן מערכת, שחור עם קו זהב דק, בלי אימוג'י) =====
+   מחליף את התמונה הישנה של הכפתור במסך הסיום (storyCanvas נשאר בקוד, לא נמחק). הכול מחושב בטלפון, רק מספרים שבאמת נרשמו באימון הזה.
+   בלי משקל גוף, בלי אוכל ובלי נתוני בריאות. השיתוף עצמו עובר ב-shareStory הקיים (חלון שיתוף, ואם אין — התמונה נפתחת לשמירה) */
+var STORY_W=null;
+function storyData(day,sets,vol,prs){ var o={name:'אימון '+day,ex:0,sets:+sets||0,min:0,prs:+prs||0,pr:null,vol:Math.round(+vol||0)};
+  try{ var days=fxDays(), b=days[DAY], d=b?applySwaps(b):null; if(b&&b.title) o.name=String(b.title).trim();
+    if(d) d.ex.forEach(function(e){ var L=P.lifts&&P.lifts[e.ex]; if(!L||!L.hist) return; var td=L.hist.filter(function(x){ return x.d===TODAY; }); if(!td.length) return; o.ex++;
+      var pb=L.hist.filter(function(x){ return x.d&&x.d<TODAY; }).reduce(function(a,x){ return Math.max(a,x.kg); },0), tt=Math.max.apply(null,td.map(function(x){ return x.kg; })); if(pb&&tt>pb&&!o.pr) o.pr={n:exKey(e.ex),kg:tt}; }); }catch(e){}
+  try{ o.min=WDUR_LAST||0; }catch(e){} return o; }
+function workoutStory(o){ o=o||{}; var c=document.createElement('canvas'); c.width=1080; c.height=1920; var x=c.getContext('2d'), W=1080, R=984, Lx=96, MW=R-Lx, G='#d9b46e', TX='#ffffff', MU='rgba(235,235,245,.62)';
+  var F='-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Hebrew",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+  x.fillStyle='#000'; x.fillRect(0,0,W,1920); x.direction='rtl'; x.textAlign='right'; x.textBaseline='alphabetic';
+  x.fillStyle=G; x.font='600 46px '+F; x.fillText('AVIEL · ליווי אישי',R,310); x.fillRect(Lx,350,MW,2);
+    /* שם האימון: שורה אחת כשנכנס, אחרת שתי שורות */
+  var nm=String(o.name||'אימון').replace(/\s+/g,' ').trim(), fz=120, lines=[nm]; x.font='700 '+fz+'px '+F; while(fz>88&&x.measureText(nm).width>MW){ fz-=4; x.font='700 '+fz+'px '+F; }
+  if(x.measureText(nm).width>MW){ var ws=nm.split(' '), a='', i=0; for(;i<ws.length;i++){ var t=a?a+' '+ws[i]:ws[i]; if(a&&x.measureText(t).width>MW) break; a=t; } var rest=ws.slice(i).join(' '); lines=rest?[a,rest]:[a]; while(fz>56&&lines.some(function(l){ return x.measureText(l).width>MW; })){ fz-=4; x.font='700 '+fz+'px '+F; } }
+  var y0=lines.length>1?640:720, y=y0+140; x.fillStyle=MU; x.save(); x.font='500 50px '+F; x.fillText('האימון של היום',R,y0); x.restore(); x.fillStyle=TX; lines.forEach(function(l,k){ x.fillText(l,R,y+k*(fz+18),MW); }); y+=(lines.length-1)*(fz+18);
+  /* 2–3 מספרים מהאימון הזה: תרגילים, סטים, דקות (ואם הזמן לא נמדד — כמה ק״ג הורמו) */
+  var st=[]; if(o.ex>0) st.push([o.ex,o.ex===1?'תרגיל':'תרגילים']); if(o.sets>0) st.push([o.sets,o.sets===1?'סט':'סטים']); if(o.min>0) st.push([o.min,o.min===1?'דקה':'דקות']); else if(o.vol>0) st.push([o.vol.toLocaleString('he-IL'),'ק״ג הרמתי']);
+  var ny=y+290, cw=MW/3; st.slice(0,3).forEach(function(s,k){ var cx=R-k*cw, nf=150; x.fillStyle=TX; x.save(); x.direction='ltr'; x.font='700 '+nf+'px '+F; while(nf>80&&x.measureText(String(s[0])).width>cw-36){ nf-=6; x.font='700 '+nf+'px '+F; } x.fillText(String(s[0]),cx,ny); x.restore(); x.fillStyle=MU; x.font='500 44px '+F; x.fillText(s[1],cx,ny+72); });
+  /* שיא אישי — רק אם באמת נקבע באימון הזה */
+  if(o.prs>0){ var pt=o.prs>1?o.prs+' שיאים אישיים חדשים':(o.pr?'שיא אישי חדש · '+o.pr.n+' '+o.pr.kg+' ק״ג':'שיא אישי חדש'), pf=52; x.fillStyle=G; x.font='600 '+pf+'px '+F; while(pf>36&&x.measureText(pt).width>MW){ pf-=2; x.font='600 '+pf+'px '+F; } if(x.measureText(pt).width>MW){ pt='שיא אישי חדש'; pf=52; x.font='600 '+pf+'px '+F; } x.fillText(pt,R,ny+210); }
+  var d=o.date||new Date(); x.fillStyle=MU; x.font='500 40px '+F; x.save(); x.direction='ltr'; x.fillText(('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear(),R,1590); x.textAlign='left'; x.fillText('@avielife1',Lx,1590); x.restore();
+  return c; }
+(function(){ var _sfS=showFinish; showFinish=function(day,sets,vol,prs){ var r=_sfS.apply(this,arguments);
+  try{ STORY_W=storyData(day,sets,vol,prs); var w=STORY_W, b=document.querySelector('.sheet .fin .fshare'); if(b&&window.STORY_NEW){ /* 10.12.26: הכרטיס החדש כבוי עד שאביאל בוחר בינו לבין הקיים (השוואה לחיות) */ b.textContent='לשתף בסטורי'; b.onclick=function(){ shareStory(b,{canvas:function(){ return workoutStory(w); }}); }; } }catch(e){} return r; }; })();
+
+/* ===== 10.12.26b: מחשבון פלטות — כמה להעמיס בכל צד של המוט. רק בטלפון, בלי שרת =====
+   הכפתור מופיע רק בתרגילי מוט (plateOk). משקל המוט נשמר בטלפון (aviel_bar) */
+var PLATES=[25,20,15,10,5,2.5,1.25], PL_BARS=[20,15,10];
+/* איפה להציג: לא במשקולות / מכונה / כבל / פולי / משקל גוף; כן במוט, סמית, סקוואט, דדליפט, לחיצת חזה. לכוונן כאן */
+function plateOk(n){ n=String(n||''); if(/משקול|מכונה|כבל|פולי|משקל גוף|גובלט|קטלבל|האק/.test(n)) return false; return /מוט|סמית|סקוואט|דדליפט|לחיצת חזה/.test(n); }
+function plateCalc(total,bar){ total=+total; bar=+bar||20; if(!(total>0)||!isFinite(total)) return null; if(total<=bar) return {only:true,side:[],reach:bar,exact:total===bar,under:total<bar};
+  var rem=Math.round((total-bar)/2*100), side=[]; PLATES.forEach(function(p){ var u=Math.round(p*100); while(rem>=u){ side.push(p); rem-=u; } });
+  var sum=side.reduce(function(a,v){ return a+v; },0); return {only:!side.length,side:side,reach:Math.round((bar+2*sum)*100)/100,exact:rem===0,under:false}; }
+function plateText(r){ return !r?'':(r.only?'רק המוט':'בכל צד: '+r.side.join(' + ')); }
+function plateOpen(kg){ var bar=+ls('aviel_bar',20); if(PL_BARS.indexOf(bar)<0) bar=20; var v=String(kg==null?'':kg).replace(',','.'); if(!(parseFloat(v)>0)) v='';
+  var s=vSheet('<h2 id="plT">פלטות</h2><label class="pllab" for="plKg">משקל כולל, ק״ג</label><input id="plKg" inputmode="decimal" autocomplete="off" value="'+esc(v)+'">'+
+    '<div class="pllab" id="plBl">משקל המוט</div><div class="plbars" role="group" aria-labelledby="plBl">'+PL_BARS.map(function(b){ return '<button type="button" class="chip" data-bar="'+b+'" aria-pressed="'+(b===bar)+'">'+b+' ק״ג</button>'; }).join('')+'</div>'+
+    '<div class="plres" id="plRes" aria-live="polite"></div><button type="button" class="installbtn" id="plX">סגירה</button>');
+  s.setAttribute('aria-labelledby','plT'); var inp=s.querySelector('#plKg'), res=s.querySelector('#plRes');
+  var draw=function(){ var t=parseFloat(String(inp.value).replace(',','.')), r=plateCalc(t,bar); if(!r){ res.dataset.text=''; res.innerHTML='<div class="plnote">מקלידים את המשקל הכולל, כולל המוט</div>'; return; }
+    var h=r.only?'<div class="plbig">רק המוט</div>':'<div class="plk">בכל צד: </div><div class="plbig">'+r.side.map(function(p){ return '<b>'+p+'</b>'; }).join('<i> + </i>')+'</div>';
+    if(r.under) h+='<div class="plnote">המוט לבד כבר שוקל '+bar+' ק״ג</div>'; else if(!r.exact) h+='<div class="plnote">אין צירוף מדויק ל-'+t+' ק״ג. הכי קרוב מלמטה: <b>'+r.reach+' ק״ג</b></div>';
+    res.dataset.text=plateText(r); res.dataset.reach=r.reach; res.innerHTML=h; };
+  inp.addEventListener('input',draw); s.querySelectorAll('[data-bar]').forEach(function(b){ b.onclick=function(){ bar=+b.dataset.bar; lsSet('aviel_bar',bar); s.querySelectorAll('[data-bar]').forEach(function(q){ q.setAttribute('aria-pressed',String(q===b)); }); draw(); }; });
+  s.querySelector('#plX').onclick=vClose; draw(); return s; }
+function plateBtns(){ try{ var box=document.getElementById('progBox'); if(!box) return; box.querySelectorAll('.card.ex').forEach(function(c){ var sets=c.querySelector('.sets'); if(!sets||!sets.querySelector('form.setrow')||c.querySelector('.plrow')) return; var nm=((c.querySelector('.nm')||{}).textContent||'').trim(); if(!plateOk(nm)) return;
+    var el=document.createElement('div'); el.className='plrow'; el.innerHTML='<button type="button" class="plb" data-plate="1" aria-label="מחשבון פלטות: כמה להעמיס בכל צד"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg>פלטות</button>'; sets.parentNode.insertBefore(el,sets); }); }catch(e){} }
+document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-plate]'); if(!b) return; e.preventDefault(); var c=b.closest('.card.ex'), f=c&&(c.querySelector('form.setrow.cur')||c.querySelector('form.setrow:not(.ok)')), rows=c?c.querySelectorAll('form.setrow'):[]; if(!f&&rows.length) f=rows[rows.length-1]; var i=f&&f.querySelector('input'); plateOpen(i?i.value:''); });
+(function(){ var _rtPl=renderTrain; renderTrain=function(){ var r=_rtPl.apply(this,arguments); plateBtns(); return r; }; try{ plateBtns(); }catch(e){}
+  var st=document.createElement('style'); st.textContent='.plrow{display:flex;justify-content:flex-end;margin:-4px 0 -6px}.plb{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;font:inherit;font-size:16px;font-weight:600;color:var(--mute);cursor:pointer;-webkit-tap-highlight-color:transparent}.plb svg{width:20px;height:20px;color:var(--gold)}.plb:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}'+
+    '.vsh .pllab{display:block;font-size:16px;color:var(--mute);margin:16px 0 8px}.vsh #plKg{width:100%;box-sizing:border-box;min-height:56px;font-size:24px;font-weight:700;text-align:center;border-radius:14px;border:0;background:var(--panel2);color:var(--text);direction:ltr}.vsh .plbars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.vsh .plbars .chip{width:auto;margin:0;min-height:48px;font-size:16px;font-weight:600;justify-content:center;text-align:center}'+
+    '.vsh .plres{margin-top:22px;padding-top:18px;border-top:1px solid var(--gold-d);min-height:112px}.vsh .plk{font-size:16px;color:var(--mute)}.vsh .plbig{font-size:34px;font-weight:700;line-height:1.25;color:var(--text);font-variant-numeric:tabular-nums}.vsh .plbig i{font-style:normal;font-weight:500;color:var(--mute)}.vsh .plnote{font-size:16px;color:var(--mute);margin-top:8px;line-height:1.45}.vsh .plnote b{color:var(--text)}'; document.head.appendChild(st); })();
 </script>
 <script>
 (function(){ var b=document.getElementById('thBtn'); if(!b) return;
