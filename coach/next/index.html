@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-title" content="AVIEL ניהול"><meta name="theme-color" content="#0b63b6">
 <link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png"><link rel="icon" href="../icon-192.png">
 <script>
+window.__H0=location.hash; /* 10.12.26: נשמר לפני שהדשבורד מנקה אותו — כניסה מהתראה או קישור ישיר לא נפתחת על המבט המהיר */
 /* כניסה: ?k= (אביאל) או ?w= (עובד) נשמר פעם אחת בטלפון ונמחק מהכתובת */
 (function(){ var Q=new URLSearchParams(location.search), API='https://script.google.com/macros/s/AKfycbxSkxJJ1ODs067IOfDkuosXzKX-pVi2W7uTcWKAS-7YFuh8PW9mrjSS8bNC4SaiRTkP/exec';
   function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k)||''; if(v) localStorage.setItem(k,v); else localStorage.removeItem(k); }catch(e){ return ''; } }
@@ -1865,6 +1866,45 @@ details.cxmore{margin-top:4px}details.cxmore[open]>summary{margin-bottom:12px}
 #cxWeek .cxwl small{display:block;font-size:14px;color:var(--mute);line-height:1.35;margin-top:1px}
 #cxWeek .cxwv{font-size:16px;font-weight:600;white-space:nowrap;text-align:end;font-variant-numeric:tabular-nums}
 #cxWeek .cxwv.lo{color:var(--orange)}#cxWeek .cxwv.mu{color:var(--mute);font-weight:400}#cxWeek .cxwv.good{color:var(--green)}
+#cxWeek button.cxwr{width:100%;background:none;border:0;border-top:1px solid var(--cxl);color:var(--ink);text-align:start;font:inherit;cursor:pointer}
+#cxWeek button.cxwr .cxwv::after{content:"";display:inline-block;width:7px;height:7px;border-inline-start:1.5px solid var(--mute);border-bottom:1.5px solid var(--mute);transform:rotate(45deg);margin-inline-start:10px;vertical-align:middle}
+body.cx .cxwbtn{width:100%;margin-top:12px;min-height:48px;border:0;border-radius:14px;background:rgba(255,255,255,.06);color:var(--ink);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+#cxWb{font-size:16px}
+#cxWb .cxn2{font-size:15px;color:var(--mute);margin:-4px 2px 12px}
+#cxWb .cxst{display:grid;grid-template-columns:1fr 1fr;margin:0 0 14px}
+#cxWb .cxst>div{padding:12px 2px;border-bottom:1px solid var(--cxl)}
+#cxWb .cxst>div:nth-child(odd){border-inline-end:1px solid var(--cxl)}#cxWb .cxst>div:nth-child(even){padding-inline-start:14px}
+#cxWb .cxst small{display:block;font-size:14px;color:var(--mute)}
+#cxWb .cxst b{display:block;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+#cxWb .cxst b i{font-style:normal;font-size:14px;font-weight:400;color:var(--mute);margin-inline-start:4px}
+#cxWb .cxst em{display:block;font-style:normal;font-size:14px;color:var(--mute);margin-top:1px}
+#cxWb .good{color:var(--green)}#cxWb .lo{color:var(--orange)}
+#cxWb .cxpace{font-size:15px;line-height:1.45;margin:0 2px 14px;color:var(--mute)}#cxWb .cxpace b{color:var(--ink);font-weight:600}
+#cxWb .cxchips{display:flex;gap:8px;margin:0 0 8px}
+#cxWb .cxchips button{flex:1;min-height:44px;border:0;border-radius:999px;background:rgba(255,255,255,.06);color:var(--mute);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+#cxWb .cxchips button.on{background:var(--cxg);color:#16130c}
+#cxWb .cxch{position:relative;margin:0 0 4px}
+#cxWb .cxch svg{display:block;width:100%;height:190px}
+#cxWb .cxax{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);direction:ltr;margin-top:4px}
+#cxWb .cxlg{font-size:14px;color:var(--mute);margin:6px 2px 16px;line-height:1.5}
+#cxWb .cxlg i{display:inline-block;width:14px;height:0;border-top:2.5px solid var(--cxg);vertical-align:middle;margin-inline-end:6px}
+#cxWb .cxlg i.raw{border-top:1.5px solid var(--mute);opacity:.6}#cxWb .cxlg i.gl{border-top:1.5px dashed var(--green)}
+#cxWb .cxe{color:var(--mute);font-size:15px;padding:22px 2px;text-align:center}
+#cxWb .cxadd{margin:0 0 18px;border-top:1px solid var(--cxl);border-bottom:1px solid var(--cxl)}
+#cxWb .cxadd>summary{list-style:none;min-height:48px;display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:600;cursor:pointer;padding:0 2px}
+#cxWb .cxadd>summary::-webkit-details-marker{display:none}
+#cxWb .cxadd>summary::after{content:"+";font-size:22px;font-weight:300;color:var(--mute)}#cxWb .cxadd[open]>summary::after{content:"−"}
+#cxWb .cxaf{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 0 12px}
+#cxWb .cxaf input{width:100%;min-width:0;min-height:48px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface);color:var(--ink)}
+#cxWb .cxaf button{grid-column:1/-1;min-height:48px;border:0;border-radius:999px;background:var(--cxg);color:#16130c;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+#cxWb .cxaf button:disabled{opacity:.5}
+#cxWb .cxaf p{grid-column:1/-1;margin:0;font-size:14px;color:var(--mute);line-height:1.45}
+#cxWb .cxlh{font-size:19px;font-weight:700;margin:0 2px 2px;display:flex;justify-content:space-between;align-items:baseline}#cxWb .cxlh small{font-size:14px;font-weight:400;color:var(--mute)}
+#cxWb .cxwk{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:16px 2px 6px;font-size:14px;color:var(--cxg);font-weight:600;border-bottom:1px solid var(--cxl)}
+#cxWb .cxwk span:last-child{color:var(--mute);font-weight:400}
+#cxWb .cxwl2{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;align-items:baseline;gap:8px;padding:11px 2px;border-bottom:1px solid var(--cxl);min-height:46px}
+#cxWb .cxwl2 span{color:var(--ink)}#cxWb .cxwl2 b{font-weight:600;text-align:end;font-variant-numeric:tabular-nums;direction:ltr}
+#cxWb .cxwl2 i{font-style:normal;font-size:15px;color:var(--mute);text-align:end;font-variant-numeric:tabular-nums;direction:ltr}
 body.cx .cxsure{background:var(--cxg)!important;border-color:var(--cxg)!important;color:#16130c!important}
 
 /* ---- פעולות מהירות בכרטיס ---- */
@@ -2007,7 +2047,7 @@ body.cx #cardBody .qbar>span:empty{display:none}
   function dm(s){ /* "07/12" → Date (השנה הקרובה אחורה) */ var m=/^(\d{1,2})\/(\d{1,2})$/.exec(String(s||'')); if(!m) return null; var n=new Date(), d=new Date(n.getFullYear(),+m[2]-1,+m[1]); if(d-n>2*864e5) d.setFullYear(d.getFullYear()-1); return d; }
   function in7(d){ return d&&(day0()-d)/864e5<7&&d<=new Date(); }
   function weekHtml(d){ var p=(typeof PU!=='undefined'&&PU&&PU[d.name]&&!PU[d.name].err)?PU[d.name]:null, c=(L&&L.clients.filter(function(x){ return x.name===d.name; })[0])||{}, R=[], ws=day0(); ws.setDate(ws.getDate()-ws.getDay());
-    var row=function(l,s,v,cls){ R.push('<div class="cxwr"><div class="cxwl"><b>'+l+'</b>'+(s?'<small>'+esc(s)+'</small>':'')+'</div><div class="cxwv'+(cls?' '+cls:'')+'">'+esc(v)+'</div></div>'); };
+    var row=function(l,s,v,cls,act){ var T=act?'button':'div'; R.push('<'+T+(act?' type="button" data-cxw="'+esc(d.name)+'" aria-label="כל השקילות והמגמה"':'')+' class="cxwr"><div class="cxwl"><b>'+l+'</b>'+(s?'<small>'+esc(s)+'</small>':'')+'</div><div class="cxwv'+(cls?' '+cls:'')+'">'+esc(v)+'</div></'+T+'>'); };
     /* אימונים: ימים מיום ראשון, לפי התאריך האחרון של כל תרגיל */
     var ld={}, lastL=''; (d.lifts||[]).forEach(function(x){ if(!x.d) return; if(x.d>lastL) lastL=x.d; var t=new Date(x.d+'T00:00:00'); if(t>=ws) ld[x.d]=(ld[x.d]||0)+1; });
     var days=Object.keys(ld).sort(), nT=Math.max(days.length,p&&p.lw!=null?p.lw:0), la=ago(lastL);
@@ -2019,10 +2059,14 @@ body.cx #cardBody .qbar>span:empty{display:none}
     /* שקילות */
     var wl=(d.wLog||[]).filter(function(x){ return in7(dm(x.d)); }), nW=Math.max(wl.length,p&&p.n7!=null?p.n7:0), lastW=(d.wLog||[]).slice(-1)[0];
     var wsub=lastW?'אחרונה '+lastW.kg+' ק״ג ב-'+lastW.d:(d.last!=null?'אחרונה '+d.last+' ק״ג':'עוד אין שקילות'); if(wl.length>=2){ var df=Math.round((wl[wl.length-1].kg-wl[0].kg)*10)/10; wsub+=', '+(df>0?'+':'')+df+' בשבוע'; }
-    row('שקילות',wsub,nW+' מתוך 7',nW<=2?'lo':'');
+    row('שקילות',wsub,nW+' מתוך 7',nW<=2?'lo':'',true);
     /* אירובי / מדרגות: היעד מוגדר בכרטיס; הביצוע בפועל מגיע רק מיומן הפעילות האחרון */
     var cd=d.cardio, ca=((typeof ACT!=='undefined'&&ACT)||[]).filter(function(a){ return a.name===d.name&&/אירובי|מדרגות|הליכה|סטפר|אופניים/.test(a.what||''); })[0];
-    if(cd&&cd.weekly) row('אירובי',String(cd.type||'אירובי').trim()+(cd.per?', '+cd.per+' דק׳ בכל פעם':'')+(ca?'. אחרון: '+String(ca.d||'').slice(0,40):''),'יעד '+cd.weekly+' דק׳','');
+    var c7=d.cardio7&&typeof d.cardio7==='object'&&d.cardio7.min!=null?d.cardio7:null; /* דקות בפועל ב-7 הימים האחרונים: רק כשהשרת מחזיר */
+    if(cd&&cd.weekly){ var csub=String(cd.type||'אירובי').trim()+(cd.per?', '+cd.per+' דק׳ בכל פעם':'')+(ca?'. אחרון: '+String(ca.d||'').slice(0,40):'');
+      if(c7) row('אירובי',csub+(c7.n?', '+c7.n+' פעמים בשבעה ימים':''),c7.min+' מתוך '+cd.weekly+' דק׳',c7.min>=cd.weekly?'good':(c7.min<cd.weekly/2&&new Date().getDay()>=3?'lo':''));
+      else row('אירובי',csub,'יעד '+cd.weekly+' דק׳',''); }
+    else if(c7&&c7.min) row('אירובי','בלי יעד מוגדר, '+c7.n+' פעמים בשבעה ימים',c7.min+' דק׳','');
     else row('אירובי','לא הוגדר יעד אירובי','אין','mu');
     /* צעדים */
     var sl=(d.stepsLog||[]).filter(function(x){ return in7(dm(x.d)); }), sAvg=sl.length?Math.round(sl.reduce(function(a,x){ return a+(+x.n||0); },0)/sl.length):(p&&p.steps7)||0;
@@ -2042,6 +2086,8 @@ body.cx #cardBody .qbar>span:empty{display:none}
     var qb=b.querySelector('.qbar'); if(qb&&!qb.querySelector('[data-cxa]')){ var m=document.createElement('button'); m.type='button'; m.className='btn'; m.dataset.cxa='msg'; m.textContent='הודעה'; var k2=qb.children[2]; if(k2) qb.insertBefore(m,k2); else qb.appendChild(m);
       var gl=document.createElement('button'); gl.type='button'; gl.className='btn'; gl.dataset.cxa='goals'; gl.textContent='יעדים'; qb.appendChild(gl); }
     if(!document.getElementById('cxWeek')){ var w=document.createElement('div'); w.id='cxWeek'; w.innerHTML=weekHtml(d); var bar=b.querySelector('.ctabs'); if(bar) b.insertBefore(w,bar.nextSibling); else b.appendChild(w); }
+    var big=b.querySelector('.card .big'), wc=big&&big.closest('.card'); if(wc&&!wc.querySelector('.cxwbtn')){ var wb=document.createElement('button'); wb.type='button'; wb.className='cxwbtn'; wb.dataset.cxw=d.name; wb.textContent='כל השקילות והמגמה'; wc.appendChild(wb); }
+    [].forEach.call(b.querySelectorAll('details.box>summary'),function(sm){ if(sm.textContent.trim()==='היסטוריית שקילות לפי שבוע') sm.parentNode.style.display='none'; }); /* הטבלה השבועית הישנה: עכשיו בתוך "כל השקילות" */
     /* שורת הסטטוס מהשרת מגיעה עם אימוג׳י בהתחלה: מורידים */
     var st=b.querySelector('.card .big+.s'); if(st) st.textContent=st.textContent.replace(/^[^\u0590-\u05FFA-Za-z0-9+\-]+/,'');
     syncTab(); }
@@ -2060,7 +2106,82 @@ body.cx #cardBody .qbar>span:empty{display:none}
     var nm=String((document.querySelector('#ov h2')||{}).textContent||'').trim().split(/\s+/)[0];
     b.dataset.cxt=b.textContent; b.dataset.cxok=String(Date.now()+7000); b.textContent='לאשר שליחה'+(nm?' ל'+nm:''); b.classList.add('cxsure'); clearTimeout(b._cxT); b._cxT=setTimeout(back,7000); },true);
 
+  /* ---- שקילות: כל השקילות, מגמה, קצב מול היעד, והוספת שקילה ע"י המאמן (dashboardWeighSave, לא דורס מה שהמתאמן/ת רשם/ה) ---- */
+  var OVP={}; /* הסקירה של הכרטיס והמסך הזה חולקים קריאה אחת ל-dashboardOverview */
+  if(typeof gsr==='function'){ var _g=gsr; gsr=function(fn,nm){ if(fn!=='dashboardOverview') return _g.apply(this,arguments); var c=OVP[nm]; if(c&&Date.now()-c.t<90000) return c.p; var p=_g.apply(this,arguments); OVP[nm]={t:Date.now(),p:p}; p.then(null,function(){ delete OVP[nm]; }); return p; }; }
+  function iso(t){ return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2); }
+  function pd(s){ return new Date(s+'T00:00:00'); }
+  function dmy(s){ return s.slice(8,10)+'/'+s.slice(5,7); }
+  function r1(v){ return Math.round(v*10)/10; }
+  function sgn(v){ v=r1(v); return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1); }
+  function mean(a){ return a.length?a.reduce(function(s,x){ return s+x; },0)/a.length:null; }
+  function wHist(d,o){ var M={}; if(o&&o.hist){ (o.histOld||[]).concat(o.hist).forEach(function(x){ if(x&&x[1]!=null&&+x[1]>0) M[x[0]]=+x[1]; }); } else (d&&d.wLog||[]).forEach(function(x){ var t=dm(x.d); if(t&&+x.kg>0) M[iso(t)]=+x.kg; });
+    return Object.keys(M).sort().map(function(k){ return {d:k,kg:M[k]}; }); }
+  function wDir(goal){ return /ירידה|חיטוב/.test(goal||'')?-1:/עלייה|מסה/.test(goal||'')?1:/שמירה/.test(goal||'')?0:null; }
+  function wStats(H,d){ var T=day0(), back=function(n){ var x=new Date(T); x.setDate(x.getDate()-n); return iso(x); }, k7=back(7), k14=back(14), k28=back(28);
+    var a=mean(H.filter(function(x){ return x.d>k7; }).map(function(x){ return x.kg; })), b=mean(H.filter(function(x){ return x.d>k14&&x.d<=k7; }).map(function(x){ return x.kg; }));
+    var first=H.length?H[0].kg:null, last=H.length?H[H.length-1]:null, cur=a!=null?a:(last?last.kg:null), pace=null, R=H.filter(function(x){ return x.d>k28; });
+    if(R.length>=3){ var x0=pd(R[0].d).getTime(), xs=R.map(function(x){ return (pd(x.d).getTime()-x0)/864e5; }), ys=R.map(function(x){ return x.kg; }), mx=mean(xs), my=mean(ys), sxx=0, sxy=0; xs.forEach(function(x,i){ sxx+=(x-mx)*(x-mx); sxy+=(x-mx)*(ys[i]-my); }); if(xs[xs.length-1]>=6&&sxx>0) pace=sxy/sxx*7; }
+    return {avg:a,prev:b,first:first,last:last,cur:cur,pace:pace,n28:R.length}; }
+  function wVerdict(S,d){ var dir=wDir(d&&d.goal), rate=Math.abs(Number(d&&d.rate)||0), gtxt=dir==null?'':dir===0?'שמירה על המשקל':(dir<0?'ירידה':'עלייה')+(rate?' של '+rate+' ק״ג בשבוע':'');
+    if(S.pace==null) return {t:'עוד אין מספיק שקילות בארבעת השבועות האחרונים כדי לחשב קצב (צריך לפחות 3, על פני שבוע).',g:gtxt,c:''};
+    var p=S.pace, v, c='';
+    if(dir==null){ v=''; } else if(dir===0){ v=Math.abs(p)<=0.2?'יציב, לפי היעד':(p>0?'עולה, מעבר לשמירה':'יורד, מעבר לשמירה'); c=Math.abs(p)<=0.2?'good':'lo'; }
+    else if(p*dir<0.15){ v=Math.abs(p)<0.15?'כמעט לא זז':'הפוך מהיעד'; c='lo'; } else if(!rate){ v='בכיוון היעד'; c='good'; }
+    else { var q=Math.abs(p)/rate; v=q<0.6?'לאט מהיעד':q<=1.4?'בקצב היעד':'מהר מהיעד'; c=q>=0.6&&q<=1.4?'good':'lo'; }
+    return {t:v,g:gtxt,c:c}; }
+  function wChart(H,range,goalKg){ var S=H; if(range){ var c=day0(); c.setDate(c.getDate()-range); var cs=iso(c); S=H.filter(function(x){ return x.d>=cs; }); }
+    if(S.length<2) return '<div class="cxe">'+(S.length?'שקילה אחת בטווח הזה. הגרף יופיע מהשקילה השנייה.':'אין שקילות בטווח הזה.')+'</div>';
+    var W=600,Ht=190,P=10, ys=S.map(function(x){ return x.kg; }), mn=Math.min.apply(null,ys), mx=Math.max.apply(null,ys), useG=goalKg>0&&goalKg>mn-(mx-mn+1)*1.5&&goalKg<mx+(mx-mn+1)*1.5; if(useG){ mn=Math.min(mn,goalKg); mx=Math.max(mx,goalKg); }
+    if(mx-mn<1){ mx+=0.5; mn-=0.5; } var pad=(mx-mn)*0.1; mn-=pad; mx+=pad;
+    var t0=pd(S[0].d).getTime(), t1=pd(S[S.length-1].d).getTime(), X=function(k){ return P+((pd(k).getTime()-t0)/Math.max(1,t1-t0))*(W-2*P); }, Y=function(v){ return Ht-P-((v-mn)/(mx-mn))*(Ht-2*P); };
+    var raw=S.map(function(x){ return X(x.d).toFixed(1)+','+Y(x.kg).toFixed(1); }).join(' ');
+    var ma=S.map(function(x){ var lo=pd(x.d); lo.setDate(lo.getDate()-6); var ls=iso(lo), w=H.filter(function(z){ return z.d>=ls&&z.d<=x.d; }).map(function(z){ return z.kg; }); return X(x.d).toFixed(1)+','+Y(mean(w)).toFixed(1); }).join(' '); /* ממוצע נע של 7 ימים קלנדריים */
+    return '<div class="cxch"><svg viewBox="0 0 '+W+' '+Ht+'" preserveAspectRatio="none" role="img" aria-label="גרף שקילות עם ממוצע נע של 7 ימים">'+
+      (useG?'<line x1="0" x2="'+W+'" y1="'+Y(goalKg).toFixed(1)+'" y2="'+Y(goalKg).toFixed(1)+'" stroke="var(--green)" stroke-dasharray="5 6" stroke-width="1.5" vector-effect="non-scaling-stroke"/>':'')+
+      '<polyline points="'+raw+'" fill="none" stroke="var(--mute)" stroke-opacity=".5" stroke-width="1.2" vector-effect="non-scaling-stroke"/>'+
+      '<polyline points="'+ma+'" fill="none" stroke="var(--cxg)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'+
+      '<div class="cxax"><span>'+dmy(S[0].d)+'</span><span>'+r1(Math.min.apply(null,ys)).toFixed(1)+' עד '+r1(Math.max.apply(null,ys)).toFixed(1)+' ק״ג, '+S.length+' שקילות</span><span>'+dmy(S[S.length-1].d)+'</span></div></div>'+
+      '<div class="cxlg"><i></i>ממוצע נע של 7 ימים &nbsp; <i class="raw"></i>שקילות'+(useG?' &nbsp; <i class="gl"></i>יעד '+goalKg+' ק״ג':'')+'</div>'; }
+  function wList(H,dir){ if(!H.length) return '<div class="cxe">עוד אין שקילות.</div>'; var W={}, order=[]; H.forEach(function(x,i){ var t=pd(x.d); t.setDate(t.getDate()-t.getDay()); var k=iso(t); if(!W[k]){ W[k]=[]; order.push(k); } W[k].push({d:x.d,kg:x.kg,df:i?x.kg-H[i-1].kg:null}); });
+    var col=function(v){ return dir==null||dir===0||Math.abs(v)<0.05?'':(v*dir>0?' class="good"':' class="lo"'); };
+    return order.slice().reverse().map(function(k){ var i=order.indexOf(k), a=mean(W[k].map(function(x){ return x.kg; })), pa=i?mean(W[order[i-1]].map(function(x){ return x.kg; })):null, e=pd(k); e.setDate(e.getDate()+6);
+      return '<div class="cxwk"><span>'+dmy(k)+' עד '+dmy(iso(e))+'</span><span>ממוצע <b style="color:var(--ink)">'+r1(a).toFixed(1)+'</b>'+(pa!=null?' <bdi dir="ltr"'+col(a-pa)+'>'+sgn(a-pa)+'</bdi>':'')+', '+(W[k].length===1?'שקילה אחת':W[k].length+' שקילות')+'</span></div>'+
+        W[k].slice().reverse().map(function(x){ return '<div class="cxwl2"><span>יום '+DAY[pd(x.d).getDay()]+' '+dmy(x.d)+'</span><b>'+x.kg.toFixed(1)+'</b><i'+(x.df!=null?col(x.df):'')+'>'+(x.df==null?'':sgn(x.df))+'</i></div>'; }).join(''); }).join(''); }
+  var WS={r:0,name:'',o:null,addOpen:false};
+  function wDraw(){ var box=document.getElementById('cxWb'); if(!box) return; var d=(typeof cardOf==='function'&&cardOf(WS.name))||{name:WS.name}, o=WS.o, H=wHist(d,o), S=wStats(H,d), V=wVerdict(S,d), dir=wDir(d.goal);
+    var start=d.first!=null?+d.first:S.first, col=function(v){ return dir==null||dir===0||Math.abs(v)<0.05?'':(v*dir>0?' class="good"':' class="lo"'); };
+    var cell=function(l,v,sub){ return '<div><small>'+l+'</small>'+v+(sub?'<em>'+sub+'</em>':'')+'</div>'; }, T=iso(day0()), mnD=day0(); mnD.setDate(mnD.getDate()-7);
+    var h='<div class="cxn2">'+esc(WS.name)+(V.g?', יעד: '+esc(V.g):'')+(d.goalKg?', משקל יעד '+d.goalKg+' ק״ג':'')+'</div>';
+    h+='<div class="cxst">'+cell('ממוצע השבוע',S.avg!=null?'<b>'+r1(S.avg).toFixed(1)+'<i>ק״ג</i></b>':'<b>'+(S.last?S.last.kg.toFixed(1)+'<i>ק״ג</i>':'אין')+'</b>',S.avg!=null?'שבעת הימים האחרונים':(S.last?'שקילה אחרונה, '+dmy(S.last.d)+'. אין שקילות השבוע':''))+
+      cell('מול השבוע שעבר',S.avg!=null&&S.prev!=null?'<b><bdi dir="ltr"'+col(S.avg-S.prev)+'>'+sgn(S.avg-S.prev)+'</bdi></b>':'<b>אין</b>',S.avg!=null&&S.prev!=null?'מ-'+r1(S.prev).toFixed(1)+' ל-'+r1(S.avg).toFixed(1):'צריך שקילות בשני השבועות')+
+      cell('מההתחלה',start!=null&&S.cur!=null?'<b><bdi dir="ltr"'+col(S.cur-start)+'>'+sgn(S.cur-start)+'</bdi></b>':'<b>אין</b>',start!=null?'התחלה '+r1(start).toFixed(1)+' ק״ג':'')+
+      cell('קצב לשבוע',S.pace!=null?'<b><bdi dir="ltr"'+(V.c?' class="'+V.c+'"':'')+'>'+sgn(S.pace)+'</bdi></b>':'<b>אין</b>',S.pace!=null?'ארבעת השבועות האחרונים':'')+'</div>';
+    h+='<div class="cxpace">'+(S.pace!=null?(V.t?'<b'+(V.c?' class="'+V.c+'"':'')+'>'+V.t+'.</b> ':'')+'קצב בפועל '+sgn(S.pace)+' ק״ג בשבוע'+(V.g?', מול יעד של '+esc(V.g):'')+'. מחושב מ-'+S.n28+' שקילות.':esc(V.t))+'</div>';
+    h+='<div class="cxchips" role="group" aria-label="טווח">'+[[30,'חודש'],[90,'3 חודשים'],[0,'הכול']].map(function(x){ return '<button type="button" data-cxr="'+x[0]+'" class="'+(WS.r===x[0]?'on':'')+'">'+x[1]+'</button>'; }).join('')+'</div>'+wChart(H,WS.r,+d.goalKg||0);
+    if(typeof MODE==='undefined'||!MODE) h+='<details class="cxadd"'+(WS.addOpen?' open':'')+'><summary>הוספת שקילה</summary><div class="cxaf"><input type="date" id="cxWd" value="'+T+'" min="'+iso(mnD)+'" max="'+T+'" aria-label="תאריך"><input type="text" inputmode="decimal" id="cxWk" placeholder="ק״ג" aria-label="משקל בקילו"><button type="button" id="cxWs">הוספה</button><p id="cxWm">עד שבוע אחורה. אם כבר רשומה שקילה ביום הזה, היא נשארת ולא נדרסת.</p></div></details>';
+    h+='<div class="cxlh"><span>כל השקילות</span><small>'+H.length+(H.length?', מ-'+dmy(H[0].d)+'/'+H[0].d.slice(2,4):'')+'</small></div>'+(o?'':'<div class="cxlg">מוצגים שלושת החודשים האחרונים, ההיסטוריה המלאה נטענת…</div>')+wList(H,dir);
+    if(o&&!o.histOld&&d.weekNo&&H.length&&(day0()-pd(H[0].d))/864e5>80) h+='<div class="cxlg">מוצג מחזור המעקב הנוכחי. שקילות ממחזורים קודמים שמורות בארכיון ועוד לא מגיעות למסך הזה.</div>';
+    box.innerHTML=h; }
+  function openW(name){ var old=document.getElementById('cxWov'); if(old) old.remove(); WS={r:0,name:name,o:null,addOpen:false};
+    var ov=document.createElement('div'); ov.className='ov'; ov.id='cxWov'; ov.style.zIndex=99; ov.innerHTML='<div class="sheet"><div class="sh"><h2>שקילות</h2><button class="x" aria-label="סגירה">×</button></div><div id="cxWb"></div></div>'; document.body.appendChild(ov);
+    var close=function(){ ov.remove(); }; ov.querySelector('.x').onclick=close; ov.addEventListener('click',function(e){ if(e.target===ov) close(); });
+    wDraw(); if(typeof gsr==='function') gsr('dashboardOverview',name).then(function(o){ if(WS.name===name&&document.getElementById('cxWov')===ov){ WS.o=o||{hist:[]}; var k=document.getElementById('cxWk'), kv=k?k.value:'', dd=document.getElementById('cxWd'), dv=dd?dd.value:''; wDraw(); if(kv){ document.getElementById('cxWk').value=kv; document.getElementById('cxWd').value=dv; } } },function(){});
+    ov.addEventListener('toggle',function(e){ if(e.target.classList&&e.target.classList.contains('cxadd')) WS.addOpen=e.target.open; },true);
+    ov.addEventListener('click',function(e){ var t=e.target, rb=t.closest('[data-cxr]'); if(rb){ WS.r=+rb.dataset.cxr; var k0=document.getElementById('cxWk'), kv0=k0?k0.value:''; wDraw(); if(kv0) document.getElementById('cxWk').value=kv0; return; }
+      var sb=t.closest('#cxWs'); if(!sb) return; var kg=Math.round(Number(String(document.getElementById('cxWk').value).replace(',','.'))*10)/10, dv=document.getElementById('cxWd').value, msg=document.getElementById('cxWm');
+      if(!(kg>30&&kg<250)){ msg.textContent='כותבים משקל בקילו, למשל 74.3'; return; } if(!/^\d{4}-\d{2}-\d{2}$/.test(dv)){ msg.textContent='בוחרים תאריך'; return; }
+      if(sb.dataset.ok!==dv+'|'+kg){ sb.dataset.ok=dv+'|'+kg; sb.textContent='לאשר: '+kg.toFixed(1)+' ק״ג ב-'+dmy(dv)+' ל'+String(name).split(' ')[0]; msg.textContent='לחיצה נוספת שומרת את השקילה בקובץ המעקב ובאפליקציה של המתאמן/ת.'; clearTimeout(sb._t); sb._t=setTimeout(function(){ if(sb.isConnected){ delete sb.dataset.ok; sb.textContent='הוספה'; } },8000); return; }
+      clearTimeout(sb._t); sb.disabled=true; sb.textContent='שומר…';
+      gsr('dashboardWeighSave',name,dv,kg).then(function(r){ if(r&&r.exists){ sb.disabled=false; delete sb.dataset.ok; sb.textContent='הוספה'; msg.textContent='ביום הזה כבר רשומה שקילה של '+r.kg+' ק״ג. היא נשארה כמו שהיא.'; return; }
+        if(!r||!r.ok){ sb.disabled=false; delete sb.dataset.ok; sb.textContent='הוספה'; msg.textContent='לא נשמר. נסו שוב'; return; }
+        WS.o=WS.o||{hist:wHist((typeof cardOf==='function'&&cardOf(name))||{},null).map(function(x){ return [x.d,x.kg,null]; })}; WS.o.hist=(WS.o.hist||[]).concat([[r.d,r.kg,null]]); delete OVP[name]; try{ delete CARD[name]; }catch(_){} WS.addOpen=false; wDraw(); if(typeof toast==='function') toast('השקילה נשמרה: '+r.kg+' ק״ג'); },
+        function(er){ sb.disabled=false; delete sb.dataset.ok; sb.textContent='הוספה'; msg.textContent=(er&&er.message)||'לא נשמר. נסו שוב'; }); }); }
+  document.addEventListener('click',function(e){ var w=e.target&&e.target.closest&&e.target.closest('[data-cxw]'); if(w) openW(w.dataset.cxw); });
+
   try{ if(typeof L!=='undefined'&&L) renderClients(); }catch(e){}
+  /* פתיחה: תמיד על המבט המהיר (לשונית מתאמנים), חוץ מכניסה דרך התראה או קישור ישיר, ומצב עובד */
+  try{ if((typeof MODE==='undefined'||!MODE)&&!window.__H0&&!location.hash&&typeof show==='function') show('clients'); }catch(e){}
 })();
 </script>
 
