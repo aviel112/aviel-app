@@ -1203,7 +1203,7 @@ function renderFood(){
   var row=function(lbl,v,t,u){ var l=t?Math.round(t-v):null; return '<div><b class="num">'+(t?Math.abs(l):Math.round(v))+'</b> '+u+'<div class="sub">'+(t?(l>=0?lbl+' · נשאר':lbl+' · מעל'):lbl)+'</div>'+bar(v,t)+'</div>'; }; /* אביאל: מראים כמה נשאר, לא כמה אכלו */
   var tk=T['קלוריות'], left=tk?tk-Math.round(s.k):null;
   $('#fTot').innerHTML='<div class="row fnav"><button type="button" class="swarr" data-fn="-1" aria-label="יום קודם">'+IC_GO+'</button><b>'+vlab+'</b><button type="button" class="swarr prev" data-fn="1" aria-label="יום הבא"'+(past?'':' disabled')+'>'+IC_GO+'</button></div><div class="ftop"><div class="fringw">'+ring(s.k,tk)+'<div class="fringt"><b class="num">'+(tk?Math.abs(left):Math.round(s.k))+'</b><small>'+(tk?(left>=0?'נשארו':'מעל היעד'):'קק״ל')+'</small></div></div>'+
-    '<div class="feq"><div><span class="sub">יעד</span><b class="num">'+(tk||'עוד לא')+'</b></div><div class="sub">'+it.length+' רישומים היום</div></div></div>'+
+    '<div class="feq"><div>'+(tk?'<span class="sub">יעד</span><b class="num">'+tk+'</b>':'<span class="sub">עוד אין יעד קלוריות</span>')+'</div><div class="sub">'+it.length+' רישומים היום</div></div></div>'+
     '<div class="mac">'+row('חלבון',s.p,T['חלבון'],'ג׳')+row('פחמימה',s.c,T['פחמימות'],'ג׳')+row('שומן',s.fat,T['שומן'],'ג׳')+'</div>'+
     (it.length||past?'':'<button type="button" class="ghost fcopy" id="fCopy">העתקת היומן של אתמול</button>');
   document.querySelectorAll('#fTot [data-fn]').forEach(function(b){ b.onclick=function(){ foodNav(+b.dataset.fn); }; });
@@ -5409,6 +5409,9 @@ button,.chip,.linkbtn,a.vid,.fmadd,label.installbtn,.ftile,#fMeals .chip,.swapbt
 
 /* תוצאות חיפוש: שורה שגולשת לשתי שורות לא נחתכת */
 #fList button,.flist button{height:auto!important;min-height:56px;padding-block:10px!important;line-height:1.35}
+
+/* 10.12.26: בחלון תחתון רק כפתור זהב אחד; הפעולה השנייה שקטה */
+.sheet-in .installbtn.ghost{background:var(--panel2)!important;background-image:none!important;color:var(--text)!important;border:0!important}
 </style><script>/* תצוגה מקדימה 10.12.26 (אביאל: "עדיין לא טוב" — מסך אימון, יומן וסריקה, מראה ונוחות). רק מזיז ומקפל — כל הפיצ'רים והחיבורים נשארים */
 (function(){
   var $=function(s){ return document.querySelector(s); };

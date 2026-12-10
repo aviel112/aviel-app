@@ -1231,7 +1231,7 @@ function renderFood(){
   var row=function(lbl,v,t,u){ var l=t?Math.round(t-v):null; return '<div><b class="num">'+(t?Math.abs(l):Math.round(v))+'</b> '+u+'<div class="sub">'+(t?(l>=0?lbl+' · נשאר':lbl+' · מעל'):lbl)+'</div>'+bar(v,t)+'</div>'; }; /* אביאל: מראים כמה נשאר, לא כמה אכלו */
   var tk=T['קלוריות'], left=tk?tk-Math.round(s.k):null;
   $('#fTot').innerHTML='<div class="row fnav"><button type="button" class="swarr" data-fn="-1" aria-label="יום קודם">'+IC_GO+'</button><b>'+vlab+'</b><button type="button" class="swarr prev" data-fn="1" aria-label="יום הבא"'+(past?'':' disabled')+'>'+IC_GO+'</button></div><div class="ftop"><div class="fringw">'+ring(s.k,tk)+'<div class="fringt"><b class="num">'+(tk?Math.abs(left):Math.round(s.k))+'</b><small>'+(tk?(left>=0?'נשארו':'מעל היעד'):'קק״ל')+'</small></div></div>'+
-    '<div class="feq"><div><span class="sub">יעד</span><b class="num">'+(tk||'עוד לא')+'</b></div><div class="sub">'+it.length+' רישומים היום</div></div></div>'+
+    '<div class="feq"><div>'+(tk?'<span class="sub">יעד</span><b class="num">'+tk+'</b>':'<span class="sub">עוד אין יעד קלוריות</span>')+'</div><div class="sub">'+it.length+' רישומים היום</div></div></div>'+
     '<div class="mac">'+row('חלבון',s.p,T['חלבון'],'ג׳')+row('פחמימה',s.c,T['פחמימות'],'ג׳')+row('שומן',s.fat,T['שומן'],'ג׳')+'</div>'+
     (it.length||past?'':'<button type="button" class="ghost fcopy" id="fCopy">העתקת היומן של אתמול</button>');
   document.querySelectorAll('#fTot [data-fn]').forEach(function(b){ b.onclick=function(){ foodNav(+b.dataset.fn); }; });
@@ -5335,6 +5335,15 @@ var _renderTrainCarry=renderTrain; renderTrain=function(){ var r=_renderTrainCar
   function progBtn(){ var ch=document.getElementById('chart'); if(!ch||document.getElementById('wtAllBtn')) return; var b=document.createElement('button'); b.type='button'; b.id='wtAllBtn'; b.className='wtall'; b.textContent='כל השקילות והמגמה'; b.onclick=function(){ wtOpen(); }; ch.after(b); }
   var _r=render; render=function(){ var o=_r.apply(this,arguments); try{ progBtn(); if(document.getElementById('wtScr')&&!document.getElementById('vSheet')) draw(); }catch(e){} return o; }; setTimeout(progBtn,1500);
 })();
+
+/* 10.12.26: העלאות (בדיקות דם, תמונות, תווית, צילום ארוחה) — כשהקליטה נופלת מנסים שוב לבד, עד 3 ניסיונות.
+   ניסיון חוזר רק כשהבקשה נפלה מהר (פחות מ-5 שניות) או כשאין רשת: אז היא לא הגיעה לשרת, ואין חשש לקובץ כפול. */
+(function(){ if(window.__upRetry||!window.fetch) return; window.__upRetry=1; var F=window.fetch;
+  var wait=function(ms){ return new Promise(function(ok){ var done=false, go=function(){ if(done) return; done=true; window.removeEventListener('online',go); ok(); }; setTimeout(go,ms); if(navigator.onLine===false) window.addEventListener('online',function(){ setTimeout(go,800); }); }); };
+  window.fetch=function(u,o){ if(!(o&&o.method==='POST'&&typeof API!=='undefined'&&u===API&&/^\{"api":"(blood|photo|foodlabel|mealphoto|techvid)"/.test(String(o.body).slice(0,30)))) return F.apply(this,arguments);
+    var n=0, run=function(){ var t0=Date.now(); return F(u,o).catch(function(e){ var quick=Date.now()-t0<5000||navigator.onLine===false; if(n>=2||!quick) throw e; n++; try{ toast('קליטה חלשה, מנסה שוב…'); }catch(_){} return wait(n===1?3000:8000).then(run); }); };
+    return run(); };
+})();
 </script>
 <script>
 (function(){ var b=document.getElementById('thBtn'); if(!b) return;
@@ -5428,6 +5437,9 @@ button,.chip,.linkbtn,a.vid,.fmadd,label.installbtn,.ftile,#fMeals .chip,.swapbt
 
 /* תוצאות חיפוש: שורה שגולשת לשתי שורות לא נחתכת */
 #fList button,.flist button{height:auto!important;min-height:56px;padding-block:10px!important;line-height:1.35}
+
+/* 10.12.26: בחלון תחתון רק כפתור זהב אחד; הפעולה השנייה שקטה */
+.sheet-in .installbtn.ghost{background:var(--panel2)!important;background-image:none!important;color:var(--text)!important;border:0!important}
 </style><script>/* תצוגה מקדימה 10.12.26 (אביאל: "עדיין לא טוב" — מסך אימון, יומן וסריקה, מראה ונוחות). רק מזיז ומקפל — כל הפיצ'רים והחיבורים נשארים */
 (function(){
   var $=function(s){ return document.querySelector(s); };
