@@ -1815,12 +1815,14 @@ function storyTagCopy(){ try{ if(navigator.clipboard&&navigator.clipboard.writeT
 function storyFonts(){ return (document.fonts&&document.fonts.load)?Promise.all([document.fonts.load("700 100px 'Frank Ruhl Libre'"),document.fonts.load("800 40px 'Assistant'"),document.fonts.load("600 40px 'Assistant'")]).catch(function(){}):Promise.resolve(); }
 function storyPrep(o){ var k=storyKey(o); if(!k) return; STORY_PRE={k:k,b:null}; var me=STORY_PRE;
   storyFonts().then(function(){ var pc=null; try{ pc=o.like&&liftedPic(o.vol); }catch(e){} return pc&&pc.i?liftedLoad(pc.i).then(function(im){ o.pim=im; }):null; }).then(function(){ storyCanvas(o).toBlob(function(b){ if(STORY_PRE===me) me.b=b; },'image/png'); }).catch(function(){}); }
+/* אחרי שיתוף שהצליח: השרת רושם, והעוזרת מזכירה לאביאל לעשות ריפוסט ולשלוח מילה טובה */
+function storyDone(o){ try{ if(storyKey(o)) api('storyshare',{day:o.day,like:String(o.like||'').slice(0,30)}).catch(function(){}); }catch(e){} }
 function storyHelp(){ toast('התיוג '+STORY_TAG+' הועתק. בסטורי: Aa ← הדבקה, ואביאל משתף בחזרה'); }
 function shareStory(btn,o){
   storyTagCopy();
   var pre=STORY_PRE&&STORY_PRE.b&&STORY_PRE.k===storyKey(o)?STORY_PRE.b:null;
   if(pre){ var f0; try{ f0=new File([pre],'aviel-workout.png',{type:'image/png'}); }catch(e){}
-    if(f0&&navigator.canShare&&navigator.canShare({files:[f0]})){ storyHelp(); navigator.share({files:[f0]}).catch(function(er){ if(er&&er.name==='AbortError') return; shareStory0(btn,o); }); return; } }
+    if(f0&&navigator.canShare&&navigator.canShare({files:[f0]})){ storyHelp(); navigator.share({files:[f0]}).then(function(){ storyDone(o); }).catch(function(er){ if(er&&er.name==='AbortError') return; shareStory0(btn,o); }); return; } }
   shareStory0(btn,o);
 }
 function shareStory0(btn,o){
@@ -1832,7 +1834,7 @@ function shareStory0(btn,o){
     v.innerHTML='<div class="sheet-in" style="text-align:center"><img src="'+u+'" alt="תמונת סיכום האימון לסטורי" style="width:62%;border-radius:14px;border:1px solid var(--line)"><div class="sub" style="margin-top:10px">לחיצה ארוכה על התמונה ← שמירה, ואז מעלים לסטורי. התיוג <b dir="ltr">'+STORY_TAG+'</b> כבר מועתק, רק להדביק</div><button type="button">סגירה</button></div>';
     var cl=function(){ v.remove(); URL.revokeObjectURL(u); }; v.querySelector('button').onclick=cl; v.addEventListener('click',function(e){ if(e.target===v) cl(); }); document.body.appendChild(v); };
     /* 29.11.26 (P26): השיתוף נדחה (באייפון אחרי שהלחיצה "פגה") — פותחים את התמונה לשמירה. ביטול של המתאמן — בשקט */
-    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){ storyHelp(); navigator.share({files:[f]}).catch(function(er){ if(er&&er.name==='AbortError') return; toast('השיתוף לא נפתח, אפשר לשמור מכאן'); pv(); }); return; }
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){ storyHelp(); navigator.share({files:[f]}).then(function(){ storyDone(o); }).catch(function(er){ if(er&&er.name==='AbortError') return; toast('השיתוף לא נפתח, אפשר לשמור מכאן'); pv(); }); return; }
     pv();
   },'image/png'); });
 }
