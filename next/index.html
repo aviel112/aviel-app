@@ -1836,16 +1836,31 @@ function storyCanvas(o){
   x.fillStyle=G; x.font='800 48px '+sans; x.save(); x.direction='ltr'; x.fillText('@avielife1',W/2,1820); x.restore();
   return c;
 }
+/* 10.12.26 (אביאל): "שיעלה עם תיוג שלי ויהיה קל להעלות ישר לסטורי". התיוג מועתק בלחיצה, והתמונה של סוף האימון מוכנה מראש כדי שחלון השיתוף ייפתח מיד באייפון */
+var STORY_TAG='@avielife1', STORY_PRE=null;
+function storyKey(o){ return o&&!o.canvas?[o.day,Math.round(o.vol||0),o.sets,o.prs].join('|'):''; }
+function storyTagCopy(){ try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(STORY_TAG).catch(function(){}); }catch(e){} }
+function storyFonts(){ return (document.fonts&&document.fonts.load)?Promise.all([document.fonts.load("700 100px 'Frank Ruhl Libre'"),document.fonts.load("800 40px 'Assistant'"),document.fonts.load("600 40px 'Assistant'")]).catch(function(){}):Promise.resolve(); }
+function storyPrep(o){ var k=storyKey(o); if(!k) return; STORY_PRE={k:k,b:null}; var me=STORY_PRE;
+  storyFonts().then(function(){ var pc=null; try{ pc=o.like&&liftedPic(o.vol); }catch(e){} return pc&&pc.i?liftedLoad(pc.i).then(function(im){ o.pim=im; }):null; }).then(function(){ storyCanvas(o).toBlob(function(b){ if(STORY_PRE===me) me.b=b; },'image/png'); }).catch(function(){}); }
+function storyHelp(){ toast('התיוג '+STORY_TAG+' הועתק. בסטורי: Aa ← הדבקה, ואביאל משתף בחזרה'); }
 function shareStory(btn,o){
+  storyTagCopy();
+  var pre=STORY_PRE&&STORY_PRE.b&&STORY_PRE.k===storyKey(o)?STORY_PRE.b:null;
+  if(pre){ var f0; try{ f0=new File([pre],'aviel-workout.png',{type:'image/png'}); }catch(e){}
+    if(f0&&navigator.canShare&&navigator.canShare({files:[f0]})){ storyHelp(); navigator.share({files:[f0]}).catch(function(er){ if(er&&er.name==='AbortError') return; shareStory0(btn,o); }); return; } }
+  shareStory0(btn,o);
+}
+function shareStory0(btn,o){
   btn.disabled=true; var old=btn.textContent; btn.textContent='מכין תמונה...';
   var ready=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load("700 100px 'Frank Ruhl Libre'"),document.fonts.load("800 40px 'Assistant'"),document.fonts.load("600 40px 'Assistant'")]).catch(function(){}):Promise.resolve();
   ready.then(function(){ var pc0=null; try{ pc0=o&&o.like&&liftedPic(o.vol); }catch(e){} return pc0&&pc0.i?liftedLoad(pc0.i).then(function(im){ o.pim=im; }):null; }).then(function(){ var c=o&&o.canvas?o.canvas():storyCanvas(o); c.toBlob(function(b){ btn.disabled=false; btn.textContent=old; if(!b){ toast('לא הצלחנו ליצור תמונה',1); return; }
     var f; try{ f=new File([b],'aviel-workout.png',{type:'image/png'}); }catch(e){}
     var pv=function(){ var u=URL.createObjectURL(b), v=document.createElement('div'); v.className='sheet'; v.setAttribute('role','dialog'); v.setAttribute('aria-modal','true'); v.setAttribute('aria-label','תמונה לסטורי');
-    v.innerHTML='<div class="sheet-in" style="text-align:center"><img src="'+u+'" alt="תמונת סיכום האימון לסטורי" style="width:62%;border-radius:14px;border:1px solid var(--line)"><div class="sub" style="margin-top:10px">לחיצה ארוכה על התמונה ← שמירה, ואז מעלים לסטורי</div><button type="button">סגירה</button></div>';
+    v.innerHTML='<div class="sheet-in" style="text-align:center"><img src="'+u+'" alt="תמונת סיכום האימון לסטורי" style="width:62%;border-radius:14px;border:1px solid var(--line)"><div class="sub" style="margin-top:10px">לחיצה ארוכה על התמונה ← שמירה, ואז מעלים לסטורי. התיוג <b dir="ltr">'+STORY_TAG+'</b> כבר מועתק, רק להדביק</div><button type="button">סגירה</button></div>';
     var cl=function(){ v.remove(); URL.revokeObjectURL(u); }; v.querySelector('button').onclick=cl; v.addEventListener('click',function(e){ if(e.target===v) cl(); }); document.body.appendChild(v); };
     /* 29.11.26 (P26): השיתוף נדחה (באייפון אחרי שהלחיצה "פגה") — פותחים את התמונה לשמירה. ביטול של המתאמן — בשקט */
-    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){ navigator.share({files:[f]}).catch(function(er){ if(er&&er.name==='AbortError') return; toast('השיתוף לא נפתח, אפשר לשמור מכאן'); pv(); }); return; }
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){ storyHelp(); navigator.share({files:[f]}).catch(function(er){ if(er&&er.name==='AbortError') return; toast('השיתוף לא נפתח, אפשר לשמור מכאן'); pv(); }); return; }
     pv();
   },'image/png'); });
 }
@@ -5403,6 +5418,9 @@ document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.
   var st=document.createElement('style'); st.textContent='.plrow{display:flex;justify-content:flex-end;margin:-4px 0 -6px}.plb{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;font:inherit;font-size:16px;font-weight:600;color:var(--mute);cursor:pointer;-webkit-tap-highlight-color:transparent}.plb svg{width:20px;height:20px;color:var(--gold)}.plb:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}'+
     '.vsh .pllab{display:block;font-size:16px;color:var(--mute);margin:16px 0 8px}.vsh #plKg{width:100%;box-sizing:border-box;min-height:56px;font-size:24px;font-weight:700;text-align:center;border-radius:14px;border:0;background:var(--panel2);color:var(--text);direction:ltr}.vsh .plbars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.vsh .plbars .chip{width:auto;margin:0;min-height:48px;font-size:16px;font-weight:600;justify-content:center;text-align:center}'+
     '.vsh .plres{margin-top:22px;padding-top:18px;border-top:1px solid var(--gold-d);min-height:112px}.vsh .plk{font-size:16px;color:var(--mute)}.vsh .plbig{font-size:34px;font-weight:700;line-height:1.25;color:var(--text);font-variant-numeric:tabular-nums}.vsh .plbig i{font-style:normal;font-weight:500;color:var(--mute)}.vsh .plnote{font-size:16px;color:var(--mute);margin-top:8px;line-height:1.45}.vsh .plnote b{color:var(--text)}'; document.head.appendChild(st); })();
+
+/* 10.12.26: מכינים את תמונת הסטורי כבר כשנפתח מסך הסיום (אותם נתונים כמו בכפתור) */
+(function(){ var _sfP=showFinish; showFinish=function(day,sets,vol,prs){ var r=_sfP.apply(this,arguments); try{ storyPrep({day:day,sets:sets,vol:vol,prs:prs,like:LIKE_O?liftedLike1(vol,LIKE_O):liftedLike(vol)}); }catch(e){} return r; }; })();
 </script>
 <script>
 (function(){ var b=document.getElementById('thBtn'); if(!b) return;
