@@ -1577,7 +1577,8 @@ function renderTrain(){
      10.12.26 (שני: "זה שוב לא שמר את אימון 3"): עשתה 5 מ-8 תרגילים ב-8.12 והמשיכה ב-9.12. התנאי הישן ("פחות מ-60% מהתרגילים") חסם את ההמשך,
      וכל מה שנרשם אתמול הופיע כפתוח. עכשיו: ממשיכים כל עוד לא כל הסטים של האימון נרשמו (אתמול, או שלשום אם אתמול לא היה אימון) */
   var CARRYD='', CDS=[]; window.CARRYDS=[];
-  try{ if(!done[DAY]||SHOWALL||woClosedAt(DAY)==='') CDS=carrySess(DAY); window.CARRYDS=CDS; CARRYD=CDS.length?CDS[CDS.length-1]:'';
+  try{ if(!done[DAY]||SHOWALL||woClosedAt(DAY)==='') CDS=carrySess(DAY); try{ var crx=ls('aviel_carry',null); if(crx&&crx.d&&crx.d<TODAY&&crx.day===DAY&&typeof CARRYBACK!=='undefined'&&CARRYBACK!=null&&ls('aviel_nocarry','')!==TODAY+'|'+DAY&&CDS.indexOf(crx.d)<0){ CDS=CDS.concat([crx.d]).sort(); } }catch(e2){} /* 10.12.26 (שני): פותחים מ"נשאר מהאימון הקודם" — מה שכבר נעשה שם נשאר ירוק, והשאר לבן למילוי */
+    window.CARRYDS=CDS; CARRYD=CDS.length?CDS[CDS.length-1]:'';
     if(CARRYD){ var yd0=new Date(); yd0.setDate(yd0.getDate()-1); h+='<div class="exnote" id="carryNote" style="color:var(--gold);margin-top:6px">ממשיכים את האימון מ'+(CDS.length>1?'הימים הקודמים':CARRYD===trkYmd(yd0)?'אתמול':'שלשום')+': הסטים שכבר נרשמו נשארו מסומנים · <button type="button" class="linkbtn" id="carryFresh" style="font-size:inherit">להתחיל מחדש</button></div>'; } }catch(er){}
   var heavyN=0, rirHelp=0;
   d.ex.forEach(function(e,i){
@@ -5169,9 +5170,13 @@ window.__hxAfter=function(sec){ var hx=document.getElementById('hx'); if(!hx||!D
 /* ===== 7.12.26: תזכורת "נשאר מהאימון הקודם" — אחרונה בשרשרת, כדי שתופיע גם במסך בחירת האימון וגם בתוך האימון ===== */
 var CARRYBACK=null;
 var _renderTrainCarry=renderTrain; renderTrain=function(){ var r=_renderTrainCarry.apply(this,arguments); try{ var cr=ls('aviel_carry',null), box=document.getElementById('progBox'); if(!cr||!cr.items||!cr.items.length||cr.d===TODAY||!box||document.getElementById('carryCard')) return r;
+  /* 10.12.26 (שני: "לא כל אימון להכניס גם את החצי שהיה פעם קודמת"): הכרטיס מופיע רק ביום הראשון שאחרי, ולמחרת נעלם לבד */
+  if(cr.shown&&cr.shown<TODAY){ try{ localStorage.removeItem('aviel_carry'); }catch(e){} return r; } if(!cr.shown){ cr.shown=TODAY; lsSet('aviel_carry',cr); }
+  var crDone=function(x,k){ if(cr.ok&&cr.ok[k]) return true; try{ var L1=P.lifts&&(P.lifts[x.ex]||P.lifts[exKey(x.ex)]); if(!L1||!L1.hist) return false; var n1=0, ds1={}; L1.hist.forEach(function(h1){ if(h1.d&&h1.d>cr.d&&h1.d<=TODAY) ds1[h1.d]=1; }); Object.keys(ds1).forEach(function(Y){ n1+=attSets(L1,x.ex,Y,cr.day).length; }); return n1>=x.left; }catch(e){ return false; } };
+  var crAll=cr.items.every(function(x,k){ return crDone(x,k); });
   var onDay=(DAY===cr.day&&CARRYBACK!=null);
   var el=document.createElement('div'); el.id='carryCard'; el.className='card'; el.style.borderColor='var(--gold)';
-  el.innerHTML='<b>'+(onDay?'משלימים מהאימון הקודם':'נשאר מהאימון הקודם')+'</b><div style="margin:6px 0 8px">'+cr.items.map(function(x,k){ return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0"><span class="exnote" style="margin:0">'+esc(x.ex)+', '+(x.left>1?x.left+' סטים':'סט אחד')+'</span><button type="button" class="linkbtn" data-carry="'+k+'">לפתוח</button></div>'; }).join('')+'</div><div style="display:flex;gap:8px;align-items:center">'+(onDay?'<button type="button" class="installbtn" id="carryBack" style="flex:1">סיימתי, חזרה לאימון של היום</button>':'<button type="button" class="installbtn" id="carryOk" style="flex:1">השלמתי הכול</button>')+'<button type="button" class="linkbtn" id="carryNo">לא הפעם</button></div>';
+  el.innerHTML='<b>'+(onDay?'משלימים מהאימון הקודם':'נשאר מהאימון הקודם')+'</b><div style="margin:6px 0 8px">'+cr.items.map(function(x,k){ var ok1=crDone(x,k); return '<div class="cryrow'+(ok1?' ok':'')+'"><button type="button" class="cryck" data-cryk="'+k+'" aria-pressed="'+ok1+'" aria-label="סימון '+esc(x.ex)+' כבוצע">'+(ok1?'✓':'')+'</button><span class="exnote" style="margin:0;flex:1">'+esc(x.ex)+', '+(x.left>1?x.left+' סטים':'סט אחד')+'</span>'+(ok1?'<span class="crytag">בוצע</span>':'<button type="button" class="linkbtn" data-carry="'+k+'">לפתוח</button>')+'</div>'; }).join('')+'</div><div style="display:flex;gap:8px;align-items:center">'+(onDay?'<button type="button" class="installbtn" id="carryBack" style="flex:1">סיימתי, חזרה לאימון של היום</button>':(crAll?'<button type="button" class="installbtn" id="carryOk" style="flex:1">הכול הושלם, לסגור</button>':''))+'<button type="button" class="linkbtn" id="carryNo">לא הפעם</button></div>';
   box.insertBefore(el,box.firstChild);
   var clear=function(){ try{ localStorage.removeItem('aviel_carry'); }catch(e){} };
   var back=function(){ var b=CARRYBACK; CARRYBACK=null; if(b!=null){ DAY=b.day; SHOWALL=b.all; if(b.pick&&typeof PICK_ON!=='undefined'){ PICK_ON=true; PICK_FORCE=true; } renderTrain(); window.scrollTo(0,0); } else el.remove(); };
@@ -5181,7 +5186,9 @@ var _renderTrainCarry=renderTrain; renderTrain=function(){ var r=_renderTrainCar
   var ok=document.getElementById('carryOk'), bk=document.getElementById('carryBack');
   if(ok) ok.onclick=function(){ clear(); el.remove(); toast('מעולה, נסגר'); };
   if(bk) bk.onclick=function(){ clear(); back(); toast('מעולה, נסגר'); };
+  el.querySelectorAll('[data-cryk]').forEach(function(bt){ bt.onclick=function(){ var k=+bt.dataset.cryk; cr.ok=cr.ok||{}; cr.ok[k]=!cr.ok[k]; lsSet('aviel_carry',cr); el.remove(); renderTrain(); }; });
   document.getElementById('carryNo').onclick=function(){ clear(); back(); }; }catch(e){} return r; };
+(function(){ var st=document.createElement('style'); st.textContent='.cryrow{display:flex;align-items:center;gap:10px;padding:6px 0}.cryck{flex:none;width:28px;height:28px;border-radius:9px;border:1.5px solid var(--line,rgba(255,255,255,.2));background:none;color:#0c1a10;font:inherit;font-weight:800;display:grid;place-items:center;padding:0}.cryck:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.cryrow.ok .cryck{background:#3fb96b;border-color:#3fb96b}.cryrow.ok .exnote{color:#3fb96b!important}.crytag{font-size:12.5px;color:#3fb96b;font-weight:700}'; document.head.appendChild(st); })();
 /* 7.12.26: עד שתמונת התרגיל נטענת הופיע ריבוע לבן בוהק; עכשיו רקע כהה כמו שאר הכרטיס */
 (function(){ var st=document.createElement('style'); st.textContent='#progBox .card.ex .exthumb{background:var(--panel2)}#progBox .card.ex .exthumb img{background:var(--panel2)}'; document.head.appendChild(st); })();
 
