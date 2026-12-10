@@ -5307,6 +5307,15 @@ var _renderTrainCarry=renderTrain; renderTrain=function(){ var r=_renderTrainCar
   function progBtn(){ var ch=document.getElementById('chart'); if(!ch||document.getElementById('wtAllBtn')) return; var b=document.createElement('button'); b.type='button'; b.id='wtAllBtn'; b.className='wtall'; b.textContent='כל השקילות והמגמה'; b.onclick=function(){ wtOpen(); }; ch.after(b); }
   var _r=render; render=function(){ var o=_r.apply(this,arguments); try{ progBtn(); if(document.getElementById('wtScr')&&!document.getElementById('vSheet')) draw(); }catch(e){} return o; }; setTimeout(progBtn,1500);
 })();
+
+/* 10.12.26: העלאות (בדיקות דם, תמונות, תווית, צילום ארוחה) — כשהקליטה נופלת מנסים שוב לבד, עד 3 ניסיונות.
+   ניסיון חוזר רק כשהבקשה נפלה מהר (פחות מ-5 שניות) או כשאין רשת: אז היא לא הגיעה לשרת, ואין חשש לקובץ כפול. */
+(function(){ if(window.__upRetry||!window.fetch) return; window.__upRetry=1; var F=window.fetch;
+  var wait=function(ms){ return new Promise(function(ok){ var done=false, go=function(){ if(done) return; done=true; window.removeEventListener('online',go); ok(); }; setTimeout(go,ms); if(navigator.onLine===false) window.addEventListener('online',function(){ setTimeout(go,800); }); }); };
+  window.fetch=function(u,o){ if(!(o&&o.method==='POST'&&typeof API!=='undefined'&&u===API&&/^\{"api":"(blood|photo|foodlabel|mealphoto|techvid)"/.test(String(o.body).slice(0,30)))) return F.apply(this,arguments);
+    var n=0, run=function(){ var t0=Date.now(); return F(u,o).catch(function(e){ var quick=Date.now()-t0<5000||navigator.onLine===false; if(n>=2||!quick) throw e; n++; try{ toast('קליטה חלשה, מנסה שוב…'); }catch(_){} return wait(n===1?3000:8000).then(run); }); };
+    return run(); };
+})();
 </script>
 <script>
 (function(){ var b=document.getElementById('thBtn'); if(!b) return;
