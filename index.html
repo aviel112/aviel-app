@@ -5423,6 +5423,29 @@ document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.
 
 /* ===== 12.12.26 (אביאל): כפתור "טכניקה" (סרטון לאביאל) מוסתר — אף מתאמן לא השתמש בו ב-14 יום; סרטונים נשלחים בוואטסאפ. אחוז שומן כבר הוסר ב-1.11 ===== */
 (function(){ var st=document.createElement('style'); st.textContent='[data-tech]{display:none!important}'; document.head.appendChild(st); })();
+
+/* ===== 12.12.26 (אביאל): משוב על האפליקציה — כרטיס אחד בבית: מה עוזר, מה מיותר או מבלבל, מה חסר. נשלח פעם אחת (api=appfb), "לא עכשיו" דוחה ב-3 ימים, אחרי פעמיים לא מופיע יותר ===== */
+(function(){ var K='aviel_appfb', HELP=['אימונים','שקילה','תפריט ויומן אוכל','צעדים','מים','הודעות מאביאל'], EXTRA=['צ׳ק-אין שבועי','הרגלים','שינה','תוספים','צילום ארוחה','יש יותר מדי דברים','הכול ברור'];
+  var pick={h:{},x:{}}, busy=false;
+  function st(){ return ls(K,{})||{}; }
+  function due(){ var s=st(); if(s.done||(s.no||0)>=2) return false; if(s.at&&Date.now()-s.at<3*864e5) return false; return !!(typeof D!=='undefined'&&D); }
+  function chips(list,g){ return '<div class="fbc">'+list.map(function(t,i){ var on=!!pick[g][t]; return '<button type="button" class="fbk" data-g="'+g+'" data-i="'+i+'" aria-pressed="'+on+'">'+esc(t)+'</button>'; }).join('')+'</div>'; }
+  function put(){ var hx=document.getElementById('hx'), el=document.getElementById('hxFb'); if(!hx) return; if(!due()){ if(el) el.remove(); return; }
+    if(!el){ var a=hx.querySelector('#hxRank')||hx.querySelector('.gl[data-go="train"]')||hx.querySelector('#hxPend')||hx.querySelector('.hxs'); if(!a) return; el=document.createElement('div'); el.className='gl'; el.id='hxFb'; a.after(el); draw(el); } }
+  function draw(el){ el.innerHTML='<div class="glh"><span>שאלה קצרה על האפליקציה</span><small>חצי דקה</small></div>'+
+      '<div class="fbq">מה הכי עוזר לך?</div>'+chips(HELP,'h')+'<div class="fbq">מה מיותר או מבלבל?</div>'+chips(EXTRA,'x')+
+      '<div class="fbq">מה חסר לך? (לא חובה)</div><textarea id="fbMiss" rows="2" maxlength="300" aria-label="מה חסר לך" placeholder="כותבים במילים שלך"></textarea>'+
+      '<div class="fbr"><button type="button" class="installbtn" id="fbSend">שליחה לאביאל</button><button type="button" class="linkbtn" id="fbNo">לא עכשיו</button></div>';
+    el.querySelectorAll('.fbk').forEach(function(b){ b.onclick=function(){ var g=b.dataset.g, t=(g==='h'?HELP:EXTRA)[+b.dataset.i]; pick[g][t]=!pick[g][t]; b.setAttribute('aria-pressed',String(!!pick[g][t])); }; });
+    el.querySelector('#fbNo').onclick=function(){ var s=st(); s.no=(s.no||0)+1; s.at=Date.now(); lsSet(K,s); el.remove(); };
+    el.querySelector('#fbSend').onclick=function(){ if(busy) return; var h=Object.keys(pick.h).filter(function(k){ return pick.h[k]; }), x=Object.keys(pick.x).filter(function(k){ return pick.x[k]; }), m=String(el.querySelector('#fbMiss').value||'').trim().slice(0,300);
+      if(!h.length&&!x.length&&!m){ toast('בוחרים לפחות דבר אחד',1); return; } if(navigator.onLine===false){ toast('צריך קליטה כדי לשלוח',1); return; }
+      busy=true; api('appfb',{help:h,extra:x,miss:m}).then(function(){ busy=false; var s=st(); s.done=Date.now(); lsSet(K,s); el.innerHTML='<div class="glh"><span>תודה, זה עוזר לי לשפר</span></div>'; setTimeout(function(){ el.remove(); },2500); }).catch(function(er){ busy=false; toast(er.message||'לא נשלח, נסו שוב',1); }); }; }
+  var _rFb=render; render=function(){ var r=_rFb.apply(this,arguments); try{ put(); }catch(e){} return r; };
+  if(typeof renderFood==='function'){ var _rfFb=renderFood; renderFood=function(){ var r=_rfFb.apply(this,arguments); try{ put(); }catch(e){} return r; }; }
+  if(window.__hxBuild){ var _hbFb=window.__hxBuild; window.__hxBuild=function(){ var r=_hbFb.apply(this,arguments); try{ put(); }catch(e){} return r; }; }
+  var s0=document.createElement('style'); s0.textContent='#hx .fbq{font-size:13.5px;font-weight:600;margin:12px 0 8px}#hx .fbc{display:flex;flex-wrap:wrap;gap:8px}#hx .fbk{font:inherit;font-size:13.5px;padding:8px 12px;border-radius:999px;border:0;background:rgba(255,255,255,.08);color:inherit;cursor:pointer}#hx .fbk[aria-pressed="true"]{background:var(--gold,#c9a45c);color:#16130c;font-weight:700}#hx .fbk:focus-visible,#hx #fbMiss:focus-visible{outline:2px solid var(--gold,#c9a45c);outline-offset:2px}#hx #fbMiss{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:inherit;resize:none}#hx .fbr{display:flex;gap:10px;align-items:center;margin-top:12px}#hx .fbr .installbtn{flex:1;margin:0}:root[data-theme="light"] #hx .fbk,:root[data-theme="light"] #hx #fbMiss{background:var(--panel2)}'; document.head.appendChild(s0);
+})();
 </script>
 <script>
 (function(){ var b=document.getElementById('thBtn'); if(!b) return;
