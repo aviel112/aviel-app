@@ -1705,9 +1705,9 @@ function todayItems(){
   var p=P&&P.program, days=p&&p.blocks?p.blocks.filter(function(b){ return b.ex&&b.ex.length; }):[];
   if(days.length){ var dm=doneMap(), finToday=Object.keys(dm).some(function(x){ return dm[x]===TODAY; }), setsToday=Object.keys((P&&P.lifts)||{}).some(function(x){ return (P.lifts[x].hist||[]).some(function(h){ return h.d===TODAY; }); });
     var nx=0; for(var q=0;q<days.length;q++){ if(!dm[q]){ nx=q; break; } }
-    var wkDone=Object.keys(dm).length;
+    var wkDone=Object.keys(dm).length, wkOf=days.length, RPt=rotPlan(); if(RPt){ wkDone=RPt.coreWeek; wkOf=RPt.target; if(RPt.next>=0) nx=RPt.next; }
     /* סטים נרשמו אבל לא לחצו "סיימתי": האימון לא נספר בשבוע — מזכירים לסיים במקום לסמן כבוצע */
-    it.push({k:'t', t:finToday?'האימון של היום הושלם':setsToday?'אימון בתהליך':'האימון הבא: אימון '+(nx+1), s:setsToday&&!finToday?'בסוף לוחצים "סיימתי" כדי שייספר':wkDone+' מתוך '+days.length+' השבוע', done:finToday}); }
+    it.push({k:'t', t:finToday?'האימון של היום הושלם':setsToday?'אימון בתהליך':(RPt&&RPt.next<0?'השבוע הושלם':RPt&&RPt.kind==='bonus'?'אימון רביעי: '+(nx+1)+', פעם בשבועיים':'האימון הבא: אימון '+(nx+1)), s:setsToday&&!finToday?'בסוף לוחצים "סיימתי" כדי שייספר':Math.min(wkDone,wkOf)+' מתוך '+wkOf+' השבוע', done:finToday}); }
   var ate=(ls('aviel_ate_'+TODAY,[])||[]).length, fd=(typeof FDAY!=='undefined'&&FDAY&&FDAY.d===TODAY&&FDAY.items)?FDAY.items.length:0;
   it.push({k:'f', t:'אוכל', s:ate?ate+' ארוחות סומנו':fd?fd+' רישומים ביומן':'מסמנים מה אכלת', done:!!(ate||fd)});
   it.push({k:'c', t:'צ׳ק-אין', s:d.checkinDone?'נשלח':'2 דקות, פעם בשבועיים', done:!!d.checkinDone});
@@ -3098,7 +3098,7 @@ var _onCodeRL=onCode; onCode=function(code){ code=String(code||'').replace(/\D/g
 function woMinutes(day){ var t=5; (day.ex||[]).forEach(function(e){ if(/חימום/.test(e.mu||'')){ t+=3; return; } var s=parseInt(e.s,10)||3, r=restMin(e.rest)||1.5, work=/דק/.test(e.r||'')?(parseFloat(e.r)||1):0.67; t+=s*work+(s-1)*r+1; }); return Math.max(10,Math.round(t/5)*5); }
 function homeWorkout(){ var old=document.getElementById('hWo'), tc=document.getElementById('todayCard'); try{
   var p=P&&P.program, days=p?(p.blocks||[]).filter(function(b){ return b.ex&&b.ex.length; }):[]; if(!tc||!days.length||p.file){ if(old) old.remove(); return; }
-  var dm=doneMap(), w=woGet(), i=w?w.day:-1; if(i<0){ for(var q=0;q<days.length;q++){ if(!dm[q]){ i=q; break; } } }
+  var dm=doneMap(), w=woGet(), i=w?w.day:-1; if(i<0){ var RPh=rotPlan(); if(RPh) i=RPh.next; else for(var q=0;q<days.length;q++){ if(!dm[q]){ i=q; break; } } }
   if(i<0){ if(old) old.remove(); return; } var d=applySwaps(days[i]), n=d.ex.filter(function(e){ return !/חימום/.test(e.mu||''); }).length, mins=woMinutes(d);
   var title=String(d.title||'').replace(/^אימון\s*\d+\s*[–-]\s*/,'').replace(/^(יום\s+)?(ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)\s*[·:,–-]\s*/,'').replace(/\s*·\s*/g,', ');
   var h='<div class="hwo-t"><b>'+(w?'באמצע אימון '+(i+1):'האימון הבא: אימון '+(i+1))+'</b><span>'+n+' תרגילים, כ-'+mins+' דק׳</span></div>'+(title?'<div class="sub">'+esc(title)+'</div>':'')+'<button type="button" class="installbtn" id="hWoGo">'+(w?'חזרה לאימון':'להתחלה')+'</button>';
@@ -3789,14 +3789,15 @@ var PICK_ON=true, PICK_FORCE=false, WK_IMG={}, WK_HAVE_LIST=['wk-push.jpg','wk-l
   function picker(){ var p=P&&P.program, box=$('#progBox'); if(!p||!box) return false; var days=(p.blocks||[]).filter(function(b){ return b.ex&&b.ex.length; }); if(days.length<2) return false;
     var done=doneMap(), next=-1, cont=false; for(var q1=0;q1<days.length;q1++){ if((!done[q1]||!woClosedAt(q1))&&carryDate(q1)){ next=q1; cont=true; break; } } /* 10.12.26: אימון שנשאר באמצע — הוא הבא בתור */
     if(next<0) for(var q=0;q<days.length;q++){ if(!done[q]){ next=q; break; } }
-    var h='<div class="wpk"><h2>השבוע: '+Object.keys(done).length+' מתוך '+days.length+' אימונים. בוחרים אימון</h2><div class="wpl">'+days.map(function(b,i){ var t=String(b.title||('אימון '+(i+1))), nm=t.replace(/^אימון\s*\d+\s*[–-]\s*/,'').replace(/^(יום\s+)?(ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)\s*[·:,–-]\s*/,''), ex=b.ex||[], mins=Math.round(ex.reduce(function(a,e){ var s=parseInt(e.s,10)||3, r=parseFloat(e.rest)||1.5; return a+s*(r+0.8); },0)/5)*5, mus=[]; ex.forEach(function(e){ var m=String(e.mu||'').trim(); if(m&&mus.indexOf(m)<0) mus.push(m); });
+    var RP2=rotPlan(), RP=cont?null:RP2; if(RP) next=RP.next;
+    var h='<div class="wpk"><h2>'+(RP2?(RP2.coreWeek>=RP2.target?'השבוע הושלם: '+RP2.target+' מתוך '+RP2.target+' אימונים':'השבוע: '+RP2.coreWeek+' מתוך '+RP2.target+' אימונים. בוחרים אימון'):'השבוע: '+Object.keys(done).length+' מתוך '+days.length+' אימונים. בוחרים אימון')+'</h2><div class="wpl">'+days.map(function(b,i){ var t=String(b.title||('אימון '+(i+1))), nm=t.replace(/^אימון\s*\d+\s*[–-]\s*/,'').replace(/^(יום\s+)?(ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)\s*[·:,–-]\s*/,''), ex=b.ex||[], mins=Math.round(ex.reduce(function(a,e){ var s=parseInt(e.s,10)||3, r=parseFloat(e.rest)||1.5; return a+s*(r+0.8); },0)/5)*5, mus=[]; ex.forEach(function(e){ var m=String(e.mu||'').trim(); if(m&&mus.indexOf(m)<0) mus.push(m); });
         var letter=String(i+1), im=imgFor(t,b);
         return '<button type="button" class="wpc'+(done[i]?' done':'')+(i===next?' next':'')+'" data-wp="'+i+'"><div class="wim">'+(im?'<img src="'+esc(im)+'" alt="">':'')+'<span class="wl">'+esc(letter)+'</span></div><div class="wbd"><b>'+esc(nm)+'</b><span>'+ex.length+' תרגילים · בערך '+mins+' דק׳'+(mus.length?' · '+esc(mus.slice(0,3).join(', ')):'')+'</span>'+(done[i]?'<span class="wun" role="button" tabindex="0" data-wun="'+i+'">סומן כבוצע. ביטול הסימון</span>':'')+'</div></button>'; }).join('')+'</div></div>';
     /* 5.11.26 (אביאל אהב אצל חבר): כרטיס "הבא בתור" גדול מעל הרשימה — האימון הבא, כמה תרגילים וזמן, וכפתור התחלה. הרשימה נשארת מתחת לבחירה חופשית */
     if(next>=0){ var nb=days[next], nt=String(nb.title||('אימון '+(next+1))).replace(/^אימון\s*\d+\s*[–-]\s*/,'').replace(/^(יום\s+)?(ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)\s*[·:,–-]\s*/,''), nx=nb.ex||[], nmin=Math.round(nx.reduce(function(a,e){ var s2=parseInt(e.s,10)||3, r2=parseFloat(e.rest)||1.5; return a+s2*(r2+0.8); },0)/5)*5;
-      var card='<button type="button" class="wnx" data-wp="'+next+'"><small>'+(cont?'ממשיכים מהפעם הקודמת, אימון ':'הבא בתור, אימון ')+(next+1)+'</small><b>'+esc(nt)+'</b><span>'+nx.length+' תרגילים, בערך '+nmin+' דק׳</span><em>'+esc(nx.slice(0,4).map(function(e){ return e.ex; }).join(' · '))+(nx.length>4?' ועוד '+(nx.length-4):'')+'</em><i>'+(cont?'להמשיך את האימון':'להתחיל אימון')+'</i></button>';
+      var card='<button type="button" class="wnx" data-wp="'+next+'"><small>'+(cont?'ממשיכים מהפעם הקודמת, אימון '+(next+1):RP&&RP.kind==='bonus'?'יש לך זמן לאימון רביעי השבוע? פעם בשבועיים':'הבא בתור, אימון '+(next+1))+'</small><b>'+esc(nt)+'</b><span>'+nx.length+' תרגילים, בערך '+nmin+' דק׳</span><em>'+esc(nx.slice(0,4).map(function(e){ return e.ex; }).join(' · '))+(nx.length>4?' ועוד '+(nx.length-4):'')+'</em><i>'+(cont?'להמשיך את האימון':'להתחיל אימון')+'</i></button>';
       h=h.replace('<div class="wpl">',card+'<h2 class="wall">כל האימונים</h2><div class="wpl">'); }
-    box.innerHTML=h; /* 10.11.26 (אביאל: "שיהיה אפשר לבטל לבד"): אימון שסומן בטעות — ביטול ישר מהרשימה, לחיצה שנייה לאישור */
+    box.innerHTML=h; try{ rotAfter(box,RP); }catch(e){} /* 10.11.26 (אביאל: "שיהיה אפשר לבטל לבד"): אימון שסומן בטעות — ביטול ישר מהרשימה, לחיצה שנייה לאישור */
     box.querySelectorAll('[data-wun]').forEach(function(w){ w.onclick=function(ev){ ev.stopPropagation(); var k=+w.dataset.wun; if(w.dataset.arm!=='1'){ w.dataset.arm='1'; w.textContent='לבטל את הסימון של אימון '+(k+1)+'? לחיצה נוספת'; setTimeout(function(){ if(w.isConnected){ w.dataset.arm=''; w.textContent='סומן כבוצע. ביטול הסימון'; } },4000); return; }
       var m=ls('aviel_done',{}); delete m[k]; lsSet('aviel_done',m); var u=ls('aviel_undone',{})||{}; u[k]=wkKey(); lsSet('aviel_undone',u); picker(); toast('הסימון בוטל. אימון '+(k+1)+' פתוח שוב'); }; });
     box.querySelectorAll('[data-wp]').forEach(function(b){ b.onclick=function(){ DAY=+b.dataset.wp; DAYSET=true; SHOWALL=true; PICK_ON=false; PICK_FORCE=false; window.PICK_AT=Date.now(); try{ var w=woGet(); if(w&&w.day!==DAY) localStorage.removeItem('aviel_wo'); }catch(e){} renderTrain(); woPill(); window.scrollTo(0,0); }; }); return true; }
@@ -5446,6 +5447,36 @@ document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.
   if(window.__hxBuild){ var _hbFb=window.__hxBuild; window.__hxBuild=function(){ var r=_hbFb.apply(this,arguments); try{ put(); }catch(e){} return r; }; }
   var s0=document.createElement('style'); s0.textContent='#hx .fbq{font-size:13.5px;font-weight:600;margin:12px 0 8px}#hx .fbc{display:flex;flex-wrap:wrap;gap:8px}#hx .fbk{font:inherit;font-size:13.5px;padding:8px 12px;border-radius:999px;border:0;background:rgba(255,255,255,.08);color:inherit;cursor:pointer}#hx .fbk[aria-pressed="true"]{background:var(--gold,#c9a45c);color:#16130c;font-weight:700}#hx .fbk:focus-visible,#hx #fbMiss:focus-visible{outline:2px solid var(--gold,#c9a45c);outline-offset:2px}#hx #fbMiss{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:inherit;resize:none}#hx .fbr{display:flex;gap:10px;align-items:center;margin-top:12px}#hx .fbr .installbtn{flex:1;margin:0}:root[data-theme="light"] #hx .fbk,:root[data-theme="light"] #hx #fbMiss{background:var(--panel2)}'; document.head.appendChild(s0);
 })();
+
+
+/* ===== 14.12.26 (אביאל, אצל רותם): תוכנית עם אימון "בונוס" — האימונים הרגילים לסירוגין בין שבועות (A B A, ואז B A B), היעד השבועי לפי "X אימונים בשבוע".
+   אחרי שהיעד הושלם: "יש לך זמן לאימון רביעי השבוע?" — אימון הבונוס פעם בשבועיים. "לא השבוע" מותר פעם אחת; אחרי דילוג, בשבוע שאחריו הוא חובה ===== */
+var _lsSetRot=lsSet; lsSet=function(k,v){ if(k==='aviel_done'){ try{ var o=ls('aviel_done',{})||{}, L=ls('aviel_wlog',[])||[], ch=false;
+    Object.keys(v||{}).forEach(function(d){ if(v[d]&&v[d]!==o[d]){ L.push({d:v[d],k:+d}); ch=true; } });
+    Object.keys(o).forEach(function(d){ if(o[d]&&(!v||!v[d])){ L=L.filter(function(x){ return !(x.k===+d&&x.d===o[d]); }); ch=true; } });
+    if(ch) _lsSetRot('aviel_wlog',L.slice(-200)); }catch(e){} } return _lsSetRot.apply(this,arguments); };
+function rotYmd(s,n){ var t=new Date(s+'T12:00:00'); t.setDate(t.getDate()+n); return trkYmd(t); }
+function rotPlan(){ try{ var p=P&&P.program; if(!p||p.file) return null; var days=(p.blocks||[]).filter(function(b){ return b.ex&&b.ex.length; }), bi=-1;
+  days.forEach(function(b,i){ if(bi<0&&/בונוס/.test(String(b.title||''))) bi=i; }); if(bi<0) return null;
+  var core=days.map(function(b,i){ return i; }).filter(function(i){ return i!==bi; }); if(core.length<2) return null;
+  var txt=String(p.title||'')+' '+(p.blocks||[]).map(function(b){ return String(b.title||'')+' '+(b.lines||[]).join(' '); }).join(' '), mt=txt.match(/(\d)\s*אימונים\s*בשבוע/), target=mt?+mt[1]:core.length;
+  var L=ls('aviel_wlog',[])||[], dn=ls('aviel_done',{})||{}, last={}, ws=trkYmd(weekStart()), seen={}, coreWeek=0;
+  L.concat(Object.keys(dn).map(function(k){ return {k:+k,d:dn[k]}; })).forEach(function(x){ if(!x||!x.d) return; if(!last[x.k]||x.d>last[x.k]) last[x.k]=x.d; var key=x.k+'|'+x.d; if(seen[key]) return; seen[key]=1; if(x.d>=ws&&x.k!==bi&&core.indexOf(x.k)>=0) coreWeek++; });
+  var nc=core.slice().sort(function(a,b){ var la=last[a]||'', lb=last[b]||''; return la<lb?-1:la>lb?1:a-b; })[0];
+  if(coreWeek<target) return {next:nc,kind:'core',target:target,coreWeek:coreWeek,bi:bi};
+  var lb=last[bi]||''; if(lb&&lb>=rotYmd(TODAY,-13)) return {next:-1,kind:'full',target:target,coreWeek:coreWeek,bi:bi};
+  var sk=ls('aviel_bonus_skip',[])||[]; if(sk.indexOf(ws)>=0) return {next:-1,kind:'skipped',target:target,coreWeek:coreWeek,bi:bi};
+  return {next:bi,kind:'bonus',target:target,coreWeek:coreWeek,bi:bi,canSkip:sk.indexOf(rotYmd(ws,-7))<0};
+ }catch(e){ return null; } }
+function rotAfter(box,RP){ if(!RP) return; var wall=box.querySelector('.wall'), el=document.createElement('div'); el.className='sub rotn';
+  if(RP.kind==='bonus'){ el.innerHTML=RP.canSkip?'<button type="button" class="linkbtn" id="rotSkip">לא השבוע</button>':'בשבוע שעבר דילגנו עליו, אז השבוע עושים אותו'; }
+  else if(RP.kind==='full') el.textContent='כל הכבוד. אימון הבונוס נעשה בשבועיים האחרונים, אז השבוע סיימת';
+  else if(RP.kind==='skipped') el.textContent='השבוע סיימת. אימון הבונוס מחכה לשבוע הבא';
+  else return;
+  if(wall) wall.before(el); else { var h2=box.querySelector('.wpk h2'); if(h2) h2.after(el); }
+  var b=el.querySelector('#rotSkip'); if(b) b.onclick=function(){ var sk=ls('aviel_bonus_skip',[])||[], ws=trkYmd(weekStart()); if(sk.indexOf(ws)<0) sk.push(ws); lsSet('aviel_bonus_skip',sk.slice(-10)); try{ renderTrain(); }catch(e){} try{ render(); }catch(e){} toast('בסדר, בשבוע הבא'); };
+}
+(function(){ var st=document.createElement('style'); st.textContent='.rotn{margin:-4px 0 14px;font-size:14px}.rotn .linkbtn{font:inherit;font-size:14px}'; document.head.appendChild(st); })();
 </script>
 <script>
 (function(){ var b=document.getElementById('thBtn'); if(!b) return;
