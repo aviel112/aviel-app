@@ -5487,9 +5487,10 @@ function rotAfter(box,RP){ if(!RP) return; var wall=box.querySelector('.wall'), 
   var add=function(x,o){ var n=String(x.f||'').trim(), g=+x.g||0, k=+x.k; if(!n||g<=0||!(k>0)) return; var e=o[n]||{n:0}; e.n=(+e.n||0)+1; e.g=g; e.k100=r1(k/g*100); e.p=r1((+x.p||0)/g*100); e.c=r1((+x.c||0)/g*100); e.fat=r1((+x.fat||0)/g*100); o[n]=e; };
   var save=function(o){ var ks=Object.keys(o); if(ks.length>300) ks.sort(function(a,b){ return o[a].n-o[b].n; }).slice(0,ks.length-300).forEach(function(k){ delete o[k]; }); lsSet(HK,o); };
   var _api=api; api=function(a,p){ var pr=_api.apply(this,arguments); try{ if(a==='food'&&p&&p.f){ pr.then(function(){ var o=H(); add(p,o); save(o); }).catch(function(){}); } }catch(e){} return pr; };
-  var seed=function(){ if(ls(SK,0)) return; lsSet(SK,1); var o=H(), i=1, step=function(){ if(i>30){ save(o); return; } var d=trkYmd(new Date(Date.now()-i*864e5)); i++;
-      _api('foodday',{d:d}).then(function(r){ ((r&&r.items)||[]).forEach(function(x){ add(x,o); }); }).catch(function(){}).then(function(){ setTimeout(step,250); }); };
-    setTimeout(step,4000); };
+  /* הדגל נרשם רק בסוף, וכל יום נשמר מיד — טעינה מחדש באמצע ממשיכה מאיפה שעצרה (aviel_fhist_at) */
+  var seed=function(){ if(ls(SK,0)===2) return; var AK='aviel_fhist_at', i=+ls(AK,1)||1, step=function(){ if(i>30){ lsSet(SK,2); return; } var d=trkYmd(new Date(Date.now()-i*864e5));
+      _api('foodday',{d:d}).then(function(r){ var o=H(); ((r&&r.items)||[]).forEach(function(x){ add(x,o); }); save(o); i++; lsSet(AK,i); }).catch(function(){ i++; lsSet(AK,i); }).then(function(){ setTimeout(step,250); }); };
+    setTimeout(step,3000); };
   var _em=ematch; ematch=function(q){ var r=_em(q); q=String(q||'').trim(); if(q.length<2) return r; var o=H();
     var hs=Object.keys(o).filter(function(n){ return n.indexOf(q)>=0; }).sort(function(a,b){ return o[b].n-o[a].n; }).slice(0,4).map(function(n){ var e=o[n]; return {name:n,brand:'',k100:e.k100,p:e.p,c:e.c,fat:e.fat,g:e.g,ok:true,hist:e.n}; });
     r=(r||[]).filter(function(f){ return !hs.some(function(h){ return h.name===String(f.name||'').trim(); }); }); return hs.concat(r).slice(0,8); };
