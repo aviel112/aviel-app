@@ -1240,13 +1240,13 @@ function drawList(local, nat, q){
   var ex=ematch(q);
   /* 30.10.26 אביאל: קודם לפי השם (מתחיל במה שחיפשו, אחר כך מילה שלמה), ובתוך זה לפי קלוריות מהנמוך לגבוה */
   var qq=String(q||'').trim(), nsc=function(n){ n=String(n||'').trim(); return n===qq?0:n.indexOf(qq)===0?1:(' '+n+' ').indexOf(' '+qq+' ')>=0?2:3; }, srt=function(a,nm,kc){ a.sort(function(x,y){ return (nsc(nm(x))-nsc(nm(y)))||((kc(x)||0)-(kc(y)||0)); }); };
-  try{ srt(ex,function(f){ return f.name; },function(f){ return +f.k100; }); local=local.slice(); srt(local,function(f){ return f[0]; },function(f){ return 4*f[2]+4*f[3]+9*f[4]; }); if(nat) srt(nat,function(r){ return shortName(r.shmmitzrach); },function(r){ return +r.food_energy; }); }catch(e){}
+  try{ srt(ex,function(f){ return f.name; },function(f){ return +f.k100; }); ex.sort(function(a,b){ return (+b.hist||0)-(+a.hist||0); }); /* 16.12.26: מה שאכלו הכי הרבה ראשון */ local=local.slice(); srt(local,function(f){ return f[0]; },function(f){ return 4*f[2]+4*f[3]+9*f[4]; }); if(nat) srt(nat,function(r){ return shortName(r.shmmitzrach); },function(r){ return +r.food_energy; }); }catch(e){}
   /* 4.11.26 (אביאל): בגבינות ומוצרי חלב — האחוז הנמוך ראשון (צהובה 5, 9, 18, 22), מכל המאגרים יחד */
   var DAIRY=/גבינ|קוטג|לבנ|יוגורט|שמנת|מוצרלה|צהובה|בולגרית|פטה|ריקוטה|חלב/.test(qq), fp=function(n,fat){ var m=String(n||'').match(/(\d+(?:\.\d+)?)\s*%/); return m?+m[1]:(+fat||0); }, E=[];
-  var h=ex.map(function(f,i){ var t='<button type="button" data-ex="'+i+'"><span class="'+(f.ok?'mine':'tag2')+'">'+(f.ok?'אביאל':'סרוק')+'</span>'+esc(f.name)+(f.brand?' <small>'+esc(f.brand)+'</small>':'')+'<small>'+Math.round(f.k100)+' קק״ל ל-100 ג׳</small></button>'; E.push([nsc(f.name),fp(f.name,f.fat),t]); return t; }).join('');
+  var h=ex.map(function(f,i){ var t='<button type="button" data-ex="'+i+'"><span class="'+(f.ok?'mine':'tag2')+'">'+(f.hist?'שלך':f.ok?'אביאל':'סרוק')+'</span>'+esc(f.name)+(f.brand?' <small>'+esc(f.brand)+'</small>':'')+'<small>'+Math.round(f.k100)+' קק״ל ל-100 ג׳</small></button>'; E.push([f.hist?-1:nsc(f.name),fp(f.name,f.fat),t]); return t; }).join('');
   h+=local.map(function(f){ var t='<button type="button" data-loc="'+FOODS.indexOf(f)+'"><span class="mine">אביאל</span>'+esc(f[0])+'<small>'+Math.round(4*f[2]+4*f[3]+9*f[4])+' קק״ל ל-100 ג׳, מאגר אביאל</small></button>'; E.push([nsc(f[0]),fp(f[0],f[4]),t]); return t; }).join('');
   if(nat!==null) h+=nat.map(function(r,i){ var t='<button type="button" data-nat="'+i+'">'+esc(shortName(r.shmmitzrach))+'<small>'+Math.round(+r.food_energy||0)+' קק״ל ל-100 ג׳</small></button>'; E.push([nsc(shortName(r.shmmitzrach)),fp(r.shmmitzrach,r.total_fat),t]); return t; }).join('');
-  if(DAIRY&&E.length) h=E.sort(function(x,y){ return ((x[0]?1:0)-(y[0]?1:0))||(x[1]-y[1]); }).map(function(x){ return x[2]; }).join('');
+  if(DAIRY&&E.length) h=E.sort(function(x,y){ return ((x[0]<0?-1:x[0]?1:0)-(y[0]<0?-1:y[0]?1:0))||(x[1]-y[1]); }).map(function(x){ return x[2]; }).join('');
   if(nat===null) h+='<div class="sub">מחפש במאגר הלאומי…</div>';
   if(!ex.length&&!local.length&&nat&&!nat.length) h='<div class="sub">לא נמצא במאגרים. מוצר ממותג? סורקים את הברקוד, או מצלמים את התווית.</div><button type="button" class="ghost" data-label="1">צילום התווית</button>';
   $('#fList').innerHTML=q?h:'';
@@ -5477,6 +5477,23 @@ function rotAfter(box,RP){ if(!RP) return; var wall=box.querySelector('.wall'), 
   var b=el.querySelector('#rotSkip'); if(b) b.onclick=function(){ var sk=ls('aviel_bonus_skip',[])||[], ws=trkYmd(weekStart()); if(sk.indexOf(ws)<0) sk.push(ws); lsSet('aviel_bonus_skip',sk.slice(-10)); try{ renderTrain(); }catch(e){} try{ render(); }catch(e){} toast('בסדר, בשבוע הבא'); };
 }
 (function(){ var st=document.createElement('style'); st.textContent='.rotn{margin:-4px 0 14px;font-size:14px}.rotn .linkbtn{font:inherit;font-size:14px}'; document.head.appendChild(st); })();
+
+/* ===== 16.12.26 (אביאל, על יהב: "חטיף תמר ופיתה כוסמין כל הזמן נמחקים... שזה תמיד יופיע ראשון, כי בהיסטוריה זה בין הראשונים"):
+   הטלפון זוכר מה המתאמן רושם ביומן (שם + ערכים ל-100 ג׳ + כמה פעמים). בחיפוש, מה שנאכל הכי הרבה מופיע ראשון עם התג "שלך",
+   גם כשמאגר המוצרים מהשרת לא נטען. בפעם הראשונה ההיסטוריה נבנית מ-30 הימים האחרונים ביומן ===== */
+(function(){ if(typeof ematch!=='function'||typeof api!=='function') return; var HK='aviel_fhist', SK='aviel_fhist_seed';
+  var H=function(){ var o=ls(HK,{}); return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}; };
+  var r1=function(v){ return Math.round(v*10)/10; };
+  var add=function(x,o){ var n=String(x.f||'').trim(), g=+x.g||0, k=+x.k; if(!n||g<=0||!(k>0)) return; var e=o[n]||{n:0}; e.n=(+e.n||0)+1; e.g=g; e.k100=r1(k/g*100); e.p=r1((+x.p||0)/g*100); e.c=r1((+x.c||0)/g*100); e.fat=r1((+x.fat||0)/g*100); o[n]=e; };
+  var save=function(o){ var ks=Object.keys(o); if(ks.length>300) ks.sort(function(a,b){ return o[a].n-o[b].n; }).slice(0,ks.length-300).forEach(function(k){ delete o[k]; }); lsSet(HK,o); };
+  var _api=api; api=function(a,p){ var pr=_api.apply(this,arguments); try{ if(a==='food'&&p&&p.f){ pr.then(function(){ var o=H(); add(p,o); save(o); }).catch(function(){}); } }catch(e){} return pr; };
+  var seed=function(){ if(ls(SK,0)) return; lsSet(SK,1); var o=H(), i=1, step=function(){ if(i>30){ save(o); return; } var d=trkYmd(new Date(Date.now()-i*864e5)); i++;
+      _api('foodday',{d:d}).then(function(r){ ((r&&r.items)||[]).forEach(function(x){ add(x,o); }); }).catch(function(){}).then(function(){ setTimeout(step,250); }); };
+    setTimeout(step,4000); };
+  var _em=ematch; ematch=function(q){ var r=_em(q); q=String(q||'').trim(); if(q.length<2) return r; var o=H();
+    var hs=Object.keys(o).filter(function(n){ return n.indexOf(q)>=0; }).sort(function(a,b){ return o[b].n-o[a].n; }).slice(0,4).map(function(n){ var e=o[n]; return {name:n,brand:'',k100:e.k100,p:e.p,c:e.c,fat:e.fat,g:e.g,ok:true,hist:e.n}; });
+    r=(r||[]).filter(function(f){ return !hs.some(function(h){ return h.name===String(f.name||'').trim(); }); }); return hs.concat(r).slice(0,8); };
+  try{ seed(); }catch(e){} })();
 </script>
 <script>
 (function(){ var b=document.getElementById('thBtn'); if(!b) return;
