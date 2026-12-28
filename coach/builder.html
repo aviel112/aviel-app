@@ -404,7 +404,7 @@ function donutH(t){ var m=function(i){ return (t.lo[i]+t.hi[i])/2; }, P=m(1)*4, 
 /* ===== פס מתאמן ===== */
 function clientStrip(){ var c=S.clients.filter(function(x){ return x.name===S.client; })[0]; if(!c) return ''; var ms=S.msug||{}, ps=S.psug||{}, chips=[];
   var day=function(d){ return d?new Date(d+'T12:00:00'):null; }, st=day(c.start), en=day(c.end), now=new Date();
-  if(st&&en&&en>st){ var tot=Math.round((en-st)/864e5), done=Math.max(0,Math.min(tot,Math.round((now-st)/864e5))), pc=Math.round(done/tot*100);
+  if(false&&st&&en&&en>st){ /* 28.12.26 אביאל: ימים בליווי וסיום ליווי לא שייכים לבניית תפריט */ var tot=Math.round((en-st)/864e5), done=Math.max(0,Math.min(tot,Math.round((now-st)/864e5))), pc=Math.round(done/tot*100);
     chips.push('<span class="stc wide"><small>ימים בליווי</small><b class="num">'+done+'/'+tot+'</b><i class="stbar"><i style="width:'+pc+'%"></i></i></span>');
     chips.push('<span class="stc"><small>סיום ליווי</small><b class="num">'+c.end.slice(8,10)+'/'+c.end.slice(5,7)+'</b></span>'); }
   var w=+ms.w||0, h=+ms.h||0; if(w) chips.push('<span class="stc"><small>משקל</small><b class="num">'+w+'</b></span>'); if(w&&h) chips.push('<span class="stc"><small>BMI</small><b class="num">'+(w/Math.pow(h/100,2)).toFixed(1)+'</b></span>');
