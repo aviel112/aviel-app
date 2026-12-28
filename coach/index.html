@@ -1916,7 +1916,7 @@ details.tgrp>summary{list-style:none;cursor:pointer;display:flex;justify-content
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(fin,0); }); else setTimeout(fin,0); setTimeout(fin,1500); })();
 </script>
 <style id="h5Css">
-.h5x{font-size:14px;color:var(--mute,#8a8a8e);padding:14px 0 0}.h5x bdi{color:var(--ink);font-weight:600}
+.h5x{font-size:14px;color:var(--mute,#8a8a8e);padding:14px 0 0}.h5sv{display:flex;align-items:center;justify-content:space-between;gap:10px}.h5tg{display:inline-flex;gap:2px;background:var(--surface,rgba(127,127,127,.12));border-radius:999px;padding:3px}.h5tg button{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;cursor:pointer;min-height:32px}.h5tg button.on{background:var(--card,#222);color:var(--ink);font-weight:600}.h5L{margin-top:6px}.h5lr{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(6,minmax(0,1fr));gap:8px;align-items:center;width:100%;padding:13px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14.5px;text-align:start;cursor:pointer}.h5lr:active{opacity:.6}.h5lr b{display:flex;align-items:center;gap:9px;font-weight:600;font-size:16px;min-width:0;overflow:hidden;white-space:nowrap}.h5lr b small{font-weight:400;font-size:12px;color:var(--mute)}.h5lr span{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.h5lr span.na{color:var(--mute);opacity:.6}.h5lr span.ok,.glr b.ok{color:var(--h5ok,#24a06f)}.h5lr span.bad,.glr b.bad{color:var(--h5bad,#e5484d)}.h5d.ok{background:var(--h5ok,#24a06f)}.h5d.na{background:var(--line)}.h5lh{cursor:default;padding:6px 0;font-size:12px}.h5lh b,.h5lh span{font-size:12px!important;font-weight:400!important;color:var(--mute)!important}.h5lr.dsel{background:rgba(127,127,127,.08)}@media (max-width:1099px){.h5lh{display:none}.h5lr{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 10px;padding:14px 0}.h5lr b{grid-column:1/-1;font-size:17px}.h5lr span{font-size:13.5px}.h5lr span::before{content:attr(data-l) ' ';color:var(--mute);font-size:11.5px}.h5lr span.na{display:none}}.glb{margin:0 0 10px}.glr{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}.glr:last-child{border-bottom:0}.glr span{color:var(--mute)}.glr b{font-weight:600;font-variant-numeric:tabular-nums;text-align:end}.glr b.na{font-weight:400;color:var(--mute);font-size:13px}.h5x bdi{color:var(--ink);font-weight:600}
 
 button.h5c em.h5p{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:3px 0 0!important;min-height:0!important;width:auto!important;box-shadow:none!important;font-style:normal!important;font-weight:400!important;font-size:11.5px!important;line-height:1.2!important;color:var(--mute,#8a8a8e)!important;font-variant-numeric:tabular-nums}button.h5c em.h5p.bad{color:#e5534b!important}
 
@@ -2012,8 +2012,43 @@ body.h5home #qsMic.on{background:var(--red);color:#16130c}
   function mk(id){ var e=document.createElement('div'); e.id=id; return e; }
   function off(box){ ['h5a','h5b','h5f'].forEach(function(i){ var e=document.getElementById(i); if(e) e.remove(); }); if(box) box.classList.remove('h5on','h5all','h5zero'); sync(); }
   function sync(){ var box=document.querySelector('section[data-v="clients"]'); document.body.classList.toggle('h5home',!!(box&&!box.hidden&&box.classList.contains('h5on'))); }
+
+  /* 28.12.26 (אביאל: "דשבורד נוח לצפות במתאמנים, להוסיף התחבר לאחרונה, אימון אחרון, והאם עומד ביעד"; "מי שאצל עידו בינתיים תחתיי"):
+     תצוגת רשימה: לכל מתאמן כניסה אחרונה, אימון אחרון, קצב מול יעד, אימונים השבוע מול התוכנית, צעדים מול יעד, וכמה נשאר למשקל היעד. במחשב טבלה, בטלפון שתי שורות */
+  function h5view(){ try{ return localStorage.getItem('m_h5view')||'list'; }catch(e){ return 'list'; } }
+  function dAgo(s){ var d=Math.round((new Date().setHours(12,0,0,0)-new Date(String(s).slice(0,10)+'T12:00:00'))/864e5); return d<=0?'היום':d===1?'אתמול':'לפני '+d+' ימים'; }
+  function k1(n){ return (Math.round(n/100)/10)+'k'; }
+  function paceP(c,p){ try{ var g=String(c.goal||''); if(!/ירידה|עלייה/.test(g)||!p||p.err||p.firstKg==null||p.lastKg==null) return null; var wk=(+p.dIn||0)/7; if(wk<2) return null; if(p.gap!=null&&+p.gap>14) return {stale:true};
+      var down=/ירידה/.test(g), t=+c.rate>0?+c.rate:(down?0.5:0.3), v=(down?(p.firstKg-p.lastKg):(p.lastKg-p.firstKg))/wk; v=Math.round(v*100)/100; return {v:v,t:t,ok:v>=t*0.6,down:down}; }catch(e){ return null; } }
+  function goalsOf(p,pc){ var o={}; if(!p||p.err) return o; var dow=new Date().getDay(), sd=p.seen?Math.round((new Date().setHours(12,0,0,0)-new Date(String(p.seen).slice(0,10)+'T12:00:00'))/864e5):null;
+    o.seen=p.app===false?null:{t:p.seen?dAgo(p.seen):'עוד לא',c:(sd==null||sd>=3)?'bad':''}; o.lift=p.lastLift?{t:p.lastLift,c:''}:null;
+    o.pace=pc?(pc.stale?{t:'בלי שקילה',c:'bad'}:{t:'<bdi dir="ltr">'+pc.v+' / '+pc.t+'</bdi>',c:pc.ok?'ok':'bad'}):null;
+    var wn=+p.wn||0, lw=+p.lw||0; o.wk=wn?{t:'<bdi dir="ltr">'+lw+' / '+wn+'</bdi>',c:lw>=Math.max(0,Math.ceil(wn*(dow+1)/7)-1)?'ok':'bad'}:(lw?{t:String(lw),c:''}:null);
+    var sg=+p.sg||0, s7=+p.steps7||0; o.st=s7?{t:'<bdi dir="ltr">'+k1(s7)+(sg?' / '+k1(sg):'')+'</bdi>',c:sg?(s7>=sg*0.9?'ok':'bad'):''}:null;
+    var gk=+p.gk||0; if(gk&&p.lastKg!=null){ var left=Math.round(Math.abs(p.lastKg-gk)*10)/10; o.gk={t:left<=0.2?'הגיע ליעד':'נשארו '+left,c:left<=0.2?'ok':'',left:left,gk:gk}; }
+    return o; }
+  function cells(p,pc){ var o=goalsOf(p,pc), S=function(l,x){ return '<span data-l="'+l+'" class="'+(x?x.c:'na')+'">'+(x?x.t:'–')+'</span>'; };
+    return S('כניסה',o.seen)+S('אימון',o.lift)+S('קצב',o.pace)+S('אימונים',o.wk)+S('צעדים',o.st)+S('יעד',o.gk); }
+  function dotCls(s){ return s==null?'na':s>=70?'ok':s>=40?'':'bad'; }
+  function tog(t){ var v=h5view(); return '<div class="h5s h5sv"><span>'+t+'</span><span class="h5tg"><button type="button" data-h5v="list"'+(v==='list'?' class="on"':'')+'>רשימה</button><button type="button" data-h5v="ring"'+(v!=='list'?' class="on"':'')+'>טבעות</button></span></div>'; }
+  var LHEAD='<div class="h5lr h5lh" aria-hidden="true"><b>שם</b><span>כניסה</span><span>אימון אחרון</span><span>קצב בשבוע</span><span>אימונים השבוע</span><span>צעדים</span><span>משקל יעד</span></div>';
+  function rowH(name,label,score,p,pc,extra){ return '<button type="button" class="h5lr" data-cx="'+esc(name)+'"><b><i class="h5d '+dotCls(score)+'"></i>'+esc(label)+(extra||'')+'</b>'+cells(p,pc)+'</button>'; }
+  function listHtml(G){ return tog('המתאמנים')+'<div class="h5L">'+LHEAD+G.map(function(x){ var p=(typeof PU!=='undefined'&&PU&&PU[x.c.name])||null; return rowH(x.c.name,x.c.name,x.s,p,x.pc); }).join('')+'</div>'; }
+  var EXTV=null, extvAsk=false;
+  function extHtml(){ if(typeof MODE!=='undefined'&&MODE) return ''; if(!extvAsk){ extvAsk=true; try{ google.script.run.withSuccessHandler(function(r){ EXTV=r&&r.clients?r:{clients:[],pulse:{}}; try{ safe(); }catch(e){} }).withFailureHandler(function(){}).dashboardExtView(); }catch(e){} }
+    if(!EXTV||!EXTV.clients.length) return ''; var by={}; EXTV.clients.forEach(function(c){ (by[c.brand]=by[c.brand]||[]).push(c); });
+    return Object.keys(by).map(function(b){ return '<div class="h5s">המתאמנים של <bdi>'+esc(b)+'</bdi></div><div class="h5L">'+LHEAD+by[b].map(function(c){ var p=(EXTV.pulse||{})[c.name]||null; return rowH(c.name,c.name,p&&p.score!=null?+p.score:null,p,paceP(c,p),c.status==='פעיל'?'':' <small>'+esc(c.status)+'</small>'); }).join('')+'</div>'; }).join(''); }
+  document.addEventListener('click',function(e){ var t=e.target&&e.target.closest&&e.target.closest('[data-h5v]'); if(!t) return; try{ localStorage.setItem('m_h5view',t.dataset.h5v); }catch(_){} try{ safe(); }catch(_){} });
+  /* בכרטיס המתאמן: קופסת "יעדים" אחת למעלה, מה הוגדר ואיפה הוא עומד */
+  (function(){ if(typeof renderCard!=='function') return; var r0=renderCard; renderCard=function(d){ var r=r0.apply(this,arguments); try{ var bd=document.getElementById('cardBody'), oh=document.querySelector('#ov h2'); if(!bd||!d||!oh||oh.textContent!==d.name) return r; var old=document.getElementById('glBox'); if(old) old.remove();
+      var c=((typeof L!=='undefined'&&L&&L.clients)||[]).filter(function(x){ return x.name===d.name; })[0]||((EXTV&&EXTV.clients)||[]).filter(function(x){ return x.name===d.name; })[0]||{goal:d.goal,rate:d.rate};
+      var p=(typeof PU!=='undefined'&&PU&&PU[d.name])||(EXTV&&EXTV.pulse&&EXTV.pulse[d.name])||null; if(!p||p.err) return r; var o=goalsOf(p,paceP(c,p));
+      var R=function(l,x,none){ return '<div class="glr"><span>'+l+'</span><b class="'+(x?x.c:'na')+'">'+(x?x.t:none)+'</b></div>'; };
+      var gkT=o.gk?{t:(p.lastKg+' ← '+o.gk.gk+' ק״ג · '+o.gk.t),c:o.gk.c}:null;
+      var el=document.createElement('div'); el.id='glBox'; el.className='card glb'; el.innerHTML='<div class="gh">יעדים</div>'+R('קצב בשבוע (ק״ג)',o.pace,'אין יעד קצב')+R('אימונים השבוע',o.wk,'אין תוכנית')+R('צעדים ביום (ממוצע שבוע)',o.st,'אין נתוני צעדים')+R('משקל יעד',gkT,'לא הוגדר, קובעים למטה בהגדרות')+R('כניסה אחרונה',o.seen,'בלי אפליקציה')+R('אימון אחרון',o.lift,'עוד לא נרשם');
+      var an=bd.querySelector('[data-brief]'); if(an&&an.parentNode===bd) bd.insertBefore(el,an.nextSibling); else bd.insertBefore(el,bd.firstChild); }catch(e){} return r; }; })();
   /* 28.12.26: מאמנים עצמאיים שקנו את האפליקציה. אצל אביאל רק מספר, בלי שמות ובלי נתונים */
-  var EXT=null, extAsk=false; function extLine(){ if(typeof MODE!=='undefined'&&MODE) return ''; if(!extAsk){ extAsk=true; try{ google.script.run.withSuccessHandler(function(r){ EXT=Array.isArray(r)?r:[]; try{ draw(); }catch(e){} }).withFailureHandler(function(){}).dashboardExtCounts(); }catch(e){} }
+  var EXT=null, extAsk=false; function extLine(){ if(typeof MODE!=='undefined'&&MODE) return ''; if(EXTV&&EXTV.clients&&EXTV.clients.length) return ''; if(!extAsk){ extAsk=true; try{ google.script.run.withSuccessHandler(function(r){ EXT=Array.isArray(r)?r:[]; try{ draw(); }catch(e){} }).withFailureHandler(function(){}).dashboardExtCounts(); }catch(e){} }
     return (EXT||[]).map(function(x){ return '<div class="h5x"><bdi>'+esc(x.brand)+'</bdi> · '+(+x.active||0)+' מתאמנים'+(+x.pending?' · '+(+x.pending)+' מחכים להפעלה':'')+'</div>'; }).join(''); }
   function foot(zero){ var h='<div class="h5k">', sub=typeof MODE!=='undefined'&&!!MODE; /* מאמן משנה: בלי מוני משימות ולידים כשאין בהם מספר */
     [['clients','kAct'],['today','kNeed'],['leads','kLeads']].forEach(function(k){ var b=document.getElementById(k[1]), tab=document.querySelector('nav [data-t="'+k[0]+'"]'); if(!b||!tab||getComputedStyle(tab).display==='none') return; if((zero||sub)&&k[0]==='clients') return; if(sub&&!(parseInt(b.textContent,10)>0)) return; var lb=b.parentNode.querySelector('span');
@@ -2032,8 +2067,8 @@ body.h5home #qsMic.on{background:var(--red);color:#16130c}
       if(ALL) ha='<button type="button" class="h5m" data-h5="all" style="margin-top:8px">תצוגה קצרה</button>';
       else { ha='<div class="h5s">צריכים אותך היום</div>'+(N.length?N.slice(0,MAXN).map(function(x){ return '<button type="button" class="h5n" data-cx="'+esc(x.n)+'" aria-label="'+esc(x.n+(x.w?': '+x.w:''))+'"><i class="h5d'+(x.red?' bad':'')+'"></i><b>'+esc(x.n)+'</b><span>'+esc(x.w)+'</span></button>'; }).join(''):'<div class="h5q">אף אחד לא מחכה לך</div>');
         if(N.length>MAXN) ha+='<button type="button" class="h5m" data-h5="all">עוד '+(N.length-MAXN)+'</button>'; }
-      if(G.length) hb='<div class="h5s">הציון השבועי</div><div class="h5g">'+G.map(function(x){ return '<button type="button" class="h5c" data-cx="'+esc(x.c.name)+'" aria-label="'+esc(x.c.name+', ציון '+(x.s==null?'אין':x.s))+'">'+ring(x.s)+'<span>'+esc(x.f)+'</span>'+(x.pc&&!x.pc.stale?'<em class="h5p'+(x.pc.ok?'':' bad')+'" title="קצב בשבוע מול היעד"><bdi dir="ltr">'+x.pc.v+' / '+x.pc.t+'</bdi></em>':x.pc&&x.pc.stale?'<em class="h5p bad">בלי שקילה</em>':'')+'</button>'; }).join('')+'</div>';
-      hb+=btn; }
+      if(G.length&&h5view()==='list') hb=listHtml(G); else if(G.length) hb=tog('הציון השבועי')+'<div class="h5g">'+G.map(function(x){ return '<button type="button" class="h5c" data-cx="'+esc(x.c.name)+'" aria-label="'+esc(x.c.name+', ציון '+(x.s==null?'אין':x.s))+'">'+ring(x.s)+'<span>'+esc(x.f)+'</span>'+(x.pc&&!x.pc.stale?'<em class="h5p'+(x.pc.ok?'':' bad')+'" title="קצב בשבוע מול היעד"><bdi dir="ltr">'+x.pc.v+' / '+x.pc.t+'</bdi></em>':x.pc&&x.pc.stale?'<em class="h5p bad">בלי שקילה</em>':'')+'</button>'; }).join('')+'</div>';
+      hb+=extHtml(); hb+=btn; }
     a.innerHTML=ha; b.innerHTML=hb;
     if(a.parentNode!==box||a.nextSibling!==g) box.insertBefore(a,g);
     if(b.parentNode!==box||b.previousSibling!==g) box.insertBefore(b,g.nextSibling);
