@@ -1,23 +1,68 @@
 <!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0b0c"><meta name="robots" content="noindex">
-<title>הרשמת מאמן</title>
+<title>אפליקציה למאמנים</title>
 <style>
-:root{--bg:#0b0b0c;--card:#151517;--ink:#f3f1ec;--mute:#9b978e;--line:#26262a;--gold:#c9a24a;--bad:#e5484d;color-scheme:dark}
+:root{--bg:#0b0b0c;--card:#151517;--ink:#f3f1ec;--mute:#9b978e;--line:#26262a;--gold:#c9a24a;--ok:#24a06f;--bad:#e5484d;--sys:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Arial,sans-serif;color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0;overflow-x:clip}
-body{background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Arial,sans-serif;min-height:100dvh;display:flex;justify-content:center;padding:max(28px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
-main{width:100%;max-width:440px;align-self:center}
-h1{font-size:34px;line-height:1.12;margin:0 0 10px;font-weight:700;overflow-wrap:break-word}
-p{margin:0 0 26px;color:var(--mute)}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 var(--sys)}
+.w{width:100%;max-width:1040px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+header{padding-block:max(18px,env(safe-area-inset-top)) 0}header .w{display:flex;justify-content:space-between;align-items:center}
+header b{font-size:15px;color:var(--gold)}header a{color:var(--ink);font-size:15px;text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hero{padding-block:56px 64px}.hero .w{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;align-items:center}
+h1{font-size:clamp(38px,7vw,64px);line-height:1.05;margin:0 0 16px;font-weight:700;overflow-wrap:break-word;min-width:0;text-wrap:balance}
+.hero p{margin:0 0 28px;color:var(--mute);font-size:19px;max-width:30em}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border-radius:14px;background:var(--gold);color:#16130c;font-weight:700;text-decoration:none}
+.cta:active{opacity:.8}
+section{padding-block:56px;border-top:1px solid var(--line)}
+section .w{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:center}
+h2{font-size:clamp(26px,4.4vw,38px);line-height:1.12;margin:0 0 10px;font-weight:700;overflow-wrap:break-word;min-width:0}
+section p{margin:0;color:var(--mute);max-width:28em}
+@media (min-width:860px){.hero .w,section .w{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px}section.flip .w>div:first-child{order:2}.hero{padding-block:88px 96px}section{padding-block:88px}}
+.ui{background:#101012;border-radius:26px;padding:16px;display:grid;gap:12px;min-width:0}
+.k{background:var(--card);border-radius:20px;padding:16px}
+.kt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.kt b{font-size:18px;font-weight:600}.kt em{font-style:normal;font-size:13px;color:var(--mute)}.kt em.bad{color:var(--bad)}
+.bs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.bs small{display:block;color:var(--mute);font-size:12px;margin-bottom:4px}.bs b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.tr{height:5px;border-radius:9px;background:var(--line);margin-top:7px;overflow:hidden}.tr i{display:block;height:100%;border-radius:9px;background:var(--ok)}.tr i.bad{background:var(--bad)}
+.gl{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-top:1px solid var(--line);font-size:16px}.gl:first-of-type{border-top:0}.gl span{color:var(--mute)}.gl b{font-variant-numeric:tabular-nums}.gl b.ok{color:var(--ok)}.gl b.bad{color:var(--bad)}
+.kh{font-size:15px;color:var(--mute);margin-bottom:6px}
+.ml{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.ml:first-of-type{border-top:0}.ml span{min-width:0}.ml small{display:block;color:var(--mute);font-size:13px}.ml b{flex:none;font-variant-numeric:tabular-nums;color:var(--mute);font-weight:400}
+.tot{display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid var(--line);font-weight:700}.tot b{color:var(--gold)}
+#join .w{grid-template-columns:minmax(0,1fr);max-width:480px}
 label{display:block;font-size:14px;color:var(--mute);margin:16px 0 6px}
 input{width:100%;min-height:54px;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit}
-input:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 button{width:100%;min-height:56px;margin-top:26px;border:0;border-radius:14px;background:var(--gold);color:#16130c;font:inherit;font-weight:700;cursor:pointer}
 button:disabled{opacity:.6;cursor:default}
 #err{color:var(--bad);font-size:15px;min-height:22px;margin-top:12px}
-ul{margin:0 0 26px;padding:0;list-style:none;color:var(--ink)}li{padding:10px 0;border-top:1px solid var(--line)}li:last-child{border-bottom:1px solid var(--line)}
-</style></head><body><main>
+footer{padding-block:28px max(28px,env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+</style></head><body>
+<header><div class="w"><b>AVIEL · למאמנים</b><a href="#join">הרשמה</a></div></header>
+<div class="hero"><div class="w">
+<div><h1>האפליקציה שלך, המתאמנים שלך</h1><p>תפריט, תוכנית אימון ומעקב יומי, תחת השם שלך. שני מתאמנים ראשונים בחינם.</p><a class="cta" href="#join">להתחיל בחינם</a></div>
+<div class="ui" aria-label="דוגמה למסך המאמן, שמות לדוגמה">
+<div class="k"><div class="kt"><b>דנה לוי</b><em class="bad">בלי שקילה 8 ימים</em></div><div class="bs"><div><small>אימונים</small><b>0 / 3</b><div class="tr"></div></div><div><small>צעדים</small><b>4.6k / 10k</b><div class="tr"><i class="bad" style="width:46%"></i></div></div><div><small>קצב</small><b>–</b><div class="tr"></div></div></div></div>
+<div class="k"><div class="kt"><b>איתי מור</b><em>כניסה היום</em></div><div class="bs"><div><small>אימונים</small><b>3 / 4</b><div class="tr"><i style="width:75%"></i></div></div><div><small>צעדים</small><b>9.2k / 9k</b><div class="tr"><i style="width:100%"></i></div></div><div><small>קצב</small><b>0.5 / 0.5</b><div class="tr"><i style="width:100%"></i></div></div></div></div>
+</div>
+</div></div>
+<section><div class="w">
+<div><h2>בכל בוקר רואים מי צריך אותך</h2><p>כרטיס לכל מתאמן: נשקל או לא, כמה אימונים עשה השבוע, צעדים וקצב מול היעד. אדום אומר שצריך לדבר איתו.</p></div>
+<div class="ui"><div class="k"><div class="kh">יעדים · נועה ברק</div>
+<div class="gl"><span>קצב בשבוע</span><b class="ok">0.5 / 0.5 ק״ג</b></div><div class="gl"><span>אימונים השבוע</span><b class="bad">1 / 3</b></div><div class="gl"><span>צעדים ביום</span><b class="bad">5.1k / 8k</b></div><div class="gl"><span>משקל יעד</span><b>נשארו 4.2 ק״ג</b></div></div></div>
+</div></section>
+<section class="flip"><div class="w">
+<div><h2>תפריט ותוכנית בכמה דקות</h2><p>מתחילים מתפריט מוכן לפי היעד הקלורי, או מעתיקים ממתאמן אחר. משנים כמות אחת וכל החלופות מתיישרות לבד.</p></div>
+<div class="ui"><div class="k"><div class="kh">ארוחת צהריים</div>
+<div class="ml"><span>חזה עוף<small>180 גרם</small></span><b>297 קק״ל</b></div><div class="ml"><span>אורז לבן מבושל<small>200 גרם</small></span><b>260 קק״ל</b></div><div class="ml"><span>סלט ירקות וכף שמן זית<small>חופשי</small></span><b>120 קק״ל</b></div>
+<div class="tot"><span>סך הכול</span><b>677 קק״ל</b></div></div></div>
+</div></section>
+<section><div class="w">
+<div><h2>המתאמן רואה רק אותך</h2><p>אפליקציה בטלפון עם שם המותג שלך: שקילה, האימון של היום, האוכל של היום והיעדים שלו בירוק או באדום. התראות יוצאות לבד כשהוא מפספס.</p></div>
+<div class="ui"><div class="k"><div class="kh">היעדים שלי</div>
+<div class="gl"><span>אימונים השבוע</span><b class="ok">3 / 3</b></div><div class="gl"><span>צעדים ביום</span><b class="ok">9.4k / 9k</b></div><div class="gl"><span>קצב בשבוע</span><b class="ok">0.6 / 0.5 ק״ג</b></div></div></div>
+</div></section>
+<section id="join"><div class="w">
 <div id="form">
-<h1>אפליקציה משלך למתאמנים שלך</h1>
-<p>תפריט, תוכנית אימון ומעקב, תחת השם שלך. שני מתאמנים ראשונים בחינם.</p>
+<h2>מתחילים עם שני מתאמנים בחינם</h2>
+<p>משאירים פרטים, אני מאשר, והקישור למסך המאמן שלך מגיע בוואטסאפ. מהמתאמן השלישי קובעים מחיר ביחד.</p>
 <form id="f" novalidate>
 <label for="nm">שם מלא</label><input id="nm" autocomplete="name" maxlength="40" required>
 <label for="br">שם המותג שיופיע למתאמנים</label><input id="br" maxlength="30" placeholder="אם ריק, יופיע השם שלך">
@@ -27,11 +72,11 @@ ul{margin:0 0 26px;padding:0;list-style:none;color:var(--ink)}li{padding:10px 0;
 </form>
 </div>
 <div id="done" hidden>
-<h1>הבקשה התקבלה</h1>
+<h2>הבקשה התקבלה</h2>
 <p>ברגע שהיא מאושרת, הקישור למסך המאמן שלך מגיע בוואטסאפ למספר שהשארת.</p>
-<ul><li>מוסיפים מתאמן ושולחים לו טופס קבלה</li><li>בונים תפריט ותוכנית מתבנית מוכנה</li><li>רואים בכל בוקר מי עומד ביעדים</li></ul>
 </div>
-</main>
+</div></section>
+<footer><div class="w">השמות והמספרים בדוגמאות הם להמחשה בלבד.</div></footer>
 <script>
 var API='https://script.google.com/macros/s/AKfycbxSkxJJ1ODs067IOfDkuosXzKX-pVi2W7uTcWKAS-7YFuh8PW9mrjSS8bNC4SaiRTkP/exec';
 var f=document.getElementById('f'), err=document.getElementById('err'), go=document.getElementById('go');
@@ -41,7 +86,7 @@ f.addEventListener('submit',function(e){ e.preventDefault(); err.textContent='';
   if(!/^(0\d{8,9}|972\d{8,9})$/.test(ph)){ err.textContent='מספר הטלפון לא תקין'; return; }
   go.disabled=true; go.textContent='שולח…';
   fetch(API+'?api=coachjoin&p='+encodeURIComponent(JSON.stringify({name:nm,brand:br,phone:ph})),{redirect:'follow'}).then(function(r){ return r.json(); }).then(function(j){
-    if(j&&j.ok){ document.getElementById('form').hidden=true; document.getElementById('done').hidden=false; window.scrollTo(0,0); }
+    if(j&&j.ok){ document.getElementById('form').hidden=true; document.getElementById('done').hidden=false; document.getElementById('join').scrollIntoView(); }
     else throw new Error(j&&j.error||'לא נשלח');
   }).catch(function(x){ go.disabled=false; go.textContent='שליחת בקשה'; err.textContent=(x&&x.message&&!/fetch|JSON|token/i.test(x.message))?x.message:'לא נשלח. בודקים חיבור ומנסים שוב'; });
 });
