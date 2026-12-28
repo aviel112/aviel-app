@@ -5511,6 +5511,173 @@ function rotAfter(box,RP){ if(!RP) return; var wall=box.querySelector('.wall'), 
     var hs=Object.keys(o).filter(function(n){ return n.indexOf(q)>=0; }).sort(function(a,b){ return o[b].n-o[a].n; }).slice(0,4).map(function(n){ var e=o[n]; return {name:n,brand:'',k100:e.k100,p:e.p,c:e.c,fat:e.fat,g:e.g,ok:true,hist:e.n}; });
     r=(r||[]).filter(function(f){ return !hs.some(function(h){ return h.name===String(f.name||'').trim(); }); }); return hs.concat(r).slice(0,8); };
   try{ seed(); }catch(e){} })();
+
+
+/* ===== 28.12.26 (אביאל, בחר "אופציה 2: דבר אחד גדול, שלושה קטנים"): מסך בית חדש — רק מה שמתאמנים באמת משתמשים בו.
+   מעל הקפל: ברכה, "האימון של היום" עם כפתור אחד, שלושה אריחים (שקילה / אוכל / צעדים), ההודעה האחרונה מהמאמן, ושורה דקה לכל דבר שמסומן חובה.
+   כל השאר לא נמחק: הצמתים האמיתיים (#hx הישן, .stack וכל מה שבתוכו) עוברים לתוך <details id="h2more"> "עוד" בתחתית, סגור כברירת מחדל (aviel_home2_more).
+   כרטיס השקילה המקורי (wForm + sForm, אותם אלמנטים ואותם handlers) עובר לאזור נפתח מתחת לאריחים.
+   פעיל רק עם localStorage aviel_home2='1' או ?home2=1 בכתובת. בלי הדגל — שום דבר כאן לא רץ והאפליקציה נראית בדיוק כמו קודם ===== */
+(function(){ try{
+  /* 28.12.26: אביאל אישר, פעיל לכולם. כיבוי: localStorage aviel_home2='0' או ?home2=0 */ var ON=true; try{ if(localStorage.getItem('aviel_home2')==='0') ON=false; }catch(e){} try{ if(/[?&]home2=0(&|#|$)/.test(location.search)) ON=false; if(/[?&]home2=1(&|#|$)/.test(location.search)) ON=true; }catch(e){}
+  if(!ON||typeof render!=='function') return;
+  var MK='aviel_home2_more', SH='', busy=false, mo=null, lastHx=null, prevKg, prevSt, CACHE={};
+  var E=function(s){ return typeof esc==='function'?esc(s):String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var N=function(n){ return Math.round(n).toLocaleString('he-IL'); };
+  var $=function(id){ return document.getElementById(id); };
+  var SIV=Element.prototype.scrollIntoView;
+  var CH='<svg class="h2ch" viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function go(tab){ try{ var t=document.querySelector('#tabs button[data-tab="'+tab+'"]'); if(t&&getComputedStyle(t).display!=='none'&&!t.classList.contains('mhide')) t.click(); else show(tab); }catch(e){ try{ show(tab); }catch(e2){} } }
+  function put(el,key,h){ if(!el) return false; if(CACHE[key]===h&&el.dataset.h2k===key) return false; CACHE[key]=h; el.dataset.h2k=key; el.innerHTML=h; return true; }
+
+  /* ---- נתונים ---- */
+  function todayRow(){ return ((D&&D.week)||[]).filter(function(x){ return x&&x.d===TODAY; })[0]||{}; }
+  function todayKg(){ try{ var t=todayRow(); if(+t.kg>0) return +t.kg; var q=(ls('aviel_offq',[])||[]).filter(function(x){ return x&&x.a==='weigh'&&x.d===TODAY&&!(x.p&&x.p.d&&x.p.d!==TODAY); }).pop(); return q&&q.p&&+q.p.kg>0?+q.p.kg:null; }catch(e){ return null; } }
+  function heroData(){ var p=P&&P.program, days=p?(p.blocks||[]).filter(function(b){ return b.ex&&b.ex.length; }):[], L='האימון של היום';
+    var mid=false, doneT=false; try{ mid=!!(typeof woGet==='function'&&woGet()); }catch(e){} try{ var dm=doneMap(); Object.keys(dm).forEach(function(k){ if(dm[k]===TODAY) doneT=true; }); }catch(e){}
+    var hw=$('hWo'), gb=$('hWoGo');
+    if(hw&&gb&&days.length){ var b=hw.querySelector('.hwo-t b'), sp=hw.querySelector('.hwo-t span'), su=hw.querySelector(':scope > .sub');
+      var bt=b?String(b.textContent||'').trim():'', nm=(su&&String(su.textContent||'').trim())||bt.replace(/^האימון הבא:\s*/,'').replace(/^באמצע\s*/,''), meta=sp?String(sp.textContent||'').trim().replace(/,\s*/,' · '):'';
+      if(mid) return {l:'באמצע אימון',h:nm,s:meta,b:'חזרה לאימון',a:'resume'};
+      if(doneT) return {l:L,h:'הושלם',s:'הבא בתור: '+nm,b:'לאימון הבא',a:'start',soft:1};
+      return {l:L,h:nm,s:meta,b:'להתחיל אימון',a:'start'}; }
+    if(p&&p.file) return {l:'אימונים',h:'התוכנית שלך',s:'',b:'לפתיחת התוכנית',a:'tab'};
+    if(days.length&&!(typeof npOn==='function'&&npOn())) return doneT?{l:L,h:'הושלם',s:'כל האימונים של השבוע נעשו',b:'לאימונים',a:'tab',soft:1}:{l:'האימונים של השבוע',h:'הושלמו',s:'יום מנוחה. האימון הבא בשבוע הבא',b:'לאימונים',a:'tab',soft:1};
+    return {l:L,h:'',s:'אין כרגע תוכנית אימונים',b:'',a:''}; }
+  function weighData(hx){ var kg=todayKg(), today=kg!=null, last=kg;
+    if(last==null){ try{ var rw=trkRows().filter(function(r){ return r.kg!=null&&+r.kg>0; }); if(rw.length) last=+rw[rw.length-1].kg; }catch(e){} }
+    if(last==null&&D.lastKg) last=+D.lastKg;
+    var dl=null; try{ var bd=hx&&hx.querySelector('.wc .wcl bdi'); if(bd){ var v=parseFloat(String(bd.textContent).replace('−','-').replace('+','')); if(!isNaN(v)) dl=v; } }catch(e){}
+    if(dl==null){ var ws=(D.weekly||[]).filter(function(x){ return +x>0; }); if(ws.length>1) dl=Math.round((ws[ws.length-1]-ws[ws.length-2])*10)/10; }
+    return {kg:last,today:today,dl:dl}; }
+  function foodData(){ var T=0, k=0, isMenu=false, nm=null;
+    try{ T=+((typeof targets==='function'?targets():{})['קלוריות'])||0; }catch(e){}
+    try{ var fd=(typeof FDAY!=='undefined'&&FDAY&&FDAY.d===TODAY)?FDAY:((typeof FDC!=='undefined'&&FDC&&FDC[TODAY])||(typeof fdKey==='function'?ls(fdKey(TODAY),null):null)); ((fd&&fd.items)||[]).forEach(function(x){ k+=+x.k||0; }); k=Math.round(k); }catch(e){}
+    try{ isMenu=!!(P&&P.mode!=='ערכים'&&P.menu&&P.menu.blocks&&P.menu.blocks.length); nm=isMenu&&typeof window.__nextMeal==='function'?window.__nextMeal():null; }catch(e){}
+    return {T:T,k:k,isMenu:isMenu,nm:nm}; }
+  function stepsData(){ var on=false; try{ on=typeof hxStepsOn==='function'&&hxStepsOn(); }catch(e){} return {on:on,n:+todayRow().steps||0,g:+(D&&D.stepsGoal)||0}; }
+  function reqList(){ var out=[]; try{ var bl=document.querySelector('#extras > .blood'); if(bl&&/חובה/.test(bl.textContent||'')&&bl.querySelector('#bloodIn')) out.push({t:'בדיקות דם',s:'חובה',k:'blood'}); }catch(e){}
+    try{ if(typeof ciOpen==='function'&&ciOpen()&&D&&!D.checkinDone&&(typeof FEAT!=='function'||FEAT('checkin'))) out.push({t:'צ׳ק-אין שבועי',s:'נפתח השבוע',k:'ci'}); }catch(e){}
+    return out; }
+
+  /* ---- מבנה ---- */
+  function setMore(o,save){ var m=$('h2more'); if(!m) return; if(m.open!==!!o) m.open=!!o; if(save) try{ localStorage.setItem(MK,o?'1':'0'); }catch(e){} }
+  function ensure(sec){ var root=$('h2'), more=$('h2more');
+    if(!root){ root=document.createElement('div'); root.id='h2';
+      root.innerHTML='<div class="h2hi" id="h2hi"></div><div class="h2hero" id="h2hero"></div><div class="h2tiles" id="h2tiles"></div><div id="h2sheet" hidden></div><div id="h2req"></div><div id="h2msg"></div>';
+      root.addEventListener('click',onClick); try{ if(mo) mo.observe(root.querySelector('#h2sheet'),{childList:true}); }catch(e){} }
+    if(!more){ more=document.createElement('details'); more.id='h2more'; more.innerHTML='<summary><span>עוד</span>'+CH+'</summary><div class="h2mb" id="h2mb"></div>';
+      var o=false; try{ o=localStorage.getItem(MK)==='1'; }catch(e){} more.open=o;
+      more.addEventListener('toggle',function(){ try{ localStorage.setItem(MK,more.open?'1':'0'); }catch(e){}
+        /* בזמן שהיה סגור, הבית הישן מדד גובה 0 וסימן את כרטיס הויטמינים כריק — בפתיחה בונים אותו שוב כשהוא נראה */
+        if(more.open){ try{ var wv=$('wvCard'); if(wv) wv.classList.remove('hxnov'); }catch(e){} try{ if(window.__hxBuild) window.__hxBuild(); }catch(e){} } }); }
+    var cg=$('coachGo'); if(cg&&cg.parentNode===sec&&sec.firstElementChild!==cg) sec.insertBefore(cg,sec.firstChild);
+    var first=(cg&&cg.parentNode===sec)?cg.nextElementSibling:sec.firstElementChild; if(root.parentNode!==sec||first!==root) sec.insertBefore(root,(cg&&cg.parentNode===sec)?cg.nextSibling:sec.firstChild);
+    if(more.parentNode!==sec||sec.lastElementChild!==more) sec.appendChild(more);
+    return root; }
+  function sweep(sec){ var mb=$('h2mb'), root=$('h2'), more=$('h2more'); if(!mb) return;
+    [].slice.call(sec.children).forEach(function(c){ if(c===root||c===more||c.id==='coachGo') return; if(c.id==='hx') mb.insertBefore(c,mb.firstChild); else mb.appendChild(c); }); }
+  /* הבית הישן מעגן כרטיסים ליד כרטיס השקילה (#extras אחריו, #extras2 בסוף, #todayCard לפניו) — מה שנחת באזור הנפתח חוזר ל-.stack שבתוך "עוד" */
+  function fixSheet(){ var sh=$('h2sheet'), mb=$('h2mb'), stk=mb&&mb.querySelector('.stack'); if(!sh||!stk) return; var wf=$('wForm'), wc=wf&&wf.closest('.card'), ae=document.activeElement, front=stk.firstChild;
+    [].slice.call(sh.children).forEach(function(c){ if(c===wc) return; var had=ae&&c.contains(ae); if(c.id==='extras2') stk.appendChild(c); else stk.insertBefore(c,front); if(had) try{ ae.focus(); }catch(e){} }); }
+  function moveKeepFocus(node,host){ var ae=document.activeElement, had=ae&&node.contains(ae); host.appendChild(node); if(had) try{ ae.focus(); }catch(e){} }
+
+  /* ---- ציור ---- */
+  function paintSheet(){ var s=$('h2sheet'); if(!s) return; s.hidden=!SH; s.dataset.m=SH; [].forEach.call(document.querySelectorAll('#h2tiles [data-h2]'),function(b){ var k=b.dataset.h2; if(k==='weigh'||k==='steps') b.setAttribute('aria-expanded',String(SH===k)); }); }
+  function paint(hx){
+    var hh=hx.querySelector('.hxh'); put($('h2hi'),'hi',E(hh?hh.textContent:''));
+    var H=heroData(), long=String(H.h||'').length>13;
+    put($('h2hero'),'hero','<div class="h2l">'+E(H.l)+'</div>'+(H.h?'<div class="h2h'+(long?' sm':'')+'">'+E(H.h)+'</div>':'')+(H.s?'<div class="h2s'+(H.h?'':' lone')+'">'+E(H.s)+'</div>':'')+(H.b?'<button type="button" class="h2go'+(H.soft?' soft':'')+'" data-a="'+H.a+'">'+E(H.b)+'</button>':''));
+    var W=weighData(hx), F=foodData(), S=stepsData(), t='';
+    var fmt=function(n){ return (n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(1); };
+    t+='<button type="button" class="h2t" data-h2="weigh" aria-controls="h2sheet"><span class="h2l">שקילה</span><b class="h2n">'+(W.kg!=null?W.kg:'—')+'</b><span class="h2s">'+(W.dl!=null?'<bdi dir="ltr">'+fmt(W.dl)+'</bdi> השבוע':(W.kg!=null?'ק״ג':'עוד אין שקילה'))+'</span><span class="h2f"><span class="h2a">'+(W.today?'תיקון':'לשקול')+'</span></span></button>';
+    if(F.T&&(F.k||!F.isMenu)){ var left=Math.round(F.T-F.k), ns=N(Math.abs(left));
+      t+='<button type="button" class="h2t" data-h2="'+(F.isMenu?'meal':'food')+'"><span class="h2l">אוכל</span><b class="h2n'+(ns.length>5?' sm':'')+'">'+ns+'</b><span class="h2s">'+(left>=0?'קל׳ נשארו':'קל׳ מעל היעד')+'</span><span class="h2f"><span class="h2bar"><i'+(left<0?' class="over"':'')+' style="width:'+Math.max(0,Math.min(100,F.k/F.T*100))+'%"></i></span></span></button>'; }
+    else if(F.isMenu) t+='<button type="button" class="h2t" data-h2="meal"><span class="h2l">אוכל</span><b class="h2n tx">תפריט</b><span class="h2s">'+E(F.nm&&F.nm.title?F.nm.title:'התפריט של היום')+'</span><span class="h2f"><span class="h2a">לפתיחה</span></span></button>';
+    else t+='<button type="button" class="h2t" data-h2="food"><span class="h2l">אוכל</span><b class="h2n tx">יומן</b><span class="h2s">'+(F.k?N(F.k)+' קל׳ היום':'היומן של היום')+'</span><span class="h2f"><span class="h2a">לפתיחה</span></span></button>';
+    if(S.on){ var sn=N(S.n); t+='<button type="button" class="h2t" data-h2="steps" aria-controls="h2sheet"><span class="h2l">צעדים</span><b class="h2n'+(sn.length>5?' sm':'')+'">'+sn+'</b><span class="h2s">'+(S.g?'מ-'+N(S.g):'היום')+'</span><span class="h2f">'+(S.g?'<span class="h2bar"><i style="width:'+Math.max(0,Math.min(100,S.n/S.g*100))+'%"></i></span>':'<span class="h2a">לעדכן</span>')+'</span></button>'; }
+    var tl=$('h2tiles'); if(tl){ tl.classList.toggle('two',!S.on); put(tl,'tiles',t); }
+    put($('h2req'),'req',reqList().map(function(r){ return '<button type="button" class="h2r" data-req="'+r.k+'"><span><b>'+E(r.t)+'</b><small>'+E(r.s)+'</small></span>'+CH+'</button>'; }).join(''));
+    /* נשמר: הטופס נסגר והמספר מופיע באריח */
+    var kg=todayKg(), wf=$('wForm'); if(SH==='weigh'&&prevKg!==undefined&&kg!=null&&kg!==prevKg&&!(wf&&wf.dataset.chk)) SH='';
+    if(SH==='steps'&&prevSt!==undefined&&S.n!==prevSt) SH=''; prevKg=kg; prevSt=S.n;
+    paintSheet(); }
+  function apply(){ if(busy) return; var sec=document.querySelector('section[data-view="home"]'); if(!sec||typeof D==='undefined'||!D) return; var hx=$('hx'); if(!hx) return;
+    busy=true; try{ ensure(sec); sweep(sec);
+      /* ההודעה מהמאמן: הכרטיס האמיתי (עם "קראתי", השמעה, ותשובה בוואטסאפ) עולה למעלה. בכל בנייה מחדש של הבית הישן — מחליפים */
+      var slot=$('h2msg'); if(slot&&hx!==lastHx){ slot.innerHTML=''; var hm=hx.querySelector('#hxMsg'); if(hm) slot.appendChild(hm); lastHx=hx; }
+      var sh=$('h2sheet'), wf=$('wForm'), wc=wf&&wf.closest('.card'); if(sh&&wc&&wc.parentNode!==sh) moveKeepFocus(wc,sh); fixSheet();
+      paint(hx); document.body.classList.add('h2on');
+    }catch(e){} finally{ try{ if(mo) mo.takeRecords(); }catch(e){} busy=false; } }
+
+  /* ---- לחיצות ---- */
+  function openSheet(m,toggle){ if(toggle&&SH===m){ SH=''; paintSheet(); return; } SH=m; paintSheet(); var s=$('h2sheet');
+    try{ var f=m==='steps'?$('sIn'):$('wIn'); if(f&&f.offsetParent!==null){ try{ f.focus({preventScroll:true}); }catch(e){ f.focus(); } } if(s) SIV.call(s,{behavior:'smooth',block:'center'}); }catch(e){} }
+  function onClick(e){ try{ var b=e.target.closest('[data-h2],[data-a],[data-req]'); if(!b||!$('h2').contains(b)) return;
+      if(b.dataset.a){ var a=b.dataset.a, q=document.querySelector('#qAct [data-q="s"]'), g=$('hWoGo');
+        if(a==='resume'&&g) g.click(); else if(a==='start'&&q) q.click(); else if(a==='start'&&g) g.click(); else go('train'); return; }
+      if(b.dataset.req){ setMore(true,false); var k=b.dataset.req, t=k==='blood'?'בדיקות דם':'צ׳ק-אין שבועי', pb=null;
+        [].forEach.call(document.querySelectorAll('#hxPend [data-pt]'),function(x){ if(x.dataset.pt===t) pb=x; });
+        if(pb) pb.click(); else if(k==='blood'){ var bi=$('bloodIn'); if(bi) bi.click(); } else { var cf=$('ciForm'); if(cf) cf.scrollIntoView({behavior:'smooth',block:'center'}); } return; }
+      var h=b.dataset.h2; if(h==='weigh'||h==='steps') openSheet(h,true);
+      else if(h==='meal'){ var F=foodData(); if(typeof window.__goMeal==='function') window.__goMeal(F.nm&&F.nm.title?F.nm.title:''); else go('menu'); }
+      else if(h==='food') go('food');
+    }catch(er){} }
+
+  /* קישורים קיימים (התראה עם go=weigh, "מחכה לך", כפתורי קיצור) גוללים לאלמנט — אם הוא בתוך "עוד" הסגור או בטופס המקופל, פותחים קודם */
+  Element.prototype.scrollIntoView=function(){ try{ var m=$('h2more'), s=$('h2sheet'); if(m&&!m.open&&m.contains(this)) setMore(true,false);
+      if(s&&s!==this&&s.contains(this)&&(s.hidden||SH!==((this.id==='sIn'||this.id==='sForm')?'steps':'weigh'))){ SH=(this.id==='sIn'||this.id==='sForm')?'steps':'weigh'; paintSheet(); } }catch(e){} return SIV.apply(this,arguments); };
+  /* כרטיס השקילה נשאר באזור הנפתח גם כשהבית הישן מסדר מחדש את הכרטיסים */
+  if(typeof window.__hxOrder==='function'){ var _ord=window.__hxOrder; window.__hxOrder=function(stk,wc){ try{ var s=$('h2sheet'); if(s&&wc&&wc.parentNode===s) return; }catch(e){} return _ord.apply(this,arguments); }; }
+  if(typeof renderExtras==='function'){ var _reH2=renderExtras; renderExtras=function(){ var r=_reH2.apply(this,arguments); try{ if(!busy){ busy=true; try{ fixSheet(); }finally{ try{ if(mo) mo.takeRecords(); }catch(e){} busy=false; } } }catch(e){} return r; }; }
+  if(typeof renderTodayCard==='function'){ var _rtH2=renderTodayCard; renderTodayCard=function(){ var r=_rtH2.apply(this,arguments); try{ if(!busy){ busy=true; try{ fixSheet(); }finally{ try{ if(mo) mo.takeRecords(); }catch(e){} busy=false; } } }catch(e){} return r; }; }
+  var _rH2=render; render=function(){ var r=_rH2.apply(this,arguments); try{ apply(); }catch(e){} return r; };
+  if(typeof show==='function'){ var _shH2=show; show=function(tab){ var r=_shH2.apply(this,arguments); try{ if(tab==='home') apply(); }catch(e){} return r; }; }
+  try{ var sec0=document.querySelector('section[data-view="home"]'); if(sec0&&typeof MutationObserver!=='undefined'){ mo=new MutationObserver(function(){ try{ apply(); }catch(e){} }); mo.observe(sec0,{childList:true}); } }catch(e){}
+
+  var st=document.createElement('style'); st.id='h2css'; st.textContent=
+    '#h2{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Arial,sans-serif;color:var(--text);padding:6px 0 0}'+
+    '#h2 button{font-family:inherit;-webkit-tap-highlight-color:transparent}'+
+    '#h2 .h2hi{font-size:15px;color:var(--mute)}'+
+    '#h2 .h2l{display:block;font-size:13px;font-weight:600;color:var(--gold);letter-spacing:.01em}'+
+    '#h2 .h2s{display:block;font-size:13.5px;color:var(--mute);line-height:1.35}'+
+    '#h2 .h2hero{margin-top:26px}'+
+    '#h2 .h2h{font-size:40px;font-weight:700;line-height:1.08;letter-spacing:-.02em;margin:8px 0 8px;overflow-wrap:anywhere}#h2 .h2h.sm{font-size:30px}'+
+    '#h2 .h2hero .h2s{font-size:15px}#h2 .h2hero .h2s.lone{font-size:17px;color:var(--text);margin-top:10px}'+
+    '#h2 .h2go{display:block;width:100%;height:54px;margin-top:22px;border:0;border-radius:16px;background:var(--gold);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer}'+
+    '#h2 .h2go.soft{background:none;color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}'+
+    '#h2 .h2go:focus-visible,#h2 .h2t:focus-visible,#h2 .h2r:focus-visible,#h2more summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}'+
+    '#h2 .h2tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:26px}#h2 .h2tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}'+
+    '#h2 .h2t{display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:128px;margin:0;padding:14px 11px 12px;border:0;border-radius:20px;background:var(--panel);color:var(--text);text-align:start;cursor:pointer}'+
+    '#h2 .h2t[aria-expanded="true"]{box-shadow:inset 0 0 0 1px var(--gold)}'+
+    '#h2 .h2n{display:block;font-size:26px;font-weight:600;line-height:1.15;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums;white-space:nowrap}#h2 .h2n.sm{font-size:21px;line-height:1.43}#h2 .h2n.tx{font-size:22px;line-height:1.36;letter-spacing:0}'+
+    '#h2 .h2t .h2s{margin-top:2px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+    '#h2 .h2f{display:block;margin-top:auto;padding-top:10px}#h2 .h2a{font-size:15px;font-weight:600;color:var(--gold)}'+
+    '#h2 .h2bar{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-bottom:7px}#h2 .h2bar i{display:block;height:100%;border-radius:2px;background:var(--gold)}#h2 .h2bar i.over{background:var(--bad)}'+
+    '#h2 .h2ch,#h2more .h2ch{width:9px;height:15px;flex:none;color:var(--mute);opacity:.7}'+
+    /* האזור הנפתח: כרטיס השקילה המקורי, בלי מסגרת נוספת סביבו */
+    '#h2sheet{margin-top:10px}#h2sheet[hidden]{display:none}#h2sheet>.card{margin:0;border-radius:20px;box-shadow:none;border:0;background:var(--panel)}'+
+    '#h2sheet[data-m="weigh"] #sForm,#h2sheet[data-m="weigh"] #actBox,#h2sheet[data-m="weigh"] #sGoalBig,#h2sheet[data-m="weigh"] #sgoal{display:none!important}'+
+    '#h2sheet[data-m="steps"] #wForm,#h2sheet[data-m="steps"] #wDone,#h2sheet[data-m="steps"] #week,#h2sheet[data-m="steps"] #wstreak,#h2sheet[data-m="steps"] #wBack,#h2sheet[data-m="steps"] #weekNote,#h2sheet[data-m="steps"]>.card>.row:first-child{display:none!important}'+
+    '#h2sheet[data-m="steps"] #sForm{margin-top:0}'+
+    '#h2req{margin-top:24px}'+
+    '#h2 .h2r{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;margin:0;padding:8px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--text);text-align:start;cursor:pointer}'+
+    '#h2 .h2r b{font-size:16px;font-weight:600}#h2 .h2r small{font-size:13px;color:var(--gold);margin-inline-start:10px}'+
+    '#h2msg:empty{display:none}#h2msg{border-top:1px solid var(--line);padding:16px 0 14px}'+
+    '#h2msg .inbox{border:0;background:none;padding:0;margin:0;box-shadow:none}#h2msg .inbox .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#h2msg .inbox .row b{color:var(--gold);font-size:13px;font-weight:600}#h2msg .inbox .row small{color:var(--mute);font-size:12.5px}'+
+    '#h2msg p{white-space:pre-wrap;margin:6px 0 2px;font-size:16px;line-height:1.4}#h2msg .vplay{margin:10px 0 0;background:var(--panel);color:inherit;box-shadow:none}#h2msg .vplay svg{color:var(--gold)}'+
+    '#h2msg .hxma{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}#h2msg .hxma .linkbtn{font-size:14px;font-weight:600;padding:6px 0;text-decoration:none;color:var(--gold)}#h2msg .hxma #inboxX{color:var(--mute)}'+
+    /* "עוד": כל מה שהיה בבית, כמו שהוא */
+    '#h2more{margin-top:0;border-top:1px solid var(--line)}'+
+    '#h2more>summary{display:flex;align-items:center;justify-content:space-between;min-height:56px;list-style:none;cursor:pointer;font-size:16px;font-weight:600;color:var(--text);-webkit-tap-highlight-color:transparent}#h2more>summary::-webkit-details-marker{display:none}'+
+    '#h2more>summary .h2ch{transform:rotate(-90deg);transition:transform .2s}#h2more[open]>summary .h2ch{transform:rotate(90deg)}'+
+    '#h2more .h2mb{padding-top:4px}'+
+    '#h2more #hx{overflow:visible}#h2more #hx .hxbg,#h2more #hx .hxbrand,#h2more #hx .hxh,#h2more #hx #qAct{display:none!important}#h2more #hx .hxin{padding-top:0}#h2more #hx .hxs{margin-bottom:12px}'+
+    '@media (max-width:374px){#h2 .h2tiles{gap:8px}#h2 .h2t{padding:13px 9px 11px}#h2 .h2n{font-size:23px}#h2 .h2n.sm{font-size:19px}#h2 .h2h{font-size:36px}}'+
+    '@media (prefers-reduced-motion:reduce){#h2more>summary .h2ch{transition:none}}';
+  document.head.appendChild(st);
+  try{ apply(); }catch(e){}
+}catch(e){} })();
 </script>
 <script>
 (function(){ var b=document.getElementById('thBtn'); if(!b) return;
