@@ -247,7 +247,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 <div class="top"><h1 id="hi">שלום אביאל</h1><div class="d" id="today"></div><a class="btn" id="myApp" href="https://aviel112.github.io/aviel-app/aviel-2280" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;padding:7px 12px;font-size:13px;font-weight:700;text-decoration:none">האפליקציה שלי כמתאמן ↗</a><button class="btn x" id="rfBtn" type="button" style="position:absolute;left:16px;top:18px;padding:8px 12px;font-size:13px">רענון</button></div>
 <div class="kpis">
   <div class="kpi" data-go="clients" role="button" tabindex="0"><b id="kAct">–</b><span>פעילים</span></div>
-  <div class="kpi hot" data-go="today" role="button" tabindex="0"><b id="kNeed">–</b><span>משימות פתוחות</span></div>
+  <div class="kpi hot" data-go="today" role="button" tabindex="0"><b id="kNeed">–</b><span>משימות דחופות</span></div>
   <div class="kpi" data-go="leads" role="button" tabindex="0"><b id="kLeads">–</b><span>לידים חדשים</span></div>
 </div>
 <main>
@@ -329,7 +329,7 @@ document.addEventListener('DOMContentLoaded',function(){ var rt=window.renderTod
   <button role="tab" data-t="today" aria-selected="true">משימות<span class="bd" id="bToday" hidden></span></button>
   <button role="tab" data-t="clients" aria-selected="false">מתאמנים</button>
   <button role="tab" data-t="leads" aria-selected="false">לידים<span class="bd" id="bLeads" hidden></span></button>
-  <a class="navApp" href="https://aviel112.github.io/aviel-app/aviel-2280" target="_blank" rel="noopener">האפליקציה שלי</a>
+  <a class="navApp" href="https://aviel112.github.io/aviel-app/aviel-2280" target="_blank" rel="noopener" aria-label="האפליקציה שלי">שלי</a>
 </nav>
 <style>/* קיצור קבוע לאפליקציית המתאמן של אביאל (29.10.26) — בתפריט, לא רק בכותרת */
 nav a.navApp{flex:1;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:13px;font-weight:800;color:var(--gold,#c9a24a);border-radius:12px;padding:8px 4px}
@@ -368,7 +368,9 @@ $('#hi').textContent=(now.getHours()<12?'בוקר טוב':now.getHours()<18?'צ�
 function show(t){ document.querySelectorAll('nav button').forEach(function(b){ b.setAttribute('aria-selected',b.dataset.t===t); }); document.querySelectorAll('section[data-v]').forEach(function(s){ s.hidden=s.dataset.v!==t; }); try{ localStorage.setItem('m_tab',t); }catch(e){} window.scrollTo(0,0); }
 document.querySelectorAll('nav button').forEach(function(b){ b.onclick=function(){ show(b.dataset.t); }; });
 
-function active(){ return L?L.clients.filter(function(c){ return c.status==='פעיל'; }):[]; }
+var ACT_F=0; /* 28.12.26: בעמוד המשימות ובמסך הבית לא מופיעים מי שבהפסקה ומאמן שיש לו מסך משלו (תגית 'מאמן'). ברשימה המלאה ובחיפוש הם נשארים */
+function awayC(n){ try{ return rgTag({name:n},'בהפסקה')||rgTag({name:n},'מאמן'); }catch(e){ return false; } }
+function active(){ return L?L.clients.filter(function(c){ return c.status==='פעיל'&&!(ACT_F&&awayC(c.name)); }):[]; }
 // משימות: כללים אוטומטיים (נפתחות ונסגרות לבד) + ידניות
 function ago2(d){ if(!d) return ''; var t=new Date(d+'T12:00:00').getTime(), g=Math.round((Date.now()-t)/864e5); return g<=0?'היום':g===1?'אתמול':'לפני '+g+' ימים'; }
 var MORN=null;
@@ -497,7 +499,7 @@ if(window.__API&&/^#(morning|leads)$/.test(location.hash)){ var cpH=location.has
 function renderToday(){
   var box=$('section[data-v="today"]'); if(!TK){ box.innerHTML='<div class="skel"></div><div class="skel"></div><div class="empty" style="padding:4px">בודק את כל המתאמנים...</div>'; return; }
   var op=TK.open, hot=op.filter(function(t){ return t.hot; }).length;
-  $('#kNeed').textContent=op.length; var b=$('#bToday'); b.hidden=!op.length; b.textContent=op.length;
+  $('#kNeed').textContent=hot; var b=$('#bToday'); b.hidden=!hot; b.textContent=hot; /* 28.12.26: המונה סופר רק דחופות, לא את כל הערימה */
   var act=active(), pulse='';
   if(PU&&act.length){ var w0=0, w3=0, lw=0; act.forEach(function(c){ var p=PU[c.name]; if(!p||p.err) return; if(p.gap===0) w0++; if(p.never||p.gap>=3) w3++; if(p.lw) lw++; });
     pulse='<div class="card" style="display:flex;gap:14px;justify-content:space-around;text-align:center"><div><b style="font-size:20px">'+w0+'</b><div class="s" style="font-size:12px;color:var(--mute)">נשקלו היום</div></div><div><b style="font-size:20px;color:'+(w3?'var(--orange)':'inherit')+'">'+w3+'</b><div class="s" style="font-size:12px;color:var(--mute)">3+ ימים בלי שקילה</div></div><div><b style="font-size:20px">'+lw+'</b><div class="s" style="font-size:12px;color:var(--mute)">התאמנו השבוע</div></div></div>'; }
@@ -517,7 +519,7 @@ function renderToday(){
   h+=op.length?op.map(function(t){ return '<div class="card task"><div class="tt"><span class="ti">'+esc(t.title)+(t.name&&t.title.indexOf(t.name.split(' ')[0])<0&&t.name.indexOf('ליד:')!==0?' · '+esc(t.name):'')+'</span>'+(t.hot?'<span class="badge hot">דחוף</span>':'')+'</div>'+
     '<div class="td">'+(t.detail?esc(t.detail)+' · ':'')+'<span class="badge'+(t.kind==='אוטומטית'?' auto':'')+'">'+esc(t.kind)+'</span> · '+esc(ago2(t.at))+'</div>'+
     '<div class="tb">'+(t.wa&&t.name&&t.name.indexOf('ליד:')!==0?'<button class="wa" data-wa="'+esc(t.name)+'" data-k="'+esc(t.wa)+'">וואטסאפ</button>':'')+(t.rule==='lead'&&t.phone?'<a class="wa" target="_blank" rel="noopener" href="'+esc(waLead(t.phone)+'?text='+encodeURIComponent(firstOpener(t.name.replace(/^ליד: /,''))))+'" data-lw="'+esc(t.phone)+'" data-ln="'+esc(t.name.replace(/^ליד: /,''))+'">הודעה ראשונה</a>':'')+((t.rule==='q'||t.rule==='ci')&&t.name?'<button class="btn p" data-qrep="'+esc(t.name)+'">תשובה באפליקציה</button>':'')+'<button class="done-btn" data-done="'+esc(t.id)+'">בוצע</button><button class="btn" data-later aria-expanded="false">אחר כך</button></div>'+
-    '<div class="tsnz" hidden><button class="btn" data-snz="'+esc(t.id)+'" data-d="1">מחר</button><button class="btn" data-snz="'+esc(t.id)+'" data-d="7">בשבוע הבא</button><button class="btn" data-snz="'+esc(t.id)+'" data-d="30">בחודש הבא</button><button class="btn x" data-skip="'+esc(t.id)+'">לא רלוונטי</button></div></div>'; }).join(''):'<div class="empty">אין משימות פתוחות. הכל מטופל.</div>';
+    '<div class="tsnz" hidden><button class="btn" data-snz="'+esc(t.id)+'" data-d="1">מחר</button><button class="btn" data-snz="'+esc(t.id)+'" data-d="7">בשבוע הבא</button><button class="btn" data-snz="'+esc(t.id)+'" data-d="30">בחודש הבא</button><button class="btn x" data-skip="'+esc(t.id)+'">לא רלוונטי</button></div></div>'; }).join(''):'<div class="empty">אין משימות דחופות. הכל מטופל.</div>';
   if(TK.snoozed&&TK.snoozed.length) h+='<details class="box"><summary>תזכורות שנדחו ('+TK.snoozed.length+')</summary>'+TK.snoozed.map(function(t){ var u=t.closed?new Date(t.closed+'T12:00:00'):null; return '<div class="item"><div class="t"><div class="n">'+esc(t.title)+(t.name?' · '+esc(t.name):'')+'</div><div class="s">חוזרת '+(u?u.getDate()+'/'+(u.getMonth()+1):'')+'</div></div><button class="btn" data-undo="'+esc(t.id)+'">עכשיו</button></div>'; }).join('')+'</details>';
   if(TK.done.length) h+='<details class="box done-list"><summary>בוצעו לאחרונה ('+TK.done.length+')</summary>'+TK.done.map(function(t){ return '<div class="item"><div class="t"><div class="n">'+esc(t.title)+'</div><div class="s">'+esc(t.status)+' · '+esc(ago2(t.closed))+'</div></div><button class="btn" data-undo="'+esc(t.id)+'">החזרה</button></div>'; }).join('')+'</details>';
   h+=cpBox();
@@ -1905,7 +1907,7 @@ details.tgrp>summary{list-style:none;cursor:pointer;display:flex;justify-content
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(fin,0); }); else setTimeout(fin,0); setTimeout(fin,1500); })();
 </script>
 <style id="h5Css">
-.h5x{font-size:14px;color:var(--mute,#8a8a8e);padding:14px 0 0}.h5x span{color:var(--ink);font-weight:600}
+.h5x{font-size:14px;color:var(--mute,#8a8a8e);padding:14px 0 0}.h5x bdi{color:var(--ink);font-weight:600}
 
 button.h5c em.h5p{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:3px 0 0!important;min-height:0!important;width:auto!important;box-shadow:none!important;font-style:normal!important;font-weight:400!important;font-size:11.5px!important;line-height:1.2!important;color:var(--mute,#8a8a8e)!important;font-variant-numeric:tabular-nums}button.h5c em.h5p.bad{color:#e5534b!important}
 
@@ -1986,24 +1988,24 @@ body.h5home #qsMic.on{background:var(--red);color:#16130c}
       var wk=(+p.dIn||0)/7; if(wk<2) return null; if(p.gap!=null&&+p.gap>14) return {stale:true};
       var down=/ירידה/.test(g), t=+c.rate>0?+c.rate:(down?0.5:0.3), v=(down?(p.firstKg-p.lastKg):(p.lastKg-p.firstKg))/wk; v=Math.round(v*100)/100;
       return {v:v,t:t,ok:v>=t*0.6,down:down}; }catch(e){ return null; } }
-  function paceNeeds(N){ try{ var seen={}; N.forEach(function(x){ seen[x.n]=1; }); active().forEach(function(c){ if(seen[c.name]||has(c.name,'בדיקה')||has(c.name,'משפחה')||has(c.name,'בהפסקה')) return; var q=paceOf(c); if(q&&!q.stale&&!q.ok) N.push({n:c.name,w:'לא בקצב: '+q.v+' בשבוע מול '+q.t,red:false}); }); }catch(e){} return N; }
+  function paceNeeds(N){ try{ var seen={}; N.forEach(function(x){ seen[x.n]=1; }); active().forEach(function(c){ if(seen[c.name]||has(c.name,'בדיקה')||has(c.name,'מאמן')||has(c.name,'משפחה')||has(c.name,'בהפסקה')) return; var q=paceOf(c); if(q&&!q.stale&&!q.ok) N.push({n:c.name,w:'לא בקצב: '+q.v+' בשבוע מול '+q.t,red:false}); }); }catch(e){} return N; }
   function scoreOf(c){ if(has(c.name,'בלי אפליקציה')) return null; var p=(typeof PU!=='undefined'&&PU&&PU[c.name])||null; if(!p||p.err) return null; if(p.score!=null) return Math.max(0,Math.min(100,Math.round(+p.score)||0));
     var seen=p.seen||(c.seen&&c.seen.d)||'', fresh=seen&&(Date.now()-new Date(String(seen).slice(0,10)+'T12:00:00'))<2.5*864e5, noCi=((p.risk&&p.risk.why)||[]).some(function(w){ return /צ׳ק-אין/.test(w); });
     return Math.round(40*Math.min(p.n7||0,7)/7+30*Math.min((p.lw||0)/3,1)+15*(fresh?1:0)+15*(noCi?0:1)); }
   function ring(sc){ var r=36, c=2*Math.PI*r, pc=sc==null?0:sc/100, cls=sc==null?'na':sc>=70?'ok':sc>=40?'warn':'bad';
     return '<div class="h5r '+cls+'"><svg viewBox="0 0 78 78" aria-hidden="true"><circle class="t" cx="39" cy="39" r="'+r+'"/>'+(pc>0?'<circle class="v" cx="39" cy="39" r="'+r+'" stroke-dasharray="'+(c*pc).toFixed(1)+' '+c.toFixed(1)+'"/>':'')+'</svg>'+(sc==null?'–':sc)+'</div>'; }
-  function gridList(){ var A=active().filter(function(c){ return !has(c.name,'בדיקה')&&!has(c.name,'משפחה')&&!has(c.name,'בהפסקה'); }).map(function(c){ return {c:c,s:scoreOf(c),pc:paceOf(c),f:String(c.name).trim().split(/\s+/)[0]}; });
+  function gridList(){ var A=active().filter(function(c){ return !has(c.name,'בדיקה')&&!has(c.name,'מאמן')&&!has(c.name,'משפחה')&&!has(c.name,'בהפסקה'); }).map(function(c){ return {c:c,s:scoreOf(c),pc:paceOf(c),f:String(c.name).trim().split(/\s+/)[0]}; });
     A.sort(function(a,b){ return (a.s==null?999:a.s)-(b.s==null?999:b.s)||a.c.name.localeCompare(b.c.name,'he'); });
     var cnt={}; A.forEach(function(x){ cnt[x.f]=(cnt[x.f]||0)+1; }); A.forEach(function(x){ if(cnt[x.f]>1){ var w=String(x.c.name).trim().split(/\s+/); if(w[1]) x.f+=' '+w[1].charAt(0)+'׳'; } }); /* שני מתאמנים עם אותו שם פרטי: מוסיפים אות משם המשפחה */
     return A; }
   function needList(g){ return [].map.call(g.querySelectorAll(':scope>button.cxr.need'),function(r){ var n=r.dataset.cx, w=r.querySelector('.cxw'), t=String(w?w.textContent:'').split(', ')[0].replace(/ ועוד \d+$/,''), p=(typeof PU!=='undefined'&&PU&&PU[n])||null;
-      return {n:n,w:t,red:!!(p&&p.risk&&p.risk.lvl==='red')}; }).filter(function(x){ return !has(x.n,'בהפסקה'); }); /* מי שבהפסקה לא מופיע ב"צריכים אותך" (אביאל, 23.12) */ }
+      return {n:n,w:t,red:!!(p&&p.risk&&p.risk.lvl==='red')}; }).filter(function(x){ return !has(x.n,'בהפסקה')&&!has(x.n,'מאמן'); }); /* מי שבהפסקה לא מופיע ב"צריכים אותך" (אביאל, 23.12) */ }
   function mk(id){ var e=document.createElement('div'); e.id=id; return e; }
   function off(box){ ['h5a','h5b','h5f'].forEach(function(i){ var e=document.getElementById(i); if(e) e.remove(); }); if(box) box.classList.remove('h5on','h5all','h5zero'); sync(); }
   function sync(){ var box=document.querySelector('section[data-v="clients"]'); document.body.classList.toggle('h5home',!!(box&&!box.hidden&&box.classList.contains('h5on'))); }
   /* 28.12.26: מאמנים עצמאיים שקנו את האפליקציה. אצל אביאל רק מספר, בלי שמות ובלי נתונים */
   var EXT=null, extAsk=false; function extLine(){ if(typeof MODE!=='undefined'&&MODE) return ''; if(!extAsk){ extAsk=true; try{ google.script.run.withSuccessHandler(function(r){ EXT=Array.isArray(r)?r:[]; try{ draw(); }catch(e){} }).withFailureHandler(function(){}).dashboardExtCounts(); }catch(e){} }
-    return (EXT||[]).map(function(x){ return '<div class="h5x"><span>'+esc(x.brand)+'</span> '+(+x.active||0)+' מתאמנים'+(+x.pending?' · '+(+x.pending)+' מחכים להפעלה':'')+'</div>'; }).join(''); }
+    return (EXT||[]).map(function(x){ return '<div class="h5x"><bdi>'+esc(x.brand)+'</bdi> · '+(+x.active||0)+' מתאמנים'+(+x.pending?' · '+(+x.pending)+' מחכים להפעלה':'')+'</div>'; }).join(''); }
   function foot(zero){ var h='<div class="h5k">', sub=typeof MODE!=='undefined'&&!!MODE; /* מאמן משנה: בלי מוני משימות ולידים כשאין בהם מספר */
     [['clients','kAct'],['today','kNeed'],['leads','kLeads']].forEach(function(k){ var b=document.getElementById(k[1]), tab=document.querySelector('nav [data-t="'+k[0]+'"]'); if(!b||!tab||getComputedStyle(tab).display==='none') return; if((zero||sub)&&k[0]==='clients') return; if(sub&&!(parseInt(b.textContent,10)>0)) return; var lb=b.parentNode.querySelector('span');
       h+='<button type="button" data-go="'+k[0]+'"><b>'+esc(b.textContent)+'</b>'+esc(lb?lb.textContent:'')+'</button>'; });
@@ -2039,6 +2041,24 @@ body.h5home #qsMic.on{background:var(--red);color:#16130c}
     var s=window.show; if(typeof s==='function') window.show=function(){ var r=s.apply(this,arguments); try{ sync(); }catch(_){} return r; };
     safe(); }catch(e){} }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',hook); else hook();
+})();
+</script>
+
+<style id="tdCss">
+body.tdMin section[data-v="today"]>*:not(#mTop):not(#brief):not(#tdAll){display:none!important}
+#tdAll{display:block;width:100%;margin:14px 0;min-height:48px;border:0;border-radius:14px;background:var(--line);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+</style>
+<script>
+/* 28.12.26 (אביאל: "שיהיה לי ממש נוח לעבוד"): עמוד המשימות נפתח קצר: 3 הדברים של היום + התדריך. כל השאר מאחורי כפתור אחד. שום משימה לא נמחקת */
+(function(){ if(typeof MODE!=='undefined'&&MODE) return; var OPEN=false;
+  function box(){ return document.querySelector('section[data-v="today"]'); }
+  function paint(){ var b=box(); if(!b) return; var t=b.querySelector(':scope>#mTop'), ok=!!(t&&TK&&TK.open), x=b.querySelector(':scope>#tdAll'); document.body.classList.toggle('tdMin',ok&&!OPEN); if(!ok){ if(x) x.remove(); return; }
+    if(!x){ x=document.createElement('button'); x.type='button'; x.id='tdAll'; x.onclick=function(){ OPEN=!OPEN; paint(); }; }
+    var a=b.querySelector(':scope>#brief')||t; if(a.nextElementSibling!==x) a.after(x); var s=OPEN?'תצוגה קצרה':'כל המשימות · '+TK.open.length; if(x.textContent!==s) x.textContent=s; }
+  var r0=renderToday; renderToday=function(){ ACT_F=1; try{ if(TK&&TK.open) TK.open=TK.open.filter(function(t){ return !awayC(t.name); }); return r0.apply(this,arguments); } finally{ ACT_F=0; paint(); } };
+  /* שורה בתדריך שמובילה לחלק מוסתר: קודם פותחים את הכול */
+  document.addEventListener('click',function(e){ var g=e.target.closest&&e.target.closest('#brief [data-bgo]:not([aria-expanded])'); if(g&&!OPEN&&g.dataset.bgo!=='leads'){ OPEN=true; paint(); } },true);
+  var q=0; function watch(){ var b=box(); if(!b) return setTimeout(watch,400); new MutationObserver(function(){ clearTimeout(q); q=setTimeout(paint,60); }).observe(b,{childList:true}); renderToday(); } watch();
 })();
 </script>
 <!-- ===== שכבת "מסך המאמן הבא" (10.12.26) =====
