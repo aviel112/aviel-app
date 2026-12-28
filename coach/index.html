@@ -1904,6 +1904,128 @@ details.tgrp>summary{list-style:none;cursor:pointer;display:flex;justify-content
 (function(){ var done=false, fin=function(){ if(done) return; done=true; try{ if(typeof renderAll==='function'&&typeof L!=='undefined'&&L) renderAll(); else if(typeof renderToday==='function') renderToday(); }catch(e){} document.documentElement.classList.remove('booting'); };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(fin,0); }); else setTimeout(fin,0); setTimeout(fin,1500); })();
 </script>
+<style id="h5Css">
+/* ===== 28.12.26 (אביאל בחר דוגמה 5: "טבעות גדולות, הרבה אוויר"): מסך הבית של המאמן =====
+   פועל רק יחד עם שכבת "מבט מהיר" (body.cx, #cxG). אם משהו נכשל, המחלקות יורדות והרשימה הקודמת חוזרת. */
+#h5a,#h5b,#h5f{--h5ok:var(--green);--h5warn:#d8a93a;--h5bad:var(--red);grid-column:1/-1;min-width:0}
+section.h5on>#cxG{display:none}
+section.h5on.h5all>#cxG{display:block}
+section.h5on.h5zero>details.cxmore{display:none}
+body.h5home .kpis{display:none}
+body.h5home #coachApp{display:none!important}
+body.h5home .top h1{font-size:17px;font-weight:600;letter-spacing:0}
+body.h5home .top .d{font-size:13px}
+body.h5home #qsW{margin-top:16px;gap:6px;max-width:none}
+body.h5home #qsI{border:0;border-radius:14px;background:var(--card);padding:0 14px;min-height:46px}
+body.h5home #qsMic{font-size:0!important;width:46px;min-width:46px;min-height:46px;padding:0;border:0;border-radius:14px;background:var(--card);color:var(--mute);display:inline-flex;align-items:center;justify-content:center}
+body.h5home #qsMic::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:var(--h5mic) center/contain no-repeat;mask:var(--h5mic) center/contain no-repeat;--h5mic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v3'/%3E%3C/svg%3E")}
+body.h5home #qsMic.on{background:var(--red);color:#16130c}
+.h5s{font-size:15px;color:var(--mute);margin:30px 0 6px}
+#h5a .h5s:first-child{margin-top:14px}
+.h5n{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;background:none;border:0;color:var(--ink);font:inherit;font-size:17px;text-align:start;cursor:pointer}
+.h5n:active,.h5c:active{opacity:.6}
+.h5d{width:9px;height:9px;border-radius:50%;flex:none;background:var(--h5warn)}
+.h5d.bad{background:var(--h5bad)}
+.h5n b{font-weight:600;white-space:nowrap;flex:none;max-width:52%;overflow:hidden;text-overflow:ellipsis}
+.h5n span{flex:1;min-width:0;font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h5n::after{content:"";width:7px;height:7px;flex:none;border-inline-start:1.5px solid var(--mute);border-bottom:1.5px solid var(--mute);transform:rotate(45deg);opacity:.5;margin-inline-end:3px}
+.h5q{font-size:17px;color:var(--ink);padding:8px 0}
+.h5m{background:none;border:0;padding:0;min-height:44px;font:inherit;font-size:16px;font-weight:600;color:var(--blue);cursor:pointer}
+.h5g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 8px;margin-top:16px}
+@media (min-width:700px){.h5g{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}#h5a,#h5b,#h5f{max-width:720px}}
+.h5c{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:0;background:none;border:0;color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
+.h5c>span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h5r{position:relative;width:78px;height:78px;display:grid;place-items:center;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.h5r svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.h5r circle{fill:none;stroke-width:6}
+.h5r .t{stroke:var(--ink);stroke-opacity:.1}
+.h5r .v{stroke:var(--h5warn);stroke-linecap:round}
+.h5r.ok .v{stroke:var(--h5ok)}.h5r.bad .v{stroke:var(--h5bad)}.h5r.na{color:var(--mute)}
+.h5p{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin:40px 0 8px;border:0;border-radius:16px;background:var(--blue);color:#16130c;font:inherit;font-size:17px;font-weight:600;cursor:pointer}
+.h5p:active{opacity:.8}
+.h5p i{font-style:normal;font-size:22px;font-weight:400;line-height:1;margin-top:-2px}
+.h5z{text-align:center;padding:16vh 0 0}
+.h5z b{display:block;font-size:22px;font-weight:600}
+.h5z span{display:block;font-size:15px;color:var(--mute);margin-top:6px}
+#h5f{margin-top:34px;padding-bottom:8px}
+.h5k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.h5k button{display:block;min-height:44px;padding:0;background:none;border:0;font:inherit;font-size:13px;line-height:1.3;color:var(--mute);text-align:start;cursor:pointer}
+.h5k b{display:block;font-size:17px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.h5l{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:10px}
+.h5l button,.h5l a{display:inline-flex;align-items:center;min-height:44px;padding:0;background:none;border:0;font:inherit;font-size:14px;color:var(--mute);text-decoration:none;cursor:pointer}
+@media (max-width:360px){.h5r{width:70px;height:70px;font-size:22px}.h5g{gap:22px 6px}.h5n{font-size:16px}}
+</style>
+<script>
+/* ===== 28.12.26: מסך הבית של המאמן, דוגמה 5 =====
+   מה מוצג:
+   1. "צריכים אותך היום": בדיוק מי שהמבט המהיר (#cxG, שכבת cx) כבר סימן כ-need, באותו סדר. אין כאן לוגיקה חדשה:
+      השמות והסיבה נקראים מהשורות שהשכבה ציירה (אדום בדופק, או משימת כאב / שאלה / פגישה היום). מוצגת הסיבה הראשונה בלבד.
+      נקודה אדומה = אדום בדופק (PU[name].risk.lvl==='red'); צהובה = נכנס/ה בגלל משימה שמחכה לך. עד 5 שורות ואז "עוד N" לרשימה המלאה.
+   2. "הציון השבועי": כל הפעילים, בלי תגיות בדיקה / משפחה / בהפסקה (כמו רשת הטבעות מ-25.12), מהנמוך לגבוה.
+      הציון הוא PU[name].score שהשרת כבר מחשב (pulseWithRisk_), 0 עד 100:
+        40 × שקילות בשבעת הימים האחרונים חלקי 7   (n7)
+      + 30 × אימונים מיום ראשון חלקי 3, עד 1        (lw)
+      + 15 אם נכנס/ה לאפליקציה ביומיים וחצי האחרונים (seen)
+      + 15 אם אין סיבת "בלי צ׳ק-אין" בדופק          (risk.why)
+      אם השרת לא החזיר score (מאמן משנה), אותה נוסחה מחושבת כאן מאותם שדות. "בלי אפליקציה" = בלי ציון (–), בסוף.
+      ירוק מ-70, צהוב 40 עד 69, אדום מתחת ל-40.
+   3. "מתאמן חדש": אותו טופס של לשונית הקליטה (openNewClient), ואצל מאמן משנה שליחת טופס הקבלה (sjNew).
+   4. שלושת המונים וקישור "אפליקציית המאמן לטלפון" ירדו לשורה שקטה בתחתית. בשאר הלשוניות הם נשארים למעלה כמו קודם. */
+(function(){
+  var ALL=false, MAXN=5;
+  function tags(n){ return (typeof TAGS!=='undefined'&&TAGS&&TAGS[n])||[]; }
+  function has(n,t){ return tags(n).indexOf(t)>=0; }
+  function scoreOf(c){ if(has(c.name,'בלי אפליקציה')) return null; var p=(typeof PU!=='undefined'&&PU&&PU[c.name])||null; if(!p||p.err) return null; if(p.score!=null) return Math.max(0,Math.min(100,Math.round(+p.score)||0));
+    var seen=p.seen||(c.seen&&c.seen.d)||'', fresh=seen&&(Date.now()-new Date(String(seen).slice(0,10)+'T12:00:00'))<2.5*864e5, noCi=((p.risk&&p.risk.why)||[]).some(function(w){ return /צ׳ק-אין/.test(w); });
+    return Math.round(40*Math.min(p.n7||0,7)/7+30*Math.min((p.lw||0)/3,1)+15*(fresh?1:0)+15*(noCi?0:1)); }
+  function ring(sc){ var r=36, c=2*Math.PI*r, pc=sc==null?0:sc/100, cls=sc==null?'na':sc>=70?'ok':sc>=40?'warn':'bad';
+    return '<div class="h5r '+cls+'"><svg viewBox="0 0 78 78" aria-hidden="true"><circle class="t" cx="39" cy="39" r="'+r+'"/>'+(pc>0?'<circle class="v" cx="39" cy="39" r="'+r+'" stroke-dasharray="'+(c*pc).toFixed(1)+' '+c.toFixed(1)+'"/>':'')+'</svg>'+(sc==null?'–':sc)+'</div>'; }
+  function gridList(){ var A=active().filter(function(c){ return !has(c.name,'בדיקה')&&!has(c.name,'משפחה')&&!has(c.name,'בהפסקה'); }).map(function(c){ return {c:c,s:scoreOf(c),f:String(c.name).trim().split(/\s+/)[0]}; });
+    A.sort(function(a,b){ return (a.s==null?999:a.s)-(b.s==null?999:b.s)||a.c.name.localeCompare(b.c.name,'he'); });
+    var cnt={}; A.forEach(function(x){ cnt[x.f]=(cnt[x.f]||0)+1; }); A.forEach(function(x){ if(cnt[x.f]>1){ var w=String(x.c.name).trim().split(/\s+/); if(w[1]) x.f+=' '+w[1].charAt(0)+'׳'; } }); /* שני מתאמנים עם אותו שם פרטי: מוסיפים אות משם המשפחה */
+    return A; }
+  function needList(g){ return [].map.call(g.querySelectorAll(':scope>button.cxr.need'),function(r){ var n=r.dataset.cx, w=r.querySelector('.cxw'), t=String(w?w.textContent:'').split(', ')[0].replace(/ ועוד \d+$/,''), p=(typeof PU!=='undefined'&&PU&&PU[n])||null;
+      return {n:n,w:t,red:!!(p&&p.risk&&p.risk.lvl==='red')}; }).filter(function(x){ return !has(x.n,'בהפסקה'); }); /* מי שבהפסקה לא מופיע ב"צריכים אותך" (אביאל, 23.12) */ }
+  function mk(id){ var e=document.createElement('div'); e.id=id; return e; }
+  function off(box){ ['h5a','h5b','h5f'].forEach(function(i){ var e=document.getElementById(i); if(e) e.remove(); }); if(box) box.classList.remove('h5on','h5all','h5zero'); sync(); }
+  function sync(){ var box=document.querySelector('section[data-v="clients"]'); document.body.classList.toggle('h5home',!!(box&&!box.hidden&&box.classList.contains('h5on'))); }
+  function foot(zero){ var h='<div class="h5k">', sub=typeof MODE!=='undefined'&&!!MODE; /* מאמן משנה: בלי מוני משימות ולידים כשאין בהם מספר */
+    [['clients','kAct'],['today','kNeed'],['leads','kLeads']].forEach(function(k){ var b=document.getElementById(k[1]), tab=document.querySelector('nav [data-t="'+k[0]+'"]'); if(!b||!tab||getComputedStyle(tab).display==='none') return; if((zero||sub)&&k[0]==='clients') return; if(sub&&!(parseInt(b.textContent,10)>0)) return; var lb=b.parentNode.querySelector('span');
+      h+='<button type="button" data-go="'+k[0]+'"><b>'+esc(b.textContent)+'</b>'+esc(lb?lb.textContent:'')+'</button>'; });
+    h+='</div><div class="h5l">'+(zero?'':'<button type="button" data-h5="all">'+(ALL?'תצוגה קצרה':'הרשימה המלאה')+'</button>');
+    var ca=document.getElementById('coachApp'); if(ca&&ca.href) h+='<a href="'+esc(ca.href)+'" target="_blank" rel="noopener">אפליקציית המאמן לטלפון</a>';
+    return h+'</div>'; }
+  function draw(){ var box=document.querySelector('section[data-v="clients"]'); if(!box) return;
+    var g=document.getElementById('cxG'), more=box.querySelector(':scope>details.cxmore');
+    if(!document.body.classList.contains('cx')||!g||g.parentNode!==box||typeof L==='undefined'||!L||!L.clients){ off(box); return; }
+    var act=active(), zero=!act.length; if(!zero&&(typeof PU==='undefined'||!PU)){ off(box); return; } /* הדופק עוד נטען: נשאר מסך הטעינה הקודם */
+    var a=document.getElementById('h5a')||mk('h5a'), b=document.getElementById('h5b')||mk('h5b'), f=document.getElementById('h5f')||mk('h5f');
+    var btn='<button type="button" class="h5p" data-h5="new"><i>+</i>מתאמן חדש</button>', ha='', hb='';
+    if(zero){ ha='<div class="h5z"><b>עוד אין מתאמנים</b><span>שולחים טופס קבלה, והמתאמן מופיע כאן</span></div>'; hb=btn; }
+    else { var N=needList(g), G=gridList();
+      if(ALL) ha='<button type="button" class="h5m" data-h5="all" style="margin-top:8px">תצוגה קצרה</button>';
+      else { ha='<div class="h5s">צריכים אותך היום</div>'+(N.length?N.slice(0,MAXN).map(function(x){ return '<button type="button" class="h5n" data-cx="'+esc(x.n)+'" aria-label="'+esc(x.n+(x.w?': '+x.w:''))+'"><i class="h5d'+(x.red?' bad':'')+'"></i><b>'+esc(x.n)+'</b><span>'+esc(x.w)+'</span></button>'; }).join(''):'<div class="h5q">אף אחד לא מחכה לך</div>');
+        if(N.length>MAXN) ha+='<button type="button" class="h5m" data-h5="all">עוד '+(N.length-MAXN)+'</button>'; }
+      if(G.length) hb='<div class="h5s">הציון השבועי</div><div class="h5g">'+G.map(function(x){ return '<button type="button" class="h5c" data-cx="'+esc(x.c.name)+'" aria-label="'+esc(x.c.name+', ציון '+(x.s==null?'אין':x.s))+'">'+ring(x.s)+'<span>'+esc(x.f)+'</span></button>'; }).join('')+'</div>';
+      hb+=btn; }
+    a.innerHTML=ha; b.innerHTML=hb;
+    if(a.parentNode!==box||a.nextSibling!==g) box.insertBefore(a,g);
+    if(b.parentNode!==box||b.previousSibling!==g) box.insertBefore(b,g.nextSibling);
+    if(f.parentNode!==box||f!==box.lastChild) box.appendChild(f);
+    box.classList.add('h5on'); box.classList.toggle('h5all',ALL&&!zero); box.classList.toggle('h5zero',zero);
+    sync(); f.innerHTML=foot(zero); }
+  function safe(){ try{ draw(); }catch(e){ try{ console.error('h5 home',e); off(document.querySelector('section[data-v="clients"]')); }catch(_){} } }
+  document.addEventListener('click',function(e){ var t=e.target&&e.target.closest&&e.target.closest('[data-h5]'); if(!t) return;
+    if(t.dataset.h5==='all'){ ALL=!ALL; safe(); try{ if(ALL) document.getElementById('cxG').scrollIntoView({block:'start',behavior:'smooth'}); else window.scrollTo(0,0); }catch(_){} }
+    else if(t.dataset.h5==='new'){ try{ if(typeof sjSub==='function'&&sjSub()&&typeof sjNew==='function') sjNew(); else if(typeof openNewClient==='function') openNewClient(); else { var nb=document.querySelector('nav [data-t="onb"]'); if(nb) nb.click(); } }catch(er){ try{ console.error('h5 new',er); }catch(_){} } } });
+  /* עוטפים אחרי שהשכבה (שנטענת בסוף הדף) כבר עטפה: כך המסך נבנה אחרי המבט המהיר שלה */
+  function hook(){ try{
+    ['renderClients','renderToday','renderLeads','coachAppBtn'].forEach(function(fn){ var o=window[fn]; if(typeof o!=='function') return; window[fn]=function(){ var r=o.apply(this,arguments); safe(); return r; }; });
+    var s=window.show; if(typeof s==='function') window.show=function(){ var r=s.apply(this,arguments); try{ sync(); }catch(_){} return r; };
+    safe(); }catch(e){} }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',hook); else hook();
+})();
+</script>
 <!-- ===== שכבת "מסך המאמן הבא" (10.12.26) =====
      נבנית רק לתצוגה המקדימה (python3 client-tracking/build-coach-app.py --next → aviel-app/coach/next/).
      לא משנה אף פונקציה קיימת: עוטפת את renderClients / renderToday / cardTabs ומוסיפה מעל.
