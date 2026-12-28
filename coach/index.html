@@ -2072,7 +2072,7 @@ body.h5home #qsMic.on{background:var(--red);color:#16130c}
       var p=(typeof PU!=='undefined'&&PU&&PU[d.name])||(EXTV&&EXTV.pulse&&EXTV.pulse[d.name])||null; if(!p||p.err) return r; var o=goalsOf(p,paceP(c,p));
       var fn=esc(String(d.name).split(' ')[0]), PT={}, WT={}, qw=bd.querySelector('[data-qwa]'), PH=qw?qw.dataset.qwa:'', HI=fn+' מה קורה\n';
       /* 28.12.26 (אביאל: "הודעות מוכנות לכל מצב"): ליד כל יעד באדום גם הודעת וואטסאפ מוכנה, בסגנון שלו: בלי סימני פיסוק, מחשבה בשורה, ניטרלי מגדרית. אצל אביאל נפתחת לעריכה לפני שליחה, אצל מאמן עצמאי נפתחת בוואטסאפ שלו */
-      var R=function(l,x,none,k,msg,wmsg){ var bad=k&&x&&x.c==='bad'; if(bad&&msg&&p.app!==false) PT[k]=msg; if(bad&&wmsg&&PH) WT[k]=HI+wmsg; return '<div class="glr"><span>'+l+'</span><b class="'+(x?x.c:'na')+'">'+(x?x.t:none)+'</b>'+(PT[k]?'<button type="button" class="glp" data-glp="'+k+'">תזכורת</button>':'')+(WT[k]?'<button type="button" class="glp glw" data-glw="'+k+'">וואטסאפ</button>':'')+'</div>'; };
+      var R=function(l,x,none,k,msg,wmsg){ var bad=k&&x&&x.c==='bad'; if(bad&&msg&&p.app!==false) PT[k]=msg; if(bad&&wmsg&&PH) WT[k]=HI+((window.RUL&&RUL.msg&&RUL.msg[k])||wmsg); /* 28.12.26: הנוסח של המאמן, אם כתב אחד */ return '<div class="glr"><span>'+l+'</span><b class="'+(x?x.c:'na')+'">'+(x?x.t:none)+'</b>'+(PT[k]?'<button type="button" class="glp" data-glp="'+k+'">תזכורת</button>':'')+(WT[k]?'<button type="button" class="glp glw" data-glw="'+k+'">וואטסאפ</button>':'')+'</div>'; };
       var gkT=o.gk?{t:(p.lastKg+' ← '+o.gk.gk+' ק״ג · '+o.gk.t),c:o.gk.c}:null;
       var el=document.createElement('div'); el.id='glBox'; el.className='card glb'; el.innerHTML='<div class="gh">יעדים</div>'+R('קצב בשבוע (ק״ג)',o.pace,'אין יעד קצב',(o.pace&&/שקילה/.test(o.pace.t))?'w':'p',(o.pace&&/שקילה/.test(o.pace.t))?fn+', חסרות לי שקילות. שקילת בוקר מחר לפני האוכל, 10 שניות באפליקציה':'',(o.pace&&/שקילה/.test(o.pace.t))?'חסרות לי שקילות שלך\nשקילת בוקר מחר לפני האוכל ורישום באפליקציה':'המשקל לא זז בקצב שרצינו בשבועות האחרונים\nאיך הולך עם האוכל והאימונים\nמה הכי קשה כרגע')+R('אימונים השבוע',o.wk,'אין תוכנית','k',fn+', השבוע נרשמו '+(+p.lw||0)+' אימונים מתוך '+(+p.wn||0)+'. מתי האימון הבא?','השבוע נרשמו '+(+p.lw||0)+' אימונים מתוך '+(+p.wn||0)+'\nמתי האימון הבא')+R('צעדים ביום (ממוצע שבוע)',o.st,'אין נתוני צעדים','s',fn+', ממוצע הצעדים השבוע '+Math.round(+p.steps7||0).toLocaleString('en')+' מתוך יעד של '+Math.round(+p.sg||0).toLocaleString('en')+'. הליכה של 20 דקות היום סוגרת את הפער','ממוצע הצעדים השבוע '+Math.round(+p.steps7||0).toLocaleString('en')+' מתוך יעד של '+Math.round(+p.sg||0).toLocaleString('en')+'\nהליכה של 20 דקות היום סוגרת את הפער')+R('משקל יעד',gkT,'לא הוגדר, קובעים למטה בהגדרות')+R('כניסה אחרונה',o.seen,'בלי אפליקציה','n',fn+', לא ראיתי אותך באפליקציה כמה ימים. הכול בסדר? שקילה קצרה מחר בבוקר ונמשיך','לא ראיתי אותך באפליקציה כמה ימים\nהכול בסדר')+R('אימון אחרון',o.lift,'עוד לא נרשם');
       el.onclick=function(ev){ var w=ev.target&&ev.target.closest&&ev.target.closest('[data-glw]'); if(w){ var wt=WT[w.dataset.glw]; if(!wt||!PH) return; var u='https://wa.me/'+PH+'?text='+encodeURIComponent(wt), ext=false; try{ ext=!!localStorage.getItem('coach_w')&&!localStorage.getItem('coach_k'); }catch(e){}
@@ -2228,6 +2228,55 @@ body.tdMin section[data-v="today"]>*:not(#mTop):not(#brief):not(#tdAll){display:
     else google.script.run.withSuccessHandler(done).withFailureHandler(fail).dashboardSubCoachLimit(c,+l.dataset.cbl||0); });
   window.__cbSet=function(a){ CB=a; draw(); };
   setTimeout(load,4000); setInterval(function(){ if(CB&&CB.length) draw(); },2500);
+})();
+</script>
+<style>
+#ruBox{grid-column:1/-1}#ruBox .rus{color:var(--mute);font-size:13.5px;line-height:1.5;margin:2px 0 10px}
+.ruf{margin:14px 0 0}.ruf>b{display:block;font-size:14.5px;margin-bottom:6px}.ruf small{display:block;color:var(--mute);font-size:12.5px;margin-top:4px}
+.rseg{display:flex;gap:6px}.rseg button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:16px;font-weight:700}
+.rseg button.on{background:var(--blue);border-color:var(--blue);color:#16130c}
+.rin{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
+.rtg{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-top:1px solid var(--line);font-size:15px}.rtg:first-of-type{border-top:0}
+.rtg input{width:22px;height:22px;accent-color:var(--blue);flex:none}
+.rmsg summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-size:14.5px;cursor:pointer}
+.rmsg label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}.rmsg textarea{min-height:76px;resize:vertical}
+.rseg button:focus-visible,.rin:focus-visible,.rtg input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+</style>
+<script>
+/* 28.12.26 (אביאל: "לכל מאמן יש כלים משלו וכללים"): "הכללים שלי" — כל מאמן קובע לעצמו מינימום סטים, ברירות מחדל למתאמן חדש, כללי תפריט והנוסח שלו להודעות המוכנות. הבונה בודק לפי הכללים האלה, ואצל מאמן אחר הם לא חלים */
+(function(){
+  if(typeof google==='undefined'||!google.script||!google.script.run) return;
+  var ext=false; try{ ext=!!localStorage.getItem('coach_w')&&!localStorage.getItem('coach_k'); }catch(e){}
+  var MSG=[['w','חסרות שקילות','חסרות לי שקילות שלך\nשקילת בוקר מחר לפני האוכל ורישום באפליקציה'],['p','לא בקצב','המשקל לא זז בקצב שרצינו בשבועות האחרונים\nאיך הולך עם האוכל והאימונים\nמה הכי קשה כרגע'],['k','חסרים אימונים','ברירת המחדל כוללת את מספר האימונים של השבוע'],['s','חסרים צעדים','ברירת המחדל כוללת את ממוצע הצעדים והיעד'],['n','כמה ימים בלי אפליקציה','לא ראיתי אותך באפליקציה כמה ימים\nהכול בסדר']];
+  function e2(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function run(fn,arg){ return new Promise(function(ok,bad){ var r=google.script.run.withSuccessHandler(ok).withFailureHandler(bad); if(arg===undefined) r[fn](); else r[fn](arg); }); }
+  function set(r){ if(!r||typeof r!=='object') return; window.RUL=r; try{ localStorage.setItem('m_rules',JSON.stringify(r)); }catch(e){} draw(); }
+  function sum(r){ var a=['מינימום '+r.minSets+' סטים לתרגיל']; if(r.steps) a.push('יעד צעדים למתאמן חדש '+(+r.steps).toLocaleString('en')); if(r.pace) a.push('קצב '+r.pace+' ק״ג בשבוע'); if(r.noMeatAm) a.push('בלי בשר בבוקר'); if(r.noMeatDairy) a.push('בלי בשר וחלב יחד'); var n=Object.keys(r.msg||{}).length; if(n) a.push(n+' הודעות בנוסח שלי'); return a.join(' · '); }
+  function draw(){ var box=document.querySelector('section[data-v="clients"]'), el=document.getElementById('ruBox'), r=window.RUL; if(!box||!r){ if(el) el.remove(); return; }
+    var h='<div class="gh">הכללים שלי</div><div class="rus">'+e2(sum(r))+'</div><button type="button" class="btn" id="ruEdit">עריכה</button>';
+    if(!el){ el=document.createElement('div'); el.id='ruBox'; el.className='card'; }
+    if(el.dataset.h!==h){ el.innerHTML=h; el.dataset.h=h; }
+    var cb=document.getElementById('cbBox'); /* לוח המאמנים נשאר אחרון; הכללים לפניו, כדי ששני הכרטיסים לא ירדפו זה אחרי זה */
+    if(cb&&cb.parentNode===box){ if(el.nextElementSibling!==cb) box.insertBefore(el,cb); } else if(el.parentNode!==box||box.lastElementChild!==el) box.appendChild(el); }
+  function open(){ var r=JSON.parse(JSON.stringify(window.RUL||{})), ov=document.createElement('div'); ov.className='ov'; r.msg=r.msg||{};
+    ov.innerHTML='<div class="sheet"><div class="sh"><h2>הכללים שלי</h2><button class="x" aria-label="סגירה">×</button></div>'+
+      '<div class="ruf"><b>מינימום סטים לתרגיל</b><div class="rseg" id="ruSets">'+[1,2,3,4,5].map(function(n){ return '<button type="button" data-n="'+n+'"'+(+r.minSets===n?' class="on"':'')+'>'+n+'</button>'; }).join('')+'</div><small>הבונה מסמן תרגיל שמתחת למינימום, ותוכנית מוכנה לא יורדת ממנו.</small></div>'+
+      (ext?'<div class="ruf"><b>יעד צעדים למתאמן חדש</b><input class="rin" id="ruSteps" inputmode="numeric" placeholder="למשל 8000" value="'+(r.steps||'')+'"><small>נקבע לבד כשמפעילים מתאמן. ריק = בלי יעד.</small></div>'+
+        '<div class="ruf"><b>קצב שבועי למתאמן חדש (ק״ג)</b><input class="rin" id="ruPace" inputmode="decimal" placeholder="למשל 0.5" value="'+(r.pace||'')+'"><small>ריק = קובעים לכל מתאמן בנפרד.</small></div>':'')+
+      '<div class="ruf"><b>כללי תפריט</b><label class="rtg"><span>בלי בשר בארוחת הבוקר</span><input type="checkbox" id="ruAm"'+(r.noMeatAm?' checked':'')+'></label><label class="rtg"><span>בלי בשר וחלב באותה ארוחה</span><input type="checkbox" id="ruMd"'+(r.noMeatDairy?' checked':'')+'></label><small>בדיקת האיכות בבונה מסמנת תפריט שלא עומד בכלל.</small></div>'+
+      '<details class="ruf rmsg"'+(Object.keys(r.msg).length?' open':'')+'><summary>ההודעות המוכנות שלי בוואטסאפ</summary><small>ריק = הנוסח הרגיל. ההודעה תמיד נפתחת בשם המתאמן.</small>'+MSG.map(function(m){ return '<label for="ruM'+m[0]+'">'+m[1]+'</label><textarea class="rin" id="ruM'+m[0]+'" maxlength="300" placeholder="'+e2(m[2])+'">'+e2(r.msg[m[0]]||'')+'</textarea>'; }).join('')+'</details>'+
+      '<button type="button" class="btn p" id="ruSave" style="width:100%;margin-top:16px;min-height:48px">שמירה</button></div>';
+    document.body.appendChild(ov); var close=function(){ ov.remove(); }; ov.querySelector('.x').onclick=close; ov.addEventListener('click',function(e){ if(e.target===ov) close(); });
+    ov.querySelector('#ruSets').onclick=function(e){ var b=e.target.closest&&e.target.closest('button[data-n]'); if(!b) return; r.minSets=+b.dataset.n; [].forEach.call(this.children,function(x){ x.classList.toggle('on',x===b); }); };
+    ov.querySelector('#ruSave').onclick=function(){ var b=this, g=function(id){ var x=ov.querySelector(id); return x?String(x.value||'').trim():''; }, o={ minSets:r.minSets, steps:ext?(+g('#ruSteps').replace(/\D/g,'')||0):(r.steps||0), pace:ext?(+g('#ruPace').replace(',','.')||0):(r.pace||0), noMeatAm:ov.querySelector('#ruAm').checked, noMeatDairy:ov.querySelector('#ruMd').checked, msg:{} };
+      if(ext&&o.steps&&(o.steps<2000||o.steps>30000)){ toast('יעד צעדים בין 2,000 ל-30,000'); return; } if(ext&&(o.pace<0||o.pace>1.5)){ toast('קצב שבועי עד 1.5 ק״ג'); return; }
+      MSG.forEach(function(m){ var v=g('#ruM'+m[0]); if(v) o.msg[m[0]]=v; }); b.disabled=true; b.textContent='שומר…';
+      run('dashboardCoachRulesSave',o).then(function(x){ set(x); close(); toast('הכללים נשמרו'); }).catch(function(e){ b.disabled=false; b.textContent='שמירה'; toast(String(e&&e.message||e||'לא נשמר')); }); }; }
+  document.addEventListener('click',function(e){ if(e.target&&e.target.id==='ruEdit') open(); });
+  try{ var c=JSON.parse(localStorage.getItem('m_rules')||'null'); if(c&&typeof c==='object') window.RUL=c; }catch(e){}
+  window.__ruSet=set; window.__ruOpen=open;
+  var box=document.querySelector('section[data-v="clients"]'); if(box&&window.MutationObserver) new MutationObserver(function(){ draw(); }).observe(box,{childList:true});
+  run('dashboardCoachRules').then(set).catch(function(){ /* שרת ישן: בלי הכרטיס */ window.RUL=null; try{ localStorage.removeItem('m_rules'); }catch(e){} draw(); });
 })();
 </script>
 <!-- ===== שכבת "מסך המאמן הבא" (10.12.26) =====

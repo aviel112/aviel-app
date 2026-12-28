@@ -454,13 +454,17 @@ function qaIssues(M){ var out=[], t=totals(M), k=(t.lo[0]+t.hi[0])/2, T=+M.T||0,
   M.meals.forEach(function(ml,mi){ var hasP=false; ml.rows.forEach(function(r,ri){ var ops=r.opts.filter(function(o){ return o.m&&kc(o.m)>0; }); if(rowKind(r)==='p'||/חלבון/.test(r.label||'')) hasP=true;
       r.opts.forEach(function(o){ var bk=exBlocked(o.food||o.t||o.raw); if(bk){ var nm={fish:'דגים',tuna:'טונה',egg:'ביצים',dairy:'מוצרי חלב',red:'בשר אדום',poultry:'עוף',veg:'בשר ודגים',gluten:'גלוטן',nuts:'אגוזים',sesame:'שומשום',soy:'סויה'}[bk]||bk; out.unshift({k:mi+'|'+ri, t:'ב'+ml.title+': "'+String(o.food||o.t||o.raw).slice(0,26)+'" — המתאמן/ת בלי '+nm}); } });
       if(ops.length>1){ var base=kc(ops[0].m); ops.slice(1).forEach(function(o){ var d=base?Math.round((kc(o.m)-base)/base*100):0; if(Math.abs(d)>25) out.push({k:mi+'|'+ri, t:'ב'+ml.title+': "'+String(o.food||o.t).slice(0,28)+'" '+(d>0?'גבוהה':'נמוכה')+' ב-'+Math.abs(d)+'% מהראשונה'}); }); } });
-    if(!hasP&&ml.rows.some(function(r){ return r.opts.length; })&&!/חופשי|ביניים/.test(ml.title)) out.push({k:mi+'|0', t:'ב'+ml.title+' אין שורת חלבון'}); });
+    if(!hasP&&ml.rows.some(function(r){ return r.opts.length; })&&!/חופשי|ביניים/.test(ml.title)) out.push({k:mi+'|0', t:'ב'+ml.title+' אין שורת חלבון'});
+    if(RUL.noMeatAm||RUL.noMeatDairy){ var mr=-1, dr=-1; ml.rows.forEach(function(r,ri){ r.opts.forEach(function(o){ var tx=String(o.food||o.t||o.raw||''); if(mr<0&&MEATRE.test(tx)) mr=ri; if(dr<0&&DAIRYRE.test(tx)&&!MEATRE.test(tx)) dr=ri; }); });
+      if(RUL.noMeatAm&&mr>=0&&/בוקר/.test(ml.title||'')) out.push({k:mi+'|'+mr, t:'ב'+ml.title+' יש בשר. הכלל שלך: בלי בשר בבוקר'});
+      if(RUL.noMeatDairy&&mr>=0&&dr>=0&&mr!==dr) out.push({k:mi+'|'+mr, t:'ב'+ml.title+' יש בשר וגם חלב. הכלל שלך: לא באותה ארוחה'}); } });
   if(T&&k&&Math.abs(k-T)/T>0.08) out.push({k:'', t:'הסה״כ ('+Math.round(k).toLocaleString()+') רחוק מהיעד ('+T.toLocaleString()+') ב-'+Math.round(Math.abs(k-T)/T*100)+'%. "התאמה ליעד" מתקן'});
   if(w){ var p=(t.lo[1]+t.hi[1])/2/w; if(p&&p<1.4) out.push({k:'', t:'חלבון נמוך: '+p.toFixed(1)+' ג׳ לק״ג (מומלץ 1.6-2.2)'}); }
   return out; }
 function qaCard(M){ var L=qaIssues(M); if(!L.length) return '<div class="card pad qa ok"><b>בדיקת איכות: הכל תקין</b><div class="muted">חלופות שקולות, חלבון בכל ארוחה והסה״כ קרוב ליעד.</div></div>';
   return '<div class="card pad qa"><b>בדיקת איכות · '+L.length+' לתיקון</b>'+L.map(function(x){ return '<button class="qai" data-qa="'+x.k+'">'+esc(x.t)+'</button>'; }).join('')+'</div>'; }
 /* החרגות לתפריט המוכן: מהטופס (אלרגיות / לא אוכל), אפשר לשנות בלחיצה. נשמר לכל מתאמן */
+var RUL=lsg('coach_rules',null)||{minSets:3,noMeatAm:false,noMeatDairy:false}, MEATRE=/עוף|הודו|בקר|שייטל|כתף|אנטריקוט|המבורגר|קציצ|פרגית|שניצל|פסטרמה|נקניק|כבד|סטייק|אסאדו|שווארמה|קבב/, DAIRYRE=/קוטג|גבינ|יוגורט|חלב(?!ו)|מעדן|צהובה|שמנת|לבנה|חמאה|מוצרלה|בולגרית|ריקוטה/;
 var EXRE={fish:/טונה|דג|אמנון|סלמון|לברק|דניס|בורי|סרדינ/,tuna:/טונה/,egg:/ביצ/,dairy:/קוטג|גבינ|יוגורט|חלב(?!ו)|מעדן|גבינה לבנה|צהובה|שמנת/,red:/בקר|שייטל|כתף|אנטריקוט|המבורגר|קציצ/,poultry:/עוף|הודו|פרגית|שניצל/,
   veg:/עוף|הודו|בקר|שייטל|כתף|טונה|דג|סלמון|אמנון|פרגית|שניצל|לברק|דניס/,gluten:/לחם|פסטה|בורגול|שיבולת|טורטיה|פיתה|קוסקוס|פתיתים/,nuts:/אגוז|בוטנ|שקד|קשיו|פקאן/,sesame:/טחינה|שומשום/,soy:/טופו|סויה/};
 function exBlocked(t){ var ex=mExcl(); for(var i=0;i<ex.length;i++){ var re=EXRE[ex[i]]; if(re&&re.test(String(t||''))) return ex[i]; } return ''; }
@@ -580,7 +584,7 @@ function exQuick(d,di){ if(!S.ex||!S.ex.length) return ''; var cur=QMU[di]||'', 
 function progQA(P){ var out=[];
   P.days.forEach(function(d,di){ var nm=d.lbl||('אימון '+(di+1)); if(!d.exercises.length){ out.push({k:di,t:nm+': אין תרגילים'}); return; }
     var mins=pMin(d); if(mins>80) out.push({k:di,t:nm+': כ-'+mins+' דק׳, ארוך. כדאי להוריד תרגיל או סט'});
-    var seen={}; d.exercises.forEach(function(e){ var n=String(e.n||'').trim(); if(!n) return; if(seen[n]) out.push({k:di,t:nm+': "'+n.slice(0,28)+'" מופיע פעמיים'}); seen[n]=1; if(!String(e.s||'').trim()||!String(e.r||'').trim()) out.push({k:di,t:nm+': חסרים סטים או חזרות ב"'+n.slice(0,24)+'"'}); }); });
+    var seen={}; d.exercises.forEach(function(e){ var n=String(e.n||'').trim(); if(!n) return; if(seen[n]) out.push({k:di,t:nm+': "'+n.slice(0,28)+'" מופיע פעמיים'}); seen[n]=1; if(!String(e.s||'').trim()||!String(e.r||'').trim()) out.push({k:di,t:nm+': חסרים סטים או חזרות ב"'+n.slice(0,24)+'"'}); else { var sn=parseInt(e.s,10), mn=+RUL.minSets||0; if(mn>1&&sn>0&&sn<mn) out.push({k:di,t:nm+': '+(sn===1?'סט אחד':sn+' סטים')+' ב"'+n.slice(0,24)+'". המינימום שלך '+mn}); } }); });
   if(!out.length) return P.days.some(function(d){ return d.exercises.length; })?'<div class="card pad qa ok"><b>בדיקת איכות: הכל תקין</b><div class="muted">משך סביר, בלי כפילויות, סטים וחזרות בכל תרגיל.</div></div>':'';
   return '<div class="card pad qa"><b>בדיקת איכות · '+out.length+' לתיקון</b>'+out.map(function(x){ return '<button class="qai" data-pqa="'+x.k+'">'+esc(x.t)+'</button>'; }).join('')+'</div>'; }
 var STP={}, STC={done:[],open:-1};
@@ -695,6 +699,7 @@ function boot(){ render();
   fetch(DATA+'exercise-images.json').then(function(r){ return r.json(); }).then(function(d){ EXI=d; if(S.tab==='prog') render(); }).catch(function(){});
   fetch(DATA+'exercise-library.json').then(function(r){ return r.json(); }).then(function(d){ S.ex=d; if(S.tab==='prog') render(); }).catch(function(){});
   if(!K) return;
+  call('dashboardCoachRules').then(function(r){ if(r&&typeof r==='object'){ RUL=r; lss('coach_rules',r); render(); } }).catch(function(){}); /* 28.12.26: הכללים של המאמן הזה. שרת ישן = ברירת המחדל */
   call('dashboardSubInfo').then(function(i){ document.body.classList.add('sub'); var b=String(i&&i.brand||''); if(b!==BRAND){ BRAND=b; lss('coach_brand',b); render(); } }).catch(function(){ if(BRAND){ BRAND=''; lss('coach_brand',''); render(); } }); /* 28.12.26: מאמן עצמאי רואה את השם שלו */
   call('dashboardList').then(function(r){ S.clients=(r.clients||r||[]).filter(function(c){ return c.name; }); render(); }).catch(function(e){ if(/מפתח/.test(e.message)){ K=''; putK('coach_k',''); } render(); toast(e.message,1); });
   call('dashboardCoachFoods').then(function(r){ S.coach=r||[]; FOODS_CACHE=null; syncCoachUnits(); if(S.M){ refreshMenu(S.M); render(); } }).catch(function(){});
