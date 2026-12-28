@@ -2845,6 +2845,14 @@ var _renderCoachBtn=render; render=function(){ _renderCoachBtn.apply(this,argume
   el=document.createElement('a'); el.id='coachGo'; el.href=u; el.target='_blank'; el.rel='noopener'; el.className='installbtn'; el.style.cssText='display:block;text-align:center;text-decoration:none;margin:0 0 12px'; el.textContent='מסך מאמן לניהול המתאמנים';
   home.insertBefore(el,home.firstChild); }catch(e){} };
 
+/* ===== 28.12.26 (אביאל): מתאמן של מאמן עצמאי רואה את שם המותג של המאמן שלו ולא את השם של אביאל. השרת שולח D.brand רק למתאמנים כאלה ===== */
+function brandFix(){ var b=(typeof D!=='undefined'&&D&&D.brand)?String(D.brand):''; if(!b) return;
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),x,L=[]; while((x=w.nextNode())){ var pn=x.parentNode&&x.parentNode.nodeName; if(pn==='SCRIPT'||pn==='STYLE') continue; if(/AVIEL|אביאל/.test(x.nodeValue)) L.push(x); }
+  L.forEach(function(x){ x.nodeValue=x.nodeValue.replace(/אביאל עמירה|AVIEL AMIRA|AVIEL|אביאל/g,b); });
+  [].forEach.call(document.querySelectorAll('a[href*="972537718200"],a[href*="avielife1"]'),function(a){ a.style.display='none'; });
+  if(!brandFix.o){ brandFix.o=new MutationObserver(function(){ try{ brandFix(); }catch(e){} }); brandFix.o.observe(document.body,{childList:true,subtree:true}); try{ document.title=b; }catch(e){} } }
+var _renderBrand=render; render=function(){ _renderBrand.apply(this,arguments); try{ brandFix(); }catch(e){} };
+
 /* ===== תור סטים בלי קליטה (29.10.26, אביאל: "שלא יעלם כלום"): נשמר בטלפון, נשלח לבד כשיש קליטה, עם מזהה כדי שלא ייכנס פעמיים ===== */
 function liftQ(){ var q=ls('aviel_liftq',[]); return Array.isArray(q)?q:[]; }
 function liftQAdd(b){ var q=liftQ(); if(!q.some(function(x){ return x.id===b.id; })) q.push(b); lsSet('aviel_liftq',q); liftQBadge(); }

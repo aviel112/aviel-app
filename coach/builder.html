@@ -167,6 +167,8 @@ header .brand{letter-spacing:.02em;font-size:15px}
 .mh .da{display:flex;gap:6px;flex:none}
 .start h2{margin:0 0 4px;font-size:18px}.start p{margin:0 0 12px;color:var(--mute);font-size:14.5px;line-height:1.5}
 .start .bar{margin:0}
+/* מאמן עצמאי: בלי הכלים שפתוחים רק לאביאל (פקודה חופשית, תבניות, ניתוח גוף, ייבוא קובץ) */
+body.sub .cmdbox,body.sub .cmdq,body.sub #pTpl,body.sub #pTplSave,body.sub #mTpl,body.sub #mTplSave,body.sub .bodychat,body.sub #bcBox,body.sub [data-send]{display:none!important}
 details.more{margin:0 0 12px;border-radius:14px;background:var(--card)}
 details.more>summary{cursor:pointer;list-style:none;padding:12px 14px;font-size:14px;font-weight:600;color:var(--mute)}
 details.more>summary::-webkit-details-marker{display:none}
@@ -558,7 +560,7 @@ function progQA(P){ var out=[];
 function progMain(){ var P=S.P; if(!P) return '<div class="card empty">טוען…</div><div></div>';
   var store=S.pstore||[], own=store.filter(function(x){ return x.kind==='מתאמן'&&x.name===S.client; })[0], tpl=store.filter(function(x){ return x.kind==='תבנית'; }), oth=store.filter(function(x){ return x.kind==='מתאמן'&&x.name!==S.client; }), sug=S.psug||{};
   var nEx=0; P.days.forEach(function(d){ nEx+=d.exercises.length; }); var fold=SIMPLE&&nEx>0;
-  var h=progGuide()+'<div>'+saveHead(P,true)+(fold?'<details class="more"><summary>עוד כלים: תוכנית מוכנה, טעינה מתוכנית אחרת, שינוי בפקודה</summary>':(SIMPLE?'<div class="card pad start"><h2>איך מתחילים?</h2><p>בוחרים כמה אימונים בשבוע ולוחצים על "תוכנית מוכנה", ואז משנים מה שרוצים. אפשר גם להתחיל ריק ולהוסיף תרגילים למטה.</p>':''))+(SIMPLE&&!fold?'':cmdBox(true))+'<div class="bar"><input type="file" id="pFile" hidden>'+
+  var h=progGuide()+'<div>'+saveHead(P,true)+(fold?'<details class="more"><summary>עוד כלים: תוכנית מוכנה וטעינה מתוכנית אחרת</summary>':(SIMPLE?'<div class="card pad start"><h2>איך מתחילים?</h2><p>בוחרים כמה אימונים בשבוע ולוחצים על "תוכנית מוכנה", ואז משנים מה שרוצים. אפשר גם להתחיל ריק ולהוסיף תרגילים למטה.</p>':''))+(SIMPLE&&!fold?'':cmdBox(true))+'<div class="bar"><input type="file" id="pFile" hidden>'+
     '<select id="pLoad" aria-label="טעינת תוכנית קיימת"><option value="">טעינת תוכנית קיימת…</option>'+(own?'<option value="מתאמן|'+esc(own.name)+'">האחרונה שלו/ה ('+own.n+' אימונים · '+esc(own.d)+')</option>':'')+(tpl.length?'<optgroup label="תבניות">'+tpl.map(function(x){ return '<option value="תבנית|'+esc(x.name)+'">'+esc(x.name)+' ('+x.n+')</option>'; }).join('')+'</optgroup>':'')+(oth.length?'<optgroup label="ממתאמן אחר">'+oth.map(function(x){ return '<option value="מתאמן|'+esc(x.name)+'">'+esc(x.name)+' ('+x.n+')</option>'; }).join('')+'</optgroup>':'')+'</select>'+autoProgCtl()+'<button class="g" id="pNew">תוכנית ריקה</button></div>'+(fold?'</details>':(SIMPLE?'</div>':''));
   h+=bodyChatHtml();
   if(sug.exp||sug.injText) h+='<div class="muted" style="margin:-4px 0 10px">מהטופס: '+(sug.exp?'ניסיון '+esc(sug.exp):'')+(sug.freq?' · '+esc(sug.freq):'')+(sug.injText?' · פציעות: '+esc(sug.injText):'')+'</div>';
@@ -646,7 +648,7 @@ function boot(){ render();
   fetch(DATA+'exercise-images.json').then(function(r){ return r.json(); }).then(function(d){ EXI=d; if(S.tab==='prog') render(); }).catch(function(){});
   fetch(DATA+'exercise-library.json').then(function(r){ return r.json(); }).then(function(d){ S.ex=d; if(S.tab==='prog') render(); }).catch(function(){});
   if(!K) return;
-  call('dashboardSubInfo').then(function(i){ var b=String(i&&i.brand||''); if(b!==BRAND){ BRAND=b; lss('coach_brand',b); render(); } }).catch(function(){ if(BRAND){ BRAND=''; lss('coach_brand',''); render(); } }); /* 28.12.26: מאמן עצמאי רואה את השם שלו */
+  call('dashboardSubInfo').then(function(i){ document.body.classList.add('sub'); var b=String(i&&i.brand||''); if(b!==BRAND){ BRAND=b; lss('coach_brand',b); render(); } }).catch(function(){ if(BRAND){ BRAND=''; lss('coach_brand',''); render(); } }); /* 28.12.26: מאמן עצמאי רואה את השם שלו */
   call('dashboardList').then(function(r){ S.clients=(r.clients||r||[]).filter(function(c){ return c.name; }); render(); }).catch(function(e){ if(/מפתח/.test(e.message)){ K=''; lss('coach_k',''); } render(); toast(e.message,1); });
   call('dashboardCoachFoods').then(function(r){ S.coach=r||[]; FOODS_CACHE=null; syncCoachUnits(); if(S.M){ refreshMenu(S.M); render(); } }).catch(function(){});
   call('dashboardBaseFoods').then(function(r){ (r||[]).forEach(function(f){ if(!S.foods.some(function(x){ return x[0]===f[0]; })) S.foods.push(f); }); FOODS_CACHE=null; if(S.M){ refreshMenu(S.M); render(); } }).catch(function(){});
