@@ -156,6 +156,64 @@ body.simple .side .card:has(#mCreate),body.simple .side .card:has(#pCreate),body
 body.simple #bcBox,body.simple #pNew,body.simple select.mode,body.simple .swp,body.simple .card:has(#mNotes),body.simple .card:has(#pNotes){display:none!important}
 body.simple main{gap:18px}
 body.simple .op{padding-block:6px}
+
+/* ===== 28.12.26 (אביאל: "בבונה אימון לא מבינים כלום, שיהיה הכי פשוט ויפה") — מסך אחד נקי: גופן מערכת, בלי מסגרות, כל אימון כרטיס, כל תרגיל שורה ===== */
+html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Heebo,Arial,sans-serif}
+.card{border-color:transparent;border-radius:18px}
+header{gap:10px;border-bottom-color:var(--hair)}
+header .brand{letter-spacing:.02em;font-size:15px}
+.ex .lb{display:none}
+.mh .dn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--acc-l);color:var(--acc);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.mh .da{display:flex;gap:6px;flex:none}
+.start h2{margin:0 0 4px;font-size:18px}.start p{margin:0 0 12px;color:var(--mute);font-size:14.5px;line-height:1.5}
+.start .bar{margin:0}
+details.more{margin:0 0 12px;border-radius:14px;background:var(--card)}
+details.more>summary{cursor:pointer;list-style:none;padding:12px 14px;font-size:14px;font-weight:600;color:var(--mute)}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"+";display:inline-block;width:18px;font-weight:700;color:var(--acc)}
+details.more[open]>summary::before{content:"−"}
+details.more[open]{padding:0 14px 6px}details.more[open]>summary{padding-inline:0}
+body.simple .mstat.ok{display:none}
+body.simple .exn .mode,body.simple .exn .rmv,body.simple .swp,body.simple .exn input:placeholder-shown{display:none}
+body.simple .exn:not(:has(input:not(:placeholder-shown))){display:none}
+body.simple .mf{background:transparent;border-top:0;padding:6px 14px 14px}
+body.simple .mf input{border-style:dashed;min-height:46px;font-weight:600;color:var(--acc)}
+body.simple .mf input::placeholder{color:var(--acc);opacity:.9}
+#pAddDay{width:100%;padding:13px;border-style:dashed;color:var(--acc);font-weight:700;border-radius:14px;background:transparent}
+@media (max-width:900px){
+  header{padding-block:10px 8px}
+  header .brand{order:0}header #cSel{order:1;flex:1 1 55%}
+  header .tabs{order:2;flex:1 1 100%}header .tabs button{flex:1;padding:9px 10px;font-size:15px}
+  header .sp{display:none}header #advT{order:3;border:0;background:transparent;color:var(--mute);font-size:13.5px;padding:4px 0;margin-inline-end:auto}header a{order:4}
+  main{padding-top:12px}
+  .mh{flex-wrap:wrap;gap:8px 10px;padding:14px 14px 10px}
+  .mh input.t{flex:1 1 60%;font-size:18px;padding:6px 4px;min-height:40px}
+  .mh select{flex:none;min-height:36px}
+  .mh .kc{flex:1 1 auto;font-size:13.5px}
+  .mh .da{flex:1 1 100%;justify-content:flex-start}
+  .mh .da button{font-size:13px;padding:6px 11px;border-color:transparent;background:var(--line2);color:var(--mute)}
+  body.simple .mh .da{display:none}
+  body.simple .day:focus-within .mh .da{display:flex}
+  .ex{grid-template-columns:22px auto 62px auto 78px minmax(0,1fr) 30px;gap:6px 8px;padding:10px 14px 4px;border-top:1px solid var(--hair)}
+  .ex.head{display:none}
+  .ex .mv{grid-column:1;grid-row:1}
+  .ex .fs{grid-column:2/7;grid-row:1}
+  .ex>button.g{grid-column:7;grid-row:1}
+  .ex .lb{display:block;grid-row:2;font-size:13px;color:var(--mute);align-self:center}
+  .ex .lb.ls{grid-column:2}.ex input[data-ef$="|s"]{grid-column:3;grid-row:2}
+  .ex .lb.lr{grid-column:4}.ex input[data-ef$="|r"]{grid-column:5;grid-row:2}
+  .ex .fs input{border-color:transparent;background:transparent;padding-inline:2px;font-size:16.5px}
+  .exn{padding-top:4px}
+  .ex input{min-height:44px;font-size:16px;border-radius:10px}
+  .ex .fs input{font-size:15.5px}
+  .ex>button.g{border:0;background:transparent;color:var(--mute);padding:6px 4px;font-size:15px}
+  .bar select,.bar button{min-height:44px;font-size:15px}
+  .start .bar>*{flex:1 1 100%}.start .bar #pAutoN{flex:1 1 40%}.start .bar #pAutoN+select{flex:1 1 50%}
+  .start #pAuto{order:5;font-size:16px;padding:13px}.start #pLoad{order:6}.start #pNew{order:7;border:0;background:transparent;color:var(--mute)}
+  .savebar span{display:none}
+  .savebar button{padding:14px 18px;font-size:16px;border-radius:14px}
+  .mstat{font-size:13.5px;font-weight:500;padding:8px 12px}
+}
 </style></head><body>
 <div id="app"></div>
 <script>
@@ -333,14 +391,15 @@ function clientStrip(){ var c=S.clients.filter(function(x){ return x.name===S.cl
 /* 2.11.26: תצוגה פשוטה כברירת מחדל — רק מה שצריך כדי לערוך ולשמור. "כל הכלים" מחזיר הכל */
 var SIMPLE=lsg('coach_simple',true)!==false; document.body.classList.toggle('simple',SIMPLE);
 document.addEventListener('click',function(e){ if(!e.target||e.target.id!=='advT') return; SIMPLE=!SIMPLE; lss('coach_simple',SIMPLE); document.body.classList.toggle('simple',SIMPLE); render(); });
+var BRAND=lsg('coach_brand','');
 function render(){
   var app=$('#app');
   if(!K){ app.innerHTML='<div class="card gate"><h2>בונה תפריטים ותוכניות</h2><p class="muted">פותחים את הדף מהדשבורד (כפתור "בונה"), או מדביקים כאן את מפתח המאמן.</p><input id="kIn" placeholder="מפתח מאמן"><button class="p" id="kGo">כניסה</button></div>'; $('#kGo').onclick=function(){ K=$('#kIn').value.trim(); lss('coach_k',K); boot(); }; return; }
   var cl=S.clients.filter(function(c){ return c.status!=='הסתיים'; });
-  var h='<header><span class="brand">AVIEL · בונה</span><select id="cSel" aria-label="מתאמן"><option value="">בחירת מתאמן…</option>'+cl.map(function(c){ return '<option'+(c.name===S.client?' selected':'')+'>'+esc(c.name)+'</option>'; }).join('')+'</select>'+
+  var h='<header><span class="brand">'+esc(BRAND||'AVIEL')+' · בונה</span><select id="cSel" aria-label="מתאמן"><option value="">בחירת מתאמן…</option>'+cl.map(function(c){ return '<option'+(c.name===S.client?' selected':'')+'>'+esc(c.name)+'</option>'; }).join('')+'</select>'+
     '<div class="tabs" role="tablist"><button class="'+(S.tab==='menu'?'on':'')+'" data-tab="menu">תפריט</button><button class="'+(S.tab==='prog'?'on':'')+'" data-tab="prog">תוכנית אימון</button></div><span class="sp"></span>'+
     '<button type="button" class="g" id="advT" title="'+(SIMPLE?'מציג גם תבניות, יעדי מאקרו, חלופות ואופן ביצוע':'מסתיר את הכלים המתקדמים')+'">'+(SIMPLE?'כל הכלים':'תצוגה פשוטה')+'</button><a href="./">לדשבורד</a></header>';
-  if(!S.client){ app.innerHTML=h+'<main><div class="card empty" style="grid-column:1/-1;font-size:17px"><b style="display:block;font-size:20px;color:var(--ink);margin-bottom:6px">שלב ראשון: בוחרים מתאמן</b>בתיבה למעלה, ליד AVIEL, בוחרים את השם. אחר כך הדף יגיד בדיוק מה לעשות.</div></main>'; wireTop(); return; }
+  if(!S.client){ app.innerHTML=h+'<main><div class="card empty" style="grid-column:1/-1;font-size:17px"><b style="display:block;font-size:20px;color:var(--ink);margin-bottom:6px">שלב ראשון: בוחרים מתאמן</b>בתיבה למעלה בוחרים את השם של המתאמן. אחר כך בונים לו תפריט או תוכנית אימון.</div></main>'; wireTop(); return; }
   h+=clientStrip()+'<main>'+(S.tab==='menu'?menuMain():progMain())+'</main>';
   app.innerHTML=h; wireTop(); if(S.tab==='menu') wireMenu(); else wireProg(); }
 function wireSend(){ document.querySelectorAll('[data-send]').forEach(function(btn){ btn.onclick=function(){ var w=window.open('','_blank'), t=btn.textContent; btn.disabled=true; btn.textContent='מכין PDF…';
@@ -498,17 +557,18 @@ function progQA(P){ var out=[];
   return '<div class="card pad qa"><b>בדיקת איכות · '+out.length+' לתיקון</b>'+out.map(function(x){ return '<button class="qai" data-pqa="'+x.k+'">'+esc(x.t)+'</button>'; }).join('')+'</div>'; }
 function progMain(){ var P=S.P; if(!P) return '<div class="card empty">טוען…</div><div></div>';
   var store=S.pstore||[], own=store.filter(function(x){ return x.kind==='מתאמן'&&x.name===S.client; })[0], tpl=store.filter(function(x){ return x.kind==='תבנית'; }), oth=store.filter(function(x){ return x.kind==='מתאמן'&&x.name!==S.client; }), sug=S.psug||{};
-  var h=progGuide()+'<div>'+saveHead(P,true)+cmdBox(true)+'<div class="bar"><input type="file" id="pFile" hidden>'+
-    '<select id="pLoad" aria-label="טעינת תוכנית קיימת"><option value="">טעינת תוכנית קיימת…</option>'+(own?'<option value="מתאמן|'+esc(own.name)+'">האחרונה שלו/ה ('+own.n+' אימונים · '+esc(own.d)+')</option>':'')+(tpl.length?'<optgroup label="תבניות">'+tpl.map(function(x){ return '<option value="תבנית|'+esc(x.name)+'">'+esc(x.name)+' ('+x.n+')</option>'; }).join('')+'</optgroup>':'')+(oth.length?'<optgroup label="ממתאמן אחר">'+oth.map(function(x){ return '<option value="מתאמן|'+esc(x.name)+'">'+esc(x.name)+' ('+x.n+')</option>'; }).join('')+'</optgroup>':'')+'</select>'+autoProgCtl()+'<button class="g" id="pNew">תוכנית ריקה</button></div>';
+  var nEx=0; P.days.forEach(function(d){ nEx+=d.exercises.length; }); var fold=SIMPLE&&nEx>0;
+  var h=progGuide()+'<div>'+saveHead(P,true)+(fold?'<details class="more"><summary>עוד כלים: תוכנית מוכנה, טעינה מתוכנית אחרת, שינוי בפקודה</summary>':(SIMPLE?'<div class="card pad start"><h2>איך מתחילים?</h2><p>בוחרים כמה אימונים בשבוע ולוחצים על "תוכנית מוכנה", ואז משנים מה שרוצים. אפשר גם להתחיל ריק ולהוסיף תרגילים למטה.</p>':''))+(SIMPLE&&!fold?'':cmdBox(true))+'<div class="bar"><input type="file" id="pFile" hidden>'+
+    '<select id="pLoad" aria-label="טעינת תוכנית קיימת"><option value="">טעינת תוכנית קיימת…</option>'+(own?'<option value="מתאמן|'+esc(own.name)+'">האחרונה שלו/ה ('+own.n+' אימונים · '+esc(own.d)+')</option>':'')+(tpl.length?'<optgroup label="תבניות">'+tpl.map(function(x){ return '<option value="תבנית|'+esc(x.name)+'">'+esc(x.name)+' ('+x.n+')</option>'; }).join('')+'</optgroup>':'')+(oth.length?'<optgroup label="ממתאמן אחר">'+oth.map(function(x){ return '<option value="מתאמן|'+esc(x.name)+'">'+esc(x.name)+' ('+x.n+')</option>'; }).join('')+'</optgroup>':'')+'</select>'+autoProgCtl()+'<button class="g" id="pNew">תוכנית ריקה</button></div>'+(fold?'</details>':(SIMPLE?'</div>':''));
   h+=bodyChatHtml();
   if(sug.exp||sug.injText) h+='<div class="muted" style="margin:-4px 0 10px">מהטופס: '+(sug.exp?'ניסיון '+esc(sug.exp):'')+(sug.freq?' · '+esc(sug.freq):'')+(sug.injText?' · פציעות: '+esc(sug.injText):'')+'</div>';
   P.days.forEach(function(d,di){
-    h+='<section class="card day"><div class="mh"><input class="t" data-dl="'+di+'" value="'+esc(d.lbl)+'" aria-label="שם האימון"><select data-dday="'+di+'" aria-label="יום בשבוע" style="font-size:13px;padding:4px 6px">'+['','ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'].map(function(x){ return '<option value="'+x+'"'+((d.day||'')===x?' selected':'')+'>'+(x?'יום '+x:'יום…')+'</option>'; }).join('')+'</select><span class="kc">'+d.exercises.length+' תרגילים · כ-'+pMin(d)+' דק׳</span><button class="g" data-ddup="'+di+'" title="שכפול אימון">שכפול</button><button class="g" data-dmv="'+di+'|-1">↑</button><button class="g" data-dmv="'+di+'|1">↓</button><button class="g" data-ddel="'+di+'" title="מחיקת אימון">מחיקה</button></div>'+
+    h+='<section class="card day"><div class="mh"><span class="dn">'+(di+1)+'</span><input class="t" data-dl="'+di+'" value="'+esc(d.lbl)+'" placeholder="שם האימון, למשל חזה וכתפיים" aria-label="שם האימון"><select data-dday="'+di+'" aria-label="יום בשבוע" style="font-size:13px;padding:4px 6px">'+['','ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'].map(function(x){ return '<option value="'+x+'"'+((d.day||'')===x?' selected':'')+'>'+(x?'יום '+x:'יום…')+'</option>'; }).join('')+'</select><span class="kc">'+d.exercises.length+' תרגילים · כ-'+pMin(d)+' דק׳</span><span class="da"><button class="g" data-ddup="'+di+'" title="שכפול אימון">שכפול</button><button class="g" data-dmv="'+di+'|-1" title="להזיז למעלה" aria-label="להזיז את האימון למעלה">↑</button><button class="g" data-dmv="'+di+'|1" title="להזיז למטה" aria-label="להזיז את האימון למטה">↓</button><button class="g" data-ddel="'+di+'" title="מחיקת אימון">מחיקה</button></span></div>'+
       '<div class="ex head"><span></span><span>תרגיל</span><span>שריר</span><span>סטים</span><span>חזרות</span><span class="rest">מנוחה</span><span class="inc">+ק״ג</span><span></span></div>';
     d.exercises.forEach(function(e,ei){ var key=di+'|'+ei;
-      h+='<div class="ex"><span class="mv"><button data-emv="'+key+'|-1" aria-label="למעלה">▲</button><button data-emv="'+key+'|1" aria-label="למטה">▼</button></span><div class="fs"><input data-en="'+key+'" value="'+esc(e.n)+'" autocomplete="off" placeholder="חיפוש תרגיל…"></div><span class="mu">'+exThumb(e.n)+esc(muOf(e))+'</span><input data-ef="'+key+'|s" value="'+esc(e.s)+'" aria-label="סטים"><input data-ef="'+key+'|r" value="'+esc(e.r)+'" aria-label="חזרות" placeholder="8-12" title="טווח (8-12) או חזרות לכל סט: 12/10/8"><input class="rest" data-ef="'+key+'|rest" value="'+esc(e.rest)+'" aria-label="מנוחה בדקות" placeholder="1.5"><input class="inc" data-ef="'+key+'|inc" value="'+esc(e.inc||'')+'" aria-label="העלאה בק״ג" placeholder="2.5"><button class="g" data-edel="'+key+'" title="הסרה">✕</button></div>'+
+      h+='<div class="ex"><span class="mv"><button data-emv="'+key+'|-1" aria-label="למעלה">▲</button><button data-emv="'+key+'|1" aria-label="למטה">▼</button></span><div class="fs"><input data-en="'+key+'" value="'+esc(e.n)+'" autocomplete="off" placeholder="חיפוש תרגיל…"></div><span class="mu">'+exThumb(e.n)+esc(muOf(e))+'</span><span class="lb ls">סטים</span><input data-ef="'+key+'|s" value="'+esc(e.s)+'" aria-label="סטים" inputmode="numeric"><span class="lb lr">חזרות</span><input data-ef="'+key+'|r" value="'+esc(e.r)+'" aria-label="חזרות" placeholder="8-12" title="טווח (8-12) או חזרות לכל סט: 12/10/8"><input class="rest" data-ef="'+key+'|rest" value="'+esc(e.rest)+'" aria-label="מנוחה בדקות" placeholder="1.5"><input class="inc" data-ef="'+key+'|inc" value="'+esc(e.inc||'')+'" aria-label="העלאה בק״ג" placeholder="2.5"><button class="g" data-edel="'+key+'" title="הסרה">✕</button></div>'+
         '<div class="exn" style="display:flex;gap:6px"><select class="mode" data-emode="'+key+'" aria-label="אופן ביצוע">'+['','כולל סטי חימום','חזרות יורדות','סופרסט עם התרגיל הבא','דרופ סט בסט האחרון','רסט פאוז בסט האחרון','סט אחרון עד כשל','קצב איטי בירידה (3 שניות)'].map(function(x){ return '<option value="'+x+'"'+((e.mode||'')===x?' selected':'')+'>'+(x||'אופן ביצוע: רגיל')+'</option>'; }).join('')+'</select><input data-ef="'+key+'|note" value="'+esc(e.note||'')+'" placeholder="הערה (תופיע בתוכנית): קצב, טכניקה, משקל" style="flex:1">'+(P.days.length>1?'<select class="rmv" data-exmv="'+key+'" aria-label="העברת התרגיל לאימון אחר"><option value="">העברה ל…</option>'+P.days.map(function(d2,j){ return j===di?'':'<option value="'+j+'">'+esc(d2.lbl||('אימון '+(j+1)))+'</option>'; }).join('')+'</select>':'')+'</div>'+'<div class="swp" style="padding-top:0"><button class="g" data-esw="'+key+'">'+(SWAP===key?'סגירת החלופות':'חלופות ל'+esc(muOf(e)||'תרגיל'))+'</button></div>'+(SWAP===key?swapHtml(e,key):''); });
-    h+='<div class="mf"><div class="fs" style="flex:1"><input data-eadd="'+di+'" placeholder="+ הוספת תרגיל: מקלידים ובוחרים" autocomplete="off"></div></div>'+exQuick(d,di)+'</section>'; });
+    h+='<div class="mf"><div class="fs" style="flex:1"><input data-eadd="'+di+'" placeholder="+ להוסיף תרגיל (מקלידים שם ובוחרים)" autocomplete="off"></div></div>'+exQuick(d,di)+'</section>'; });
   h+='<div class="bar"><button id="pAddDay">+ אימון</button></div><div class="card pad"><h2>הערות אישיות (בראש התוכנית)</h2><textarea id="pNotes" rows="2" style="width:100%" placeholder="למשל: להתחיל קל בשבוע הראשון">'+esc(P.notes||'')+'</textarea></div></div>';
   var vol={}; P.days.forEach(function(d){ d.exercises.forEach(function(e){ var g=muOf(e)||'אחר'; vol[g]=(vol[g]||0)+(parseInt(e.s,10)||0); }); }); var vk=Object.keys(vol).sort(function(a,b){ return vol[b]-vol[a]; });
   h+='<aside class="side"><div class="card pad vol"><h2>סטים בשבוע לפי שריר</h2>'+(vk.length?vk.map(function(g){ var n=vol[g], big=/חזה|גב|ארבע ראשי|המסטרינג|ישבן|כתפיים/.test(g); return '<div class="row"><span>'+esc(g)+'</span><b class="num '+(big&&n<8?'lo':n>22?'hi':'')+'">'+n+'</b></div>'; }).join('')+'<div class="muted" style="margin-top:6px">כתום: פחות מ-8 לשריר גדול · אדום: מעל 22</div>':'<div class="muted">עוד אין תרגילים</div>')+'</div>'+progQA(P)+
@@ -586,6 +646,7 @@ function boot(){ render();
   fetch(DATA+'exercise-images.json').then(function(r){ return r.json(); }).then(function(d){ EXI=d; if(S.tab==='prog') render(); }).catch(function(){});
   fetch(DATA+'exercise-library.json').then(function(r){ return r.json(); }).then(function(d){ S.ex=d; if(S.tab==='prog') render(); }).catch(function(){});
   if(!K) return;
+  call('dashboardSubInfo').then(function(i){ var b=String(i&&i.brand||''); if(b!==BRAND){ BRAND=b; lss('coach_brand',b); render(); } }).catch(function(){ if(BRAND){ BRAND=''; lss('coach_brand',''); render(); } }); /* 28.12.26: מאמן עצמאי רואה את השם שלו */
   call('dashboardList').then(function(r){ S.clients=(r.clients||r||[]).filter(function(c){ return c.name; }); render(); }).catch(function(e){ if(/מפתח/.test(e.message)){ K=''; lss('coach_k',''); } render(); toast(e.message,1); });
   call('dashboardCoachFoods').then(function(r){ S.coach=r||[]; FOODS_CACHE=null; syncCoachUnits(); if(S.M){ refreshMenu(S.M); render(); } }).catch(function(){});
   call('dashboardBaseFoods').then(function(r){ (r||[]).forEach(function(f){ if(!S.foods.some(function(x){ return x[0]===f[0]; })) S.foods.push(f); }); FOODS_CACHE=null; if(S.M){ refreshMenu(S.M); render(); } }).catch(function(){});
