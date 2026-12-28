@@ -1905,6 +1905,8 @@ details.tgrp>summary{list-style:none;cursor:pointer;display:flex;justify-content
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(fin,0); }); else setTimeout(fin,0); setTimeout(fin,1500); })();
 </script>
 <style id="h5Css">
+.h5x{font-size:14px;color:var(--mute,#8a8a8e);padding:14px 0 0}.h5x span{color:var(--ink);font-weight:600}
+
 button.h5c em.h5p{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:3px 0 0!important;min-height:0!important;width:auto!important;box-shadow:none!important;font-style:normal!important;font-weight:400!important;font-size:11.5px!important;line-height:1.2!important;color:var(--mute,#8a8a8e)!important;font-variant-numeric:tabular-nums}button.h5c em.h5p.bad{color:#e5534b!important}
 
 /* ===== 28.12.26 (אביאל בחר דוגמה 5: "טבעות גדולות, הרבה אוויר"): מסך הבית של המאמן =====
@@ -1999,12 +2001,15 @@ body.h5home #qsMic.on{background:var(--red);color:#16130c}
   function mk(id){ var e=document.createElement('div'); e.id=id; return e; }
   function off(box){ ['h5a','h5b','h5f'].forEach(function(i){ var e=document.getElementById(i); if(e) e.remove(); }); if(box) box.classList.remove('h5on','h5all','h5zero'); sync(); }
   function sync(){ var box=document.querySelector('section[data-v="clients"]'); document.body.classList.toggle('h5home',!!(box&&!box.hidden&&box.classList.contains('h5on'))); }
+  /* 28.12.26: מאמנים עצמאיים שקנו את האפליקציה. אצל אביאל רק מספר, בלי שמות ובלי נתונים */
+  var EXT=null, extAsk=false; function extLine(){ if(typeof MODE!=='undefined'&&MODE) return ''; if(!extAsk){ extAsk=true; try{ google.script.run.withSuccessHandler(function(r){ EXT=Array.isArray(r)?r:[]; try{ draw(); }catch(e){} }).withFailureHandler(function(){}).dashboardExtCounts(); }catch(e){} }
+    return (EXT||[]).map(function(x){ return '<div class="h5x"><span>'+esc(x.brand)+'</span> '+(+x.active||0)+' מתאמנים'+(+x.pending?' · '+(+x.pending)+' מחכים להפעלה':'')+'</div>'; }).join(''); }
   function foot(zero){ var h='<div class="h5k">', sub=typeof MODE!=='undefined'&&!!MODE; /* מאמן משנה: בלי מוני משימות ולידים כשאין בהם מספר */
     [['clients','kAct'],['today','kNeed'],['leads','kLeads']].forEach(function(k){ var b=document.getElementById(k[1]), tab=document.querySelector('nav [data-t="'+k[0]+'"]'); if(!b||!tab||getComputedStyle(tab).display==='none') return; if((zero||sub)&&k[0]==='clients') return; if(sub&&!(parseInt(b.textContent,10)>0)) return; var lb=b.parentNode.querySelector('span');
       h+='<button type="button" data-go="'+k[0]+'"><b>'+esc(b.textContent)+'</b>'+esc(lb?lb.textContent:'')+'</button>'; });
     h+='</div><div class="h5l">'+(zero?'':'<button type="button" data-h5="all">'+(ALL?'תצוגה קצרה':'הרשימה המלאה')+'</button>');
     var ca=document.getElementById('coachApp'); if(ca&&ca.href) h+='<a href="'+esc(ca.href)+'" target="_blank" rel="noopener">אפליקציית המאמן לטלפון</a>';
-    return h+'</div>'; }
+    return h+'</div>'+extLine(); }
   function draw(){ var box=document.querySelector('section[data-v="clients"]'); if(!box) return;
     var g=document.getElementById('cxG'), more=box.querySelector(':scope>details.cxmore');
     if(!document.body.classList.contains('cx')||!g||g.parentNode!==box||typeof L==='undefined'||!L||!L.clients){ off(box); return; }
