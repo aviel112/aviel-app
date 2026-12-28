@@ -2051,6 +2051,32 @@ body.h5home #qsMic.on{background:var(--red);color:#16130c}
 })();
 </script>
 
+<style id="dockCss">
+/* 28.12.26 (אביאל: "כן תבנה את מסך המאמן במחשב ככה"): במחשב הכרטיס של המתאמן הוא פאנל קבוע משמאל, והרשימה נשארת פתוחה ולחיצה מימין */
+@media (min-width:1100px){
+body.dock{padding-left:min(700px,44vw)}
+#ov.ov{background:none!important;pointer-events:none}
+#ov.ov .sheet{pointer-events:auto;position:fixed;left:0;top:0;width:min(700px,44vw)!important;border-right:1px solid var(--line)}
+body.dock main>section:not([hidden]){grid-template-columns:minmax(0,1fr)!important}
+body.dock #h5a,body.dock #h5b,body.dock #h5f{max-width:none}
+[data-cx].dsel b,[data-cx].dsel span:first-of-type,.item.dsel .n{color:var(--blue)}
+}
+</style>
+<script>
+(function(){ var mq=window.matchMedia('(min-width:1100px)'), CUR='', auto=false, o0=openCard;
+  function mark(){ document.querySelectorAll('.dsel').forEach(function(e){ e.classList.remove('dsel'); }); if(!CUR||!document.getElementById('ov')) return;
+    document.querySelectorAll('[data-cx],[data-card]').forEach(function(e){ if((e.dataset.cx||e.dataset.card)===CUR) (e.closest('.item')||e).classList.add('dsel'); }); }
+  function sync(){ var on=mq.matches&&!!document.getElementById('ov'); document.body.classList.toggle('dock',on); if(on) document.body.style.overflow=''; mark(); }
+  openCard=function(name){ if(!mq.matches) return o0.apply(this,arguments); var old=document.getElementById('ov'); if(old) old.remove(); CUR=name; var r=o0.apply(this,arguments); sync(); return r; };
+  new MutationObserver(function(m){ for(var i=0;i<m.length;i++){ if([].some.call(m[i].removedNodes,function(n){ return n.id==='ov'; })){ sync(); return; } } }).observe(document.body,{childList:true});
+  var q=0; new MutationObserver(function(){ clearTimeout(q); q=setTimeout(mark,120); }).observe(document.querySelector('main'),{childList:true,subtree:true});
+  mq.addEventListener('change',sync);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&mq.matches&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){ var x=document.querySelector('#ov .sh .x'); if(x&&!document.querySelector('.ov:not(#ov)')) x.click(); } });
+  /* במחשב המסך לא נפתח עם שליש ריק: הראשון ב"צריכים אותך" נפתח לבד, פעם אחת, בלי להיכנס ל"אחרונים" */
+  var t=setInterval(function(){ if(auto||!mq.matches){ if(auto) clearInterval(t); return; } if(typeof TAGS==='undefined'||!TAGS||!Object.keys(TAGS).length||!PU) return; /* מחכים לתגיות: בלי זה נפתח מי שבהפסקה */ var f=[].filter.call(document.querySelectorAll('#h5a [data-cx],#h5b [data-cx]'),function(e){ return !awayC(e.dataset.cx); })[0]; if(!f) return; auto=true; clearInterval(t); if(document.getElementById('ov')||document.querySelector('.ov')) return;
+    var k='m_recent', rc=null; try{ rc=localStorage.getItem(k); }catch(e){} openCard(f.dataset.cx); try{ if(rc==null) localStorage.removeItem(k); else localStorage.setItem(k,rc); }catch(e){} },700);
+})();
+</script>
 <style id="tdCss">
 body.tdMin section[data-v="today"]>*:not(#mTop):not(#brief):not(#tdAll){display:none!important}
 #tdAll{display:block;width:100%;margin:14px 0;min-height:48px;border:0;border-radius:14px;background:var(--line);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
