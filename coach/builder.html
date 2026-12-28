@@ -737,6 +737,7 @@ function wireBodyChat(){ var box=$('#bcBox'); if(!box) return; var b=bcState();
 /* 28.12.26: שחור וזהב כמו מסך המאמן, במקום הכחול */
 @media (prefers-color-scheme: dark){:root{--bg:#0a0a0b;--card:#141416;--surface:#1b1b1e;--hover:#242428;--line:#2b2b30;--line2:#202024;--mf:#17171a;--acc:#c9a24a;--acc-h:#b8923f;--acc-l:#2a2214;--hair:rgba(255,255,255,.08)}button.p{color:#15110a}button.p:disabled{opacity:.45}}
 .dall{font-size:13px;padding:4px 6px;max-width:150px}
+.msH{font-size:18px;margin:14px 0 8px}.msBar>select,.msBar>button{flex:1 1 100%;min-height:52px;font-size:16px}
 /* במצב הפשוט: שכפול וחלופות נשארים, כשורה שקטה מתחת לתרגיל */
 body.simple .swp{display:flex!important;padding:0 14px 6px}body.simple .swp .g{border:0;background:none;color:var(--mute);font-size:13px;font-weight:500;padding:6px 0 6px 14px;min-height:32px}
 @media (max-width:900px){body.simple .mh .da{flex-wrap:wrap}}
@@ -791,5 +792,19 @@ body.simple .swp{display:flex!important;padding:0 14px 6px}body.simple .swp .g{b
   var w0=wireMenu; wireMenu=function(){ if(S.M&&S.M.meals) S.M.meals.forEach(function(ml){ ml.rows.forEach(function(r){ if(!r._os) r._os=snap(r); }); }); return w0.apply(this,arguments); };
 })();
 </script>
+<script>
+/* 28.12.26 (אביאל: "להציג בולט בהתחלה", "יש דברים מיותרים"): כלי ההתחלה של התפריט (תפריט מוכן, העתקה מתבנית או ממתאמן אחר) מקבלים כותרת כשהתפריט ריק,
+   ומתקפלים לשורה אחת כשכבר יש תפריט, כדי שלא יישבו מעל תפריט מלא */
+(function(){
+  if(typeof render!=='function') return;
+  function has(){ var M=S.M; return !!(M&&M.meals&&M.meals.some(function(ml){ return (ml.rows||[]).some(function(r){ return (r.opts||[]).length; }); })); }
+  function fix(){ try{ if(S.tab!=='menu') return; var l=document.getElementById('mLoad'), bar=l&&l.closest('.bar'); if(!bar||bar.dataset.ms) return; bar.dataset.ms='1';
+      if(has()){ var d=document.createElement('details'); d.className='more'; d.innerHTML='<summary>להתחיל מחדש: תפריט מוכן או העתקה</summary>'; bar.parentNode.insertBefore(d,bar); d.appendChild(bar); }
+      else { var h=document.createElement('h2'); h.className='msH'; h.textContent='איך מתחילים את התפריט?'; bar.parentNode.insertBefore(h,bar); bar.classList.add('msBar'); } }catch(e){} }
+  var r0=render; render=function(){ var r=r0.apply(this,arguments); fix(); return r; };
+  setTimeout(fix,1200);
+})();
+</script>
+
 
 </body></html>
