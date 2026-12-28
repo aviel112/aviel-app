@@ -5561,10 +5561,22 @@ function rotAfter(box,RP){ if(!RP) return; var wall=box.querySelector('.wall'), 
     return out; }
 
   /* ---- מבנה ---- */
+
+  /* 28.12.26 (אביאל: "שהמאמן והמתאמן יראו אם הוא עומד ביעד"): "היעדים שלי" במסך הבית. רק יעדים שהוגדרו: קצב משקל, אימונים בשבוע, צעדים, משקל יעד. הכול מנתונים שכבר באפליקציה */
+  function goalsHtml(){ try{ if(!D) return ''; var R=[], dow=new Date().getDay(), row=function(l,v,ok,sub){ R.push('<div class="h2g"><span><b>'+E(l)+'</b>'+(sub?'<small>'+E(sub)+'</small>':'')+'</span><em class="'+(ok==null?'':ok?'ok':'bad')+'">'+v+'</em></div>'); };
+      var g=String(D.goal||''), t=+D.rate||0, W=(D.weekly||[]).map(Number).filter(function(x){ return x>0; });
+      if(/ירידה|עלייה|חיטוב|מסה/.test(g)&&t>0&&W.length>=2){ var k=Math.min(3,W.length-1), down=/ירידה|חיטוב/.test(g), v=(W[W.length-1]-W[W.length-1-k])/k; v=Math.round((down?-v:v)*100)/100; row('קצב בשבוע','<bdi dir="ltr">'+v+' / '+t+'</bdi> ק״ג',v>=t*0.6,'ממוצע '+k+' השבועות האחרונים'); }
+      var p=typeof P!=='undefined'&&P&&P.program, wn=p?(p.blocks||[]).filter(function(b){ return b.ex&&b.ex.length; }).length:0;
+      if(wn&&!(typeof npOn==='function'&&npOn())){ var dn=0; try{ dn=Object.keys(doneMap()).length; }catch(e){} dn=Math.min(dn,wn); row('אימונים השבוע','<bdi dir="ltr">'+dn+' / '+wn+'</bdi>',dn>=Math.floor(wn*dow/7),dn>=wn?'השבוע נסגר':'נשארו '+(wn-dn)); }
+      var sg=+D.stepsGoal||0, sv=((D.week)||[]).map(function(x){ return +x.steps||0; }).filter(function(x){ return x>0; });
+      if(sg&&sv.length){ var av=Math.round(sv.reduce(function(a,b){ return a+b; },0)/sv.length); row('צעדים ביום','<bdi dir="ltr">'+N(av)+' / '+N(sg)+'</bdi>',av>=sg*0.9,'ממוצע השבוע'); }
+      var gk=+D.goalKg||0, last=null; try{ var rw=trkRows().filter(function(r){ return r.kg!=null&&+r.kg>0; }); if(rw.length) last=+rw[rw.length-1].kg; }catch(e){}
+      if(gk&&last){ var left=Math.round(Math.abs(last-gk)*10)/10; row('משקל יעד',left<=0.2?'הגעת':'נשארו <bdi dir="ltr">'+left+'</bdi> ק״ג',left<=0.2?true:null,gk+' ק״ג'); }
+      return R.length?'<div class="h2gt">היעדים שלי</div>'+R.join(''):''; }catch(e){ return ''; } }
   function setMore(o,save){ var m=$('h2more'); if(!m) return; if(m.open!==!!o) m.open=!!o; if(save) try{ localStorage.setItem(MK,o?'1':'0'); }catch(e){} }
   function ensure(sec){ var root=$('h2'), more=$('h2more');
     if(!root){ root=document.createElement('div'); root.id='h2';
-      root.innerHTML='<div class="h2hi" id="h2hi"></div><div class="h2hero" id="h2hero"></div><div class="h2tiles" id="h2tiles"></div><div id="h2sheet" hidden></div><div id="h2req"></div><div id="h2msg"></div>';
+      root.innerHTML='<div class="h2hi" id="h2hi"></div><div class="h2hero" id="h2hero"></div><div class="h2tiles" id="h2tiles"></div><div id="h2sheet" hidden></div><div id="h2goals"></div><div id="h2req"></div><div id="h2msg"></div>';
       root.addEventListener('click',onClick); try{ if(mo) mo.observe(root.querySelector('#h2sheet'),{childList:true}); }catch(e){} }
     if(!more){ more=document.createElement('details'); more.id='h2more'; more.innerHTML='<summary><span>עוד</span>'+CH+'</summary><div class="h2mb" id="h2mb"></div>';
       var o=false; try{ o=localStorage.getItem(MK)==='1'; }catch(e){} more.open=o;
@@ -5597,6 +5609,7 @@ function rotAfter(box,RP){ if(!RP) return; var wall=box.querySelector('.wall'), 
     else t+='<button type="button" class="h2t" data-h2="food"><span class="h2l">אוכל</span><b class="h2n tx">יומן</b><span class="h2s">'+(F.k?N(F.k)+' קל׳ היום':'היומן של היום')+'</span><span class="h2f"><span class="h2a">לפתיחה</span></span></button>';
     if(S.on){ var sn=N(S.n); t+='<button type="button" class="h2t" data-h2="steps" aria-controls="h2sheet"><span class="h2l">צעדים</span><b class="h2n'+(sn.length>5?' sm':'')+'">'+sn+'</b><span class="h2s">'+(S.g?'מ-'+N(S.g):'היום')+'</span><span class="h2f">'+(S.g?'<span class="h2bar"><i style="width:'+Math.max(0,Math.min(100,S.n/S.g*100))+'%"></i></span>':'<span class="h2a">לעדכן</span>')+'</span></button>'; }
     var tl=$('h2tiles'); if(tl){ tl.classList.toggle('two',!S.on); put(tl,'tiles',t); }
+    put($('h2goals'),'goals',goalsHtml());
     put($('h2req'),'req',reqList().map(function(r){ return '<button type="button" class="h2r" data-req="'+r.k+'"><span><b>'+E(r.t)+'</b><small>'+E(r.s)+'</small></span>'+CH+'</button>'; }).join(''));
     /* נשמר: הטופס נסגר והמספר מופיע באריח */
     var kg=todayKg(), wf=$('wForm'); if(SH==='weigh'&&prevKg!==undefined&&kg!=null&&kg!==prevKg&&!(wf&&wf.dataset.chk)) SH='';
@@ -5660,7 +5673,7 @@ function rotAfter(box,RP){ if(!RP) return; var wall=box.querySelector('.wall'), 
     '#h2sheet[data-m="weigh"] #sForm,#h2sheet[data-m="weigh"] #actBox,#h2sheet[data-m="weigh"] #sGoalBig,#h2sheet[data-m="weigh"] #sgoal{display:none!important}'+
     '#h2sheet[data-m="steps"] #wForm,#h2sheet[data-m="steps"] #wDone,#h2sheet[data-m="steps"] #week,#h2sheet[data-m="steps"] #wstreak,#h2sheet[data-m="steps"] #wBack,#h2sheet[data-m="steps"] #weekNote,#h2sheet[data-m="steps"]>.card>.row:first-child{display:none!important}'+
     '#h2sheet[data-m="steps"] #sForm{margin-top:0}'+
-    '#h2req{margin-top:24px}'+
+    '#h2req{margin-top:24px}#h2goals{margin-top:26px}#h2goals:empty{display:none}.h2gt{font-size:13px;color:var(--mute);margin:0 0 4px}.h2g{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:8px 0;border-top:1px solid var(--line)}.h2g span{display:flex;flex-direction:column;min-width:0}.h2g span b{font-weight:600;font-size:16px}.h2g span small{font-size:12.5px;color:var(--mute)}.h2g em{font-style:normal;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}.h2g em.ok{color:var(--good,#5cc489)}.h2g em.bad{color:var(--bad,#e5484d)}'+
     '#h2 .h2r{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;margin:0;padding:8px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--text);text-align:start;cursor:pointer}'+
     '#h2 .h2r b{font-size:16px;font-weight:600}#h2 .h2r small{font-size:13px;color:var(--gold);margin-inline-start:10px}'+
     '#h2msg:empty{display:none}#h2msg{border-top:1px solid var(--line);padding:16px 0 14px}'+

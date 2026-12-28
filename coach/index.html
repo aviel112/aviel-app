@@ -2023,7 +2023,7 @@ body.h5home #qsMic.on{background:var(--red);color:#16130c}
   function goalsOf(p,pc){ var o={}; if(!p||p.err) return o; var dow=new Date().getDay(), sd=p.seen?Math.round((new Date().setHours(12,0,0,0)-new Date(String(p.seen).slice(0,10)+'T12:00:00'))/864e5):null;
     o.seen=p.app===false?null:{t:p.seen?dAgo(p.seen):'עוד לא',c:(sd==null||sd>=3)?'bad':''}; o.lift=p.lastLift?{t:p.lastLift,c:''}:null;
     o.pace=pc?(pc.stale?{t:'בלי שקילה',c:'bad'}:{t:'<bdi dir="ltr">'+pc.v+' / '+pc.t+'</bdi>',c:pc.ok?'ok':'bad'}):null;
-    var wn=+p.wn||0, lw=+p.lw||0; o.wk=wn?{t:'<bdi dir="ltr">'+lw+' / '+wn+'</bdi>',c:lw>=Math.max(0,Math.ceil(wn*(dow+1)/7)-1)?'ok':'bad'}:(lw?{t:String(lw),c:''}:null);
+    var wn=+p.wn||0, lw=+p.lw||0; o.wk=wn?{t:'<bdi dir="ltr">'+lw+' / '+wn+'</bdi>',c:lw>=Math.floor(wn*dow/7)?'ok':'bad'}:(lw?{t:String(lw),c:''}:null);
     var sg=+p.sg||0, s7=+p.steps7||0; o.st=s7?{t:'<bdi dir="ltr">'+k1(s7)+(sg?' / '+k1(sg):'')+'</bdi>',c:sg?(s7>=sg*0.9?'ok':'bad'):''}:null;
     var gk=+p.gk||0; if(gk&&p.lastKg!=null){ var left=Math.round(Math.abs(p.lastKg-gk)*10)/10; o.gk={t:left<=0.2?'הגיע ליעד':'נשארו '+left,c:left<=0.2?'ok':'',left:left,gk:gk}; }
     return o; }
