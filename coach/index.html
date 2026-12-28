@@ -1905,6 +1905,8 @@ details.tgrp>summary{list-style:none;cursor:pointer;display:flex;justify-content
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(fin,0); }); else setTimeout(fin,0); setTimeout(fin,1500); })();
 </script>
 <style id="h5Css">
+button.h5c em.h5p{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:3px 0 0!important;min-height:0!important;width:auto!important;box-shadow:none!important;font-style:normal!important;font-weight:400!important;font-size:11.5px!important;line-height:1.2!important;color:var(--mute,#8a8a8e)!important;font-variant-numeric:tabular-nums}button.h5c em.h5p.bad{color:#e5534b!important}
+
 /* ===== 28.12.26 (אביאל בחר דוגמה 5: "טבעות גדולות, הרבה אוויר"): מסך הבית של המאמן =====
    פועל רק יחד עם שכבת "מבט מהיר" (body.cx, #cxG). אם משהו נכשל, המחלקות יורדות והרשימה הקודמת חוזרת. */
 #h5a,#h5b,#h5f{--h5ok:var(--green);--h5warn:#d8a93a;--h5bad:var(--red);grid-column:1/-1;min-width:0}
@@ -1975,12 +1977,20 @@ body.h5home #qsMic.on{background:var(--red);color:#16130c}
   var ALL=false, MAXN=5;
   function tags(n){ return (typeof TAGS!=='undefined'&&TAGS&&TAGS[n])||[]; }
   function has(n,t){ return tags(n).indexOf(t)>=0; }
+  /* 28.12.26 (אביאל: "שנהיה תמיד במעקב על כולם אם הם בקצב ירידה שלהם, זה משהו שמתפספס"):
+     קצב = (משקל ראשון בתהליך פחות אחרון) חלקי מספר השבועות, מול היעד בלוח (rate; בלי יעד: 0.5 ירידה / 0.3 עלייה).
+     לא בקצב = פחות מ-60% מהיעד, כמו בדוח הקצב של העוזרת. מחושב רק אחרי שבועיים ועם שקילה ב-14 הימים האחרונים. */
+  function paceOf(c){ try{ var g=String(c.goal||''); if(!/ירידה|עלייה/.test(g)) return null; var p=(typeof PU!=='undefined'&&PU&&PU[c.name])||null; if(!p||p.err||p.firstKg==null||p.lastKg==null) return null;
+      var wk=(+p.dIn||0)/7; if(wk<2) return null; if(p.gap!=null&&+p.gap>14) return {stale:true};
+      var down=/ירידה/.test(g), t=+c.rate>0?+c.rate:(down?0.5:0.3), v=(down?(p.firstKg-p.lastKg):(p.lastKg-p.firstKg))/wk; v=Math.round(v*100)/100;
+      return {v:v,t:t,ok:v>=t*0.6,down:down}; }catch(e){ return null; } }
+  function paceNeeds(N){ try{ var seen={}; N.forEach(function(x){ seen[x.n]=1; }); active().forEach(function(c){ if(seen[c.name]||has(c.name,'בדיקה')||has(c.name,'משפחה')||has(c.name,'בהפסקה')) return; var q=paceOf(c); if(q&&!q.stale&&!q.ok) N.push({n:c.name,w:'לא בקצב: '+q.v+' בשבוע מול '+q.t,red:false}); }); }catch(e){} return N; }
   function scoreOf(c){ if(has(c.name,'בלי אפליקציה')) return null; var p=(typeof PU!=='undefined'&&PU&&PU[c.name])||null; if(!p||p.err) return null; if(p.score!=null) return Math.max(0,Math.min(100,Math.round(+p.score)||0));
     var seen=p.seen||(c.seen&&c.seen.d)||'', fresh=seen&&(Date.now()-new Date(String(seen).slice(0,10)+'T12:00:00'))<2.5*864e5, noCi=((p.risk&&p.risk.why)||[]).some(function(w){ return /צ׳ק-אין/.test(w); });
     return Math.round(40*Math.min(p.n7||0,7)/7+30*Math.min((p.lw||0)/3,1)+15*(fresh?1:0)+15*(noCi?0:1)); }
   function ring(sc){ var r=36, c=2*Math.PI*r, pc=sc==null?0:sc/100, cls=sc==null?'na':sc>=70?'ok':sc>=40?'warn':'bad';
     return '<div class="h5r '+cls+'"><svg viewBox="0 0 78 78" aria-hidden="true"><circle class="t" cx="39" cy="39" r="'+r+'"/>'+(pc>0?'<circle class="v" cx="39" cy="39" r="'+r+'" stroke-dasharray="'+(c*pc).toFixed(1)+' '+c.toFixed(1)+'"/>':'')+'</svg>'+(sc==null?'–':sc)+'</div>'; }
-  function gridList(){ var A=active().filter(function(c){ return !has(c.name,'בדיקה')&&!has(c.name,'משפחה')&&!has(c.name,'בהפסקה'); }).map(function(c){ return {c:c,s:scoreOf(c),f:String(c.name).trim().split(/\s+/)[0]}; });
+  function gridList(){ var A=active().filter(function(c){ return !has(c.name,'בדיקה')&&!has(c.name,'משפחה')&&!has(c.name,'בהפסקה'); }).map(function(c){ return {c:c,s:scoreOf(c),pc:paceOf(c),f:String(c.name).trim().split(/\s+/)[0]}; });
     A.sort(function(a,b){ return (a.s==null?999:a.s)-(b.s==null?999:b.s)||a.c.name.localeCompare(b.c.name,'he'); });
     var cnt={}; A.forEach(function(x){ cnt[x.f]=(cnt[x.f]||0)+1; }); A.forEach(function(x){ if(cnt[x.f]>1){ var w=String(x.c.name).trim().split(/\s+/); if(w[1]) x.f+=' '+w[1].charAt(0)+'׳'; } }); /* שני מתאמנים עם אותו שם פרטי: מוסיפים אות משם המשפחה */
     return A; }
@@ -2002,11 +2012,11 @@ body.h5home #qsMic.on{background:var(--red);color:#16130c}
     var a=document.getElementById('h5a')||mk('h5a'), b=document.getElementById('h5b')||mk('h5b'), f=document.getElementById('h5f')||mk('h5f');
     var btn='<button type="button" class="h5p" data-h5="new"><i>+</i>מתאמן חדש</button>', ha='', hb='';
     if(zero){ ha='<div class="h5z"><b>עוד אין מתאמנים</b><span>שולחים טופס קבלה, והמתאמן מופיע כאן</span></div>'; hb=btn; }
-    else { var N=needList(g), G=gridList();
+    else { var N=paceNeeds(needList(g)), G=gridList();
       if(ALL) ha='<button type="button" class="h5m" data-h5="all" style="margin-top:8px">תצוגה קצרה</button>';
       else { ha='<div class="h5s">צריכים אותך היום</div>'+(N.length?N.slice(0,MAXN).map(function(x){ return '<button type="button" class="h5n" data-cx="'+esc(x.n)+'" aria-label="'+esc(x.n+(x.w?': '+x.w:''))+'"><i class="h5d'+(x.red?' bad':'')+'"></i><b>'+esc(x.n)+'</b><span>'+esc(x.w)+'</span></button>'; }).join(''):'<div class="h5q">אף אחד לא מחכה לך</div>');
         if(N.length>MAXN) ha+='<button type="button" class="h5m" data-h5="all">עוד '+(N.length-MAXN)+'</button>'; }
-      if(G.length) hb='<div class="h5s">הציון השבועי</div><div class="h5g">'+G.map(function(x){ return '<button type="button" class="h5c" data-cx="'+esc(x.c.name)+'" aria-label="'+esc(x.c.name+', ציון '+(x.s==null?'אין':x.s))+'">'+ring(x.s)+'<span>'+esc(x.f)+'</span></button>'; }).join('')+'</div>';
+      if(G.length) hb='<div class="h5s">הציון השבועי</div><div class="h5g">'+G.map(function(x){ return '<button type="button" class="h5c" data-cx="'+esc(x.c.name)+'" aria-label="'+esc(x.c.name+', ציון '+(x.s==null?'אין':x.s))+'">'+ring(x.s)+'<span>'+esc(x.f)+'</span>'+(x.pc&&!x.pc.stale?'<em class="h5p'+(x.pc.ok?'':' bad')+'" title="קצב בשבוע מול היעד"><bdi dir="ltr">'+x.pc.v+' / '+x.pc.t+'</bdi></em>':x.pc&&x.pc.stale?'<em class="h5p bad">בלי שקילה</em>':'')+'</button>'; }).join('')+'</div>';
       hb+=btn; }
     a.innerHTML=ha; b.innerHTML=hb;
     if(a.parentNode!==box||a.nextSibling!==g) box.insertBefore(a,g);
