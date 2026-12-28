@@ -1,0 +1,48 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0b0c"><meta name="robots" content="noindex">
+<title>הרשמת מאמן</title>
+<style>
+:root{--bg:#0b0b0c;--card:#151517;--ink:#f3f1ec;--mute:#9b978e;--line:#26262a;--gold:#c9a24a;--bad:#e5484d;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Arial,sans-serif;min-height:100dvh;display:flex;justify-content:center;padding:max(28px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+main{width:100%;max-width:440px;align-self:center}
+h1{font-size:34px;line-height:1.12;margin:0 0 10px;font-weight:700;overflow-wrap:break-word}
+p{margin:0 0 26px;color:var(--mute)}
+label{display:block;font-size:14px;color:var(--mute);margin:16px 0 6px}
+input{width:100%;min-height:54px;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit}
+input:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button{width:100%;min-height:56px;margin-top:26px;border:0;border-radius:14px;background:var(--gold);color:#16130c;font:inherit;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+#err{color:var(--bad);font-size:15px;min-height:22px;margin-top:12px}
+ul{margin:0 0 26px;padding:0;list-style:none;color:var(--ink)}li{padding:10px 0;border-top:1px solid var(--line)}li:last-child{border-bottom:1px solid var(--line)}
+</style></head><body><main>
+<div id="form">
+<h1>אפליקציה משלך למתאמנים שלך</h1>
+<p>תפריט, תוכנית אימון ומעקב, תחת השם שלך. שני מתאמנים ראשונים בחינם.</p>
+<form id="f" novalidate>
+<label for="nm">שם מלא</label><input id="nm" autocomplete="name" maxlength="40" required>
+<label for="br">שם המותג שיופיע למתאמנים</label><input id="br" maxlength="30" placeholder="אם ריק, יופיע השם שלך">
+<label for="ph">טלפון נייד</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" required>
+<button id="go" type="submit">שליחת בקשה</button>
+<div id="err" role="alert"></div>
+</form>
+</div>
+<div id="done" hidden>
+<h1>הבקשה התקבלה</h1>
+<p>ברגע שהיא מאושרת, הקישור למסך המאמן שלך מגיע בוואטסאפ למספר שהשארת.</p>
+<ul><li>מוסיפים מתאמן ושולחים לו טופס קבלה</li><li>בונים תפריט ותוכנית מתבנית מוכנה</li><li>רואים בכל בוקר מי עומד ביעדים</li></ul>
+</div>
+</main>
+<script>
+var API='https://script.google.com/macros/s/AKfycbxSkxJJ1ODs067IOfDkuosXzKX-pVi2W7uTcWKAS-7YFuh8PW9mrjSS8bNC4SaiRTkP/exec';
+var f=document.getElementById('f'), err=document.getElementById('err'), go=document.getElementById('go');
+f.addEventListener('submit',function(e){ e.preventDefault(); err.textContent='';
+  var nm=document.getElementById('nm').value.replace(/\s+/g,' ').trim(), br=document.getElementById('br').value.trim(), ph=document.getElementById('ph').value.replace(/[^0-9]/g,'');
+  if(nm.length<2){ err.textContent='חסר שם מלא'; return; }
+  if(!/^(0\d{8,9}|972\d{8,9})$/.test(ph)){ err.textContent='מספר הטלפון לא תקין'; return; }
+  go.disabled=true; go.textContent='שולח…';
+  fetch(API+'?api=coachjoin&p='+encodeURIComponent(JSON.stringify({name:nm,brand:br,phone:ph})),{redirect:'follow'}).then(function(r){ return r.json(); }).then(function(j){
+    if(j&&j.ok){ document.getElementById('form').hidden=true; document.getElementById('done').hidden=false; window.scrollTo(0,0); }
+    else throw new Error(j&&j.error||'לא נשלח');
+  }).catch(function(x){ go.disabled=false; go.textContent='שליחת בקשה'; err.textContent=(x&&x.message&&!/fetch|JSON|token/i.test(x.message))?x.message:'לא נשלח. בודקים חיבור ומנסים שוב'; });
+});
+</script></body></html>
