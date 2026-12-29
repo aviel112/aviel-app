@@ -4339,6 +4339,8 @@ eatHelpDraw=function(){ var tot=document.getElementById('fTot'); if(!tot||FVIEW)
       var w=document.createElement('div'); w.className='rirp'; w.dataset.for=sl.dataset.rk+'|'+cur.dataset.i;
       w.innerHTML='<div class="rq">כמה חזרות נשארו לך עד כשל?</div><div class="rr" role="group" aria-label="כמה חזרות נשארו עד כשל">'+RL.map(function(r){ return '<button type="button" data-v="'+r[0]+'" aria-pressed="'+(sl.value===r[0])+'"><b>'+r[0]+'</b><small>'+r[1]+'</small></button>'; }).join('')+'</div><div class="rbar"></div>';
       cur.insertAdjacentElement('afterend',w);
+      /* 29.12.26 (אביאל: "לא מופיע רמת הקושי"): הכפתור הדביק "סיים סט" כיסה את העיגולים בתחתית המסך. כשהם נכנסים, גוללים עד שהם מעליו */
+      setTimeout(function(){ try{ if(!w.isConnected) return; var fx=document.getElementById('fxSet'), lim=(fx&&fx.offsetParent?fx.getBoundingClientRect().top:window.innerHeight-90)-12, d=w.getBoundingClientRect().bottom-lim; if(d>0) window.scrollBy({top:d,behavior:'smooth'}); }catch(e){} },120);
       w.querySelectorAll('button').forEach(function(b){ b.onclick=function(){ sl.value=b.dataset.v; sl.dispatchEvent(new Event('change',{bubbles:true})); w.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed',String(x===b)); });
           /* 8.11.26 (אביאל): הבחירה היא הסיום — הסט נרשם והטיימר מתחיל, בלי עוד אישור */
           if(!cur.classList.contains('ok')) setTimeout(function(){ if(cur.requestSubmit) cur.requestSubmit(); else cur.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true})); },120); }; });
