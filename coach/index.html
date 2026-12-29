@@ -1969,6 +1969,16 @@ body.h5home #qsMic.on{background:var(--red);color:#16130c}
 .h5l{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:10px}
 .h5l button,.h5l a{display:inline-flex;align-items:center;min-height:44px;padding:0;background:none;border:0;font:inherit;font-size:14px;color:var(--mute);text-decoration:none;cursor:pointer}
 @media (max-width:360px){.h5r{width:70px;height:70px;font-size:22px}.h5g{gap:22px 6px}.h5n{font-size:16px}}
+.h5N{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));column-gap:28px}
+.h5nr{display:flex;align-items:center;gap:8px;min-width:0;border-bottom:1px solid var(--line)}
+.h5nr .h5n{flex:1;min-width:0;width:auto;flex-wrap:wrap;row-gap:1px;padding:10px 0}
+.h5nr .h5n::after{display:none}
+.h5nr .h5n b{max-width:none;flex:1;min-width:0}
+.h5nr .h5n span{flex:none;width:100%;padding-inline-start:18px;font-size:14px}
+.h5nr.dn{opacity:.45}
+.h5w{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.h5w:active{opacity:.6}.h5w:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.h5s small{font-size:13px;margin-inline-start:6px}
 </style>
 <script>
 /* ===== 28.12.26: מסך הבית של המאמן, דוגמה 5 =====
@@ -2089,6 +2099,43 @@ body.h5home #qsMic.on{background:var(--red);color:#16130c}
     h+='</div><div class="h5l">'+(zero?'':'<button type="button" data-h5="all">'+(ALL?'תצוגה קצרה':'הרשימה המלאה')+'</button>');
     var ca=document.getElementById('coachApp'); if(ca&&ca.href) h+='<a href="'+esc(ca.href)+'" target="_blank" rel="noopener">אפליקציית המאמן לטלפון</a>';
     return h+'</div>'+extLine(); }
+  /* 29.12.26 (אביאל: "כן תבנה את הרשימה מי צריך אותי היום"): רשימה אחת קצרה מעל הכרטיסים, רק מי שדורש טיפול, סיבה אחת לכל שם, והודעת וואטסאפ מוכנה לידו.
+     קודם מי שמחכה לך במשימה (כאב / שאלה / פגישה, מהמבט המהיר), ואז לפי הנתונים: לא נשקל 3 ימים, לא נכנס 3 ימים, חסרים אימונים השבוע, לא בקצב, חסרים צעדים.
+     בלי אפליקציה, משפחה, בדיקה, בהפסקה ומאמן לא נכנסים. מי שכבר פתחת לו הודעה היום יורד לסוף הרשימה ומתעמעם. שום דבר לא נשלח בלי לחיצה שלך */
+  var NMORE=false, NW=[];
+  function nKey(){ var d=new Date(); return 'm_need_'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+  function nDone(){ try{ return JSON.parse(localStorage.getItem(nKey())||'{}')||{}; }catch(e){ return {}; } }
+  function WM(k,p){ var c=window.RUL&&RUL.msg&&RUL.msg[k]; if(c) return c; p=p||{};
+    return k==='w'?'חסרות לי שקילות שלך\nשקילת בוקר מחר לפני האוכל ורישום באפליקציה':k==='n'?'לא ראיתי אותך באפליקציה כמה ימים\nהכול בסדר':k==='k'?'השבוע נרשמו '+(+p.lw||0)+' אימונים מתוך '+(+p.wn||0)+'\nמתי האימון הבא':k==='s'?'ממוצע הצעדים השבוע '+Math.round(+p.steps7||0).toLocaleString('en')+' מתוך יעד של '+Math.round(+p.sg||0).toLocaleString('en')+'\nהליכה של 20 דקות היום סוגרת את הפער':'המשקל לא זז בקצב שרצינו בשבועות האחרונים\nאיך הולך עם האוכל והאימונים\nמה הכי קשה כרגע'; }
+  function whyOf(c,p){ if(!p||p.err||p.app===false||has(c.name,'בלי אפליקציה')) return null;
+    if(p.never) return {w:'עוד לא נשקל/ה',k:'w',red:true};
+    if(+p.gap>=3) return {w:'בלי שקילה '+p.gap+' ימים',k:'w',red:+p.gap>=5};
+    var sd=p.seen?Math.round((new Date().setHours(12,0,0,0)-new Date(String(p.seen).slice(0,10)+'T12:00:00'))/864e5):null;
+    if(sd==null) return {w:'עוד לא נכנס/ה לאפליקציה',k:'n',red:true}; if(sd>=3) return {w:'לא נכנס/ה '+sd+' ימים',k:'n',red:sd>=5};
+    var pc=paceOf(c), o=goalsOf(p,pc);
+    if(o.wk&&o.wk.c==='bad') return {w:(+p.lw||0)+' אימונים מתוך '+(+p.wn||0)+' השבוע',k:'k',red:false};
+    if(pc&&!pc.stale&&!pc.ok) return {w:'לא בקצב: '+pc.v+' בשבוע מול '+pc.t,k:'p',red:false};
+    if(o.st&&o.st.c==='bad') return {w:'צעדים '+k1(+p.steps7||0)+' מתוך '+k1(+p.sg||0),k:'s',red:false};
+    return null; }
+  function needRows(g){ var out=[], seen={}, dn=nDone();
+    needList(g).forEach(function(x){ if(x.red||seen[x.n]||has(x.n,'בדיקה')||has(x.n,'משפחה')) return; seen[x.n]=1; out.push({n:x.n,w:x.w,k:'',red:false,task:1}); }); /* נכנס/ה בגלל משימה שמחכה לך: נפתח הכרטיס, בלי הודעה מוכנה */
+    active().forEach(function(c){ if(seen[c.name]||has(c.name,'בדיקה')||has(c.name,'מאמן')||has(c.name,'משפחה')||has(c.name,'בהפסקה')) return; var p=(typeof PU!=='undefined'&&PU&&PU[c.name])||null, y=whyOf(c,p); if(!y) return;
+      var ph=String(c.phone||'').replace(/[^0-9]/g,''); if(ph.charAt(0)==='0') ph='972'+ph.slice(1); y.n=c.name; y.ph=ph; y.p=p; seen[c.name]=1; out.push(y); });
+    out.forEach(function(x,i){ x.i=i; x.dn=!!dn[x.n]; });
+    out.sort(function(a,b){ return (a.dn-b.dn)||((b.task||0)-(a.task||0))||((b.red?1:0)-(a.red?1:0))||(a.i-b.i); });
+    return out; }
+  function needHtml(g){ NW=needRows(g); var open=NW.filter(function(x){ return !x.dn; }).length, show=NMORE?NW:NW.slice(0,MAXN);
+    var h='<div class="h5s">מי צריך אותי היום'+(open?'<small>'+open+'</small>':'')+'</div>';
+    if(!NW.length) return h+'<div class="h5q">אף אחד לא מחכה לך</div>';
+    h+='<div class="h5N">'+show.map(function(x){ var j=NW.indexOf(x); return '<div class="h5nr'+(x.dn?' dn':'')+'"><button type="button" class="h5n" data-cx="'+esc(x.n)+'" aria-label="'+esc(x.n+': '+x.w)+'"><i class="h5d'+(x.red?' bad':'')+'"></i><b>'+esc(x.n)+'</b><span>'+esc(x.w)+'</span></button>'+(x.k&&x.ph?'<button type="button" class="h5w" data-nw="'+j+'" aria-label="'+esc('הודעה מוכנה ל'+x.n)+'">'+(x.dn?'שוב':'הודעה')+'</button>':'')+'</div>'; }).join('')+'</div>';
+    if(NW.length>MAXN) h+='<button type="button" class="h5m" data-nmore="1">'+(NMORE?'פחות':'עוד '+(NW.length-MAXN))+'</button>';
+    return h; }
+  document.addEventListener('click',function(e){ var t=e.target&&e.target.closest&&e.target.closest('[data-nw],[data-nmore]'); if(!t) return;
+    if(t.dataset.nmore){ NMORE=!NMORE; safe(); return; }
+    var x=NW[+t.dataset.nw]; if(!x||!x.ph) return; var u='https://wa.me/'+x.ph+'?text='+encodeURIComponent(String(x.n).split(' ')[0]+' מה קורה\n'+WM(x.k,x.p)), ext=false; try{ ext=!!localStorage.getItem('coach_w')&&!localStorage.getItem('coach_k'); }catch(_){}
+    try{ var dn=nDone(); dn[x.n]=1; localStorage.setItem(nKey(),JSON.stringify(dn)); }catch(_){}
+    if(ext||typeof composeWa!=='function'){ var a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); } else composeWa(u,x.n);
+    safe(); });
   function draw(){ var box=document.querySelector('section[data-v="clients"]'); if(!box) return;
     var g=document.getElementById('cxG'), more=box.querySelector(':scope>details.cxmore');
     if(!document.body.classList.contains('cx')||!g||g.parentNode!==box||typeof L==='undefined'||!L||!L.clients){ off(box); return; }
@@ -2096,11 +2143,10 @@ body.h5home #qsMic.on{background:var(--red);color:#16130c}
     var a=document.getElementById('h5a')||mk('h5a'), b=document.getElementById('h5b')||mk('h5b'), f=document.getElementById('h5f')||mk('h5f');
     var btn='<button type="button" class="h5p" data-h5="new"><i>+</i>מתאמן חדש</button>', ha='', hb='';
     if(zero){ ha='<div class="h5z"><b>עוד אין מתאמנים</b><span>שולחים טופס קבלה, והמתאמן מופיע כאן</span></div>'; hb=btn; }
-    else { var N=paceNeeds(needList(g)), G=gridList();
+    else { var G=gridList();
       if(ALL) ha='<button type="button" class="h5m" data-h5="all" style="margin-top:8px">תצוגה קצרה</button>';
-      else { ha='<div class="h5s">צריכים אותך היום</div>'+(N.length?N.slice(0,MAXN).map(function(x){ return '<button type="button" class="h5n" data-cx="'+esc(x.n)+'" aria-label="'+esc(x.n+(x.w?': '+x.w:''))+'"><i class="h5d'+(x.red?' bad':'')+'"></i><b>'+esc(x.n)+'</b><span>'+esc(x.w)+'</span></button>'; }).join(''):'<div class="h5q">אף אחד לא מחכה לך</div>');
-        if(N.length>MAXN) ha+='<button type="button" class="h5m" data-h5="all">עוד '+(N.length-MAXN)+'</button>'; }
-      if(G.length&&h5view()==='list'){ ha=''; hb=listHtml(G); } /* 28.12: בכרטיסים המצב כבר כתוב על כל כרטיס, אז רשימת "צריכים אותך" לא חוזרת מעליהם */ else if(G.length) hb=tog('הציון השבועי')+'<div class="h5g">'+G.map(function(x){ return '<button type="button" class="h5c" data-cx="'+esc(x.c.name)+'" aria-label="'+esc(x.c.name+', ציון '+(x.s==null?'אין':x.s))+'">'+ring(x.s)+'<span>'+esc(x.f)+'</span>'+(x.pc&&!x.pc.stale?'<em class="h5p'+(x.pc.ok?'':' bad')+'" title="קצב בשבוע מול היעד"><bdi dir="ltr">'+x.pc.v+' / '+x.pc.t+'</bdi></em>':x.pc&&x.pc.stale?'<em class="h5p bad">בלי שקילה</em>':'')+'</button>'; }).join('')+'</div>';
+      else ha=needHtml(g);
+      if(G.length&&h5view()==='list'){ if(ALL) ha=''; hb=listHtml(G); } /* 29.12: הרשימה הקצרה "מי צריך אותי היום" מעל הכרטיסים, רק מי שדורש טיפול ועם הודעה מוכנה */ else if(G.length) hb=tog('הציון השבועי')+'<div class="h5g">'+G.map(function(x){ return '<button type="button" class="h5c" data-cx="'+esc(x.c.name)+'" aria-label="'+esc(x.c.name+', ציון '+(x.s==null?'אין':x.s))+'">'+ring(x.s)+'<span>'+esc(x.f)+'</span>'+(x.pc&&!x.pc.stale?'<em class="h5p'+(x.pc.ok?'':' bad')+'" title="קצב בשבוע מול היעד"><bdi dir="ltr">'+x.pc.v+' / '+x.pc.t+'</bdi></em>':x.pc&&x.pc.stale?'<em class="h5p bad">בלי שקילה</em>':'')+'</button>'; }).join('')+'</div>';
       hb+=extHtml(); hb+=btn; }
     a.innerHTML=ha; b.innerHTML=hb;
     if(a.parentNode!==box||a.nextSibling!==g) box.insertBefore(a,g);
