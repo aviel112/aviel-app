@@ -5696,6 +5696,131 @@ function rotAfter(box,RP){ if(!RP) return; var wall=box.querySelector('.wall'), 
   document.head.appendChild(st);
   try{ apply(); }catch(e){}
 }catch(e){} })();
+
+/* ===== 29.12.26 (אביאל: "כל מתאמן יכול לעשות בהתאם לתפריט שלו רשימת קניות", "רק ברגע שהוא לוחץ תכין לי רשימת קניות") =====
+   רשימת קניות חדשה, נבנית רק בלחיצה:
+   1. מתאמן עם תפריט: לפי מה שהוא סימן בתפריט עד היום (aviel_menu_learn), ואם עוד לא סימן, הוא בוחר פעם אחת מה הוא אוהב מכל ארוחה.
+   2. מתאמן עם יומן: לפי מה שרשם בשבועיים האחרונים (foodday, נשמר במכשיר כדי לא למשוך שוב).
+   3. כמויות כמו שקונים: המשקלים בתפריט הם אחרי בישול (כלל של אביאל מ-6.10.26), אז אורז, פסטה ובורגול מומרים ליבש ובשר, עוף ודגים למשקל לפני בישול. בערך, ומסומן כך.
+   4. לפי מחלקות בסופר, בחירת 3 / 5 / 7 ימים, שליחה בוואטסאפ, והתוספים שאביאל שלח עם הקישור שלו. */
+(function(){ try{
+  var st=document.createElement('style'); st.textContent=
+    '.shop2 h2{margin-bottom:10px}.sh2seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 14px}'+
+    '.sh2seg button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--mute);font:inherit;font-size:15px;font-weight:600}'+
+    '.sh2seg button[aria-pressed="true"]{border-color:var(--gold);color:var(--text)}'+
+    '.sh2body{max-height:52vh;overflow:auto;margin:0 -4px;padding:0 4px}'+
+    '.sh2cat{font-size:13px;color:var(--mute);font-weight:600;margin:16px 0 4px}.sh2cat:first-child{margin-top:0}'+
+    '.sh2it{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--line)}'+
+    '.sh2it input{width:22px;height:22px;flex:none;accent-color:var(--gold)}'+
+    '.sh2it label{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}'+
+    '.sh2it .sh2n{flex:1;min-width:0;font-size:16px;line-height:1.3}.sh2it .sh2n small{display:block;font-size:12.5px;color:var(--mute)}'+
+    '.sh2it .sh2q{flex:none;font-size:14px;color:var(--mute);text-align:end;max-width:46%}'+
+    '.sh2it input:checked~.sh2n,.sh2it input:checked~.sh2q{text-decoration:line-through;opacity:.45}'+
+    '.shop2 button.sh2x{flex:none;width:36px;min-width:36px;height:44px;min-height:44px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:var(--mute);font-size:20px;line-height:1}'+
+    '.shop2 .sh2seg button,.shop2 .sh2chips button,.shop2 .sh2add button,.shop2 .sh2row button{margin:0}.shop2 .sh2add button{width:48px}.shop2 .sh2it input[type=checkbox]{margin:0;padding:0}.shop2 .sh2links .linkbtn{width:auto;margin:0}'+
+    '.sh2it a{flex:none;font-size:14px;color:var(--gold);text-decoration:none;padding:10px 4px}'+
+    '.sh2add{display:flex;gap:8px;margin:14px 0 6px}.sh2add input{flex:1;min-width:0;min-height:44px;font-size:16px;padding:8px 12px}.sh2add button{flex:none;width:48px;min-height:44px}'+
+    '.sh2note{font-size:12.5px;color:var(--mute);margin:8px 0 12px;line-height:1.45}'+
+    '.sh2row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.sh2links{display:flex;justify-content:space-between;gap:10px;margin:4px 0 10px}'+
+    '.sh2grp{margin:0 0 16px}.sh2grp b{display:block;font-size:15px;margin-bottom:8px}.sh2chips{display:flex;flex-wrap:wrap;gap:8px}'+
+    '.sh2chips button{width:auto;margin:0;min-height:44px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:none;color:var(--text);font:inherit;font-size:14.5px;text-align:start}'+
+    '.sh2chips button[aria-pressed="true"]{border-color:var(--gold);background:var(--soft);color:var(--gold)}.sh2chips button[aria-pressed="true"]::before{content:"✓ "}'+
+    '.sh2seg button:focus-visible,.sh2chips button:focus-visible,.sh2x:focus-visible{outline:2px solid var(--gold);outline-offset:2px}';
+  document.head.appendChild(st);
+  var NL=String.fromCharCode(10);
+  var RAW=[[/אורז|בורגול|קינואה|כוסמת/,0.36,'יבש'],[/פסטה|ספגטי|פתיתים|קוסקוס|אטריות/,0.42,'יבש'],[/עדשים|גרגירי חומוס|שעועית/,0.4,'יבש'],[/חזה עוף|פרגית|עוף|הודו/,1.33,'לפני בישול'],[/טחון|שייטל|כתף|סינטה|אנטריקוט|פילה בקר|בקר|סטייק|צלי/,1.38,'לפני בישול'],[/סלמון|אמנון|דניס|לברק|מושט|בורי|פילה דג|דג /,1.25,'לפני בישול']];
+  var PACK=[[/קוטג/,250,'גביעים'],[/גבינה לבנה|לבנה \d|^לבנה/,250,'גביעים']];
+  var CATS=[['ירקות ופירות',/ירק|פרי |פירות|תפוח|בננ|אגס|ענב|תמר|בטט|עגבני|מלפפון|חסה|פלפל|גזר|בצל|אבוקדו|תות|אבטיח|מלון|תפוז|קלמנטינ|פטריות|ברוקולי|כרוב|קישוא|חציל|תרד|לימון/],['בשר, עוף ודגים',/עוף|פרגית|הודו|בקר|שייטל|טחון|סינטה|אנטריקוט|סטייק|סלמון|אמנון|דג |דגים|טונה|כבד|קציצ|נקניק|פסטרמה|כתף/],['מקרר וביצים',/ביצ|קוטג|גבינ|צהובה|יוגורט|חלב|מעדן|לבנה|טופו|חמאה|שמנת|בולגרית|מוצרלה|פרו /],['לחם ומאפים',/לחם|פית|טורטי|לחמני|בייגל|פריכי|קרקר|חלה|באגט/]];
+  function cat(n){ for(var i=0;i<CATS.length;i++) if(CATS[i][1].test(n+' ')) return CATS[i][0]; return 'מזווה'; }
+  function clean(s){ return String(s||'').replace(/[\u200e\u200f]/g,'').replace(/\s+/g,' ').trim(); }
+  /* פירוק אפשרות מהתפריט ("ביצה + 3 חלבוני ביצה", "160 גרם אורז") לפריטים עם כמות */
+  function parts(opt){ var out=[]; clean(opt).split(/\s\+\s|\s\+|\+\s/).forEach(function(y){ var dry=/\((יבש|נא|לא מבושל)[^)]*\)/.test(y), hint=(y.match(/\(([^)]{3,})\)/)||[])[1]||''; y=clean(y.replace(/\([^)]*\)/g,' ')).split(' או ')[0].trim(); if(!y) return;
+      var m=y.match(/^(\d+(?:[.,]\d+)?)\s*(גרם|ג׳|יח׳|יח'|יחידות|כפות|כפיות|כף|כפית|פרוסות|פרוסה|כוסות|כוס|מ״ל)?\s*(.+)$/), q=m?parseFloat(m[1].replace(',','.')):1, u=m&&m[2]?m[2].replace('ג׳','גרם').replace("יח'",'יח׳').replace('פרוסה','פרוסות').replace('כוס','כוסות').replace('כוסותות','כוסות').replace(/^כף$/,'כפות').replace(/^כפית$/,'כפיות').replace('יחידות','יח׳'):'', n=clean((m?m[3]:y).replace(/^(של|מ)\s+/,''));
+      if(!u&&/^ביצה( L| M)?$/.test(n)) n='ביצים'; if(!u&&/^פרי אחד$/.test(n)) n='פירות'; if(!n) return; out.push({q:q,u:u,n:n,dry:dry,hint:dry?'':hint}); }); return out; }
+  /* מבנה התפריט: שרשראות בחירה (שורת "לבחור 1" ושורות "או ..." שאחריה הן בחירה אחת), שורות קבועות, ומנות ירק */
+  function splitOpts(t){ var out=[], cur='', dep=0; for(var i=0;i<t.length;i++){ var c=t.charAt(i); if(c==='(') dep++; else if(c===')') dep=Math.max(0,dep-1); if(!dep&&t.substr(i,3)===' / '){ out.push(cur); cur=''; i+=2; } else cur+=c; } out.push(cur); return out; } /* " / " בתוך סוגריים הוא לא אפשרות נפרדת */
+  function menuPlan(M){ var chains=[], fixed=[], veg=0; (M.blocks||[]).forEach(function(b0){ var b=b0.title?b0:{title:'לאורך היום',lines:(b0.lines||[]).filter(function(l){ return /לבחור/.test(String(l).split(': ')[0])&&/: /.test(l); })}; if(!b.lines||!b.lines.length) return; var seen={}, last=null; (b.lines||[]).forEach(function(l){ l=clean(l); if(/^ערכ/.test(l)||/^(קלוריות|חלבון|פחמימות|שומן)\s*[:|]/.test(l)||/^הערות/.test(l)) return;
+        if(/ירקות/.test(l)&&!/: /.test(l)){ veg+=parseFloat(l)||1; return; } var k=l.indexOf(': ');
+        if(k>0&&k<44){ var lab=l.slice(0,k), raw=splitOpts(l.slice(k+2)), nth=raw.length>1?(seen[lab]=(seen[lab]||0)+1):1, key=(b0.title||'')+'|'+lab+(nth>1?'#'+nth:''), pre='';
+          var opts=raw.map(function(o,i){ o=clean(o); var m=o.match(/^(\d+(?:[.,]\d+)?\s*גרם)\s/); if(m) pre=m[1]; else if(pre&&!/\d/.test(o)) o=pre+' '+o; /* "240 גרם תפוח אדמה / בטטה": הכמות חלה גם על השנייה */ return {t:o,raw:clean(raw[i]),key:key,id:key+'@'+i}; });
+          if(/^או\s/.test(lab)&&last){ last.opts=last.opts.concat(opts); last.labs.push(lab.replace(/^או\s+/,'')); } else { last={meal:b.title,labs:[lab],opts:opts,id:key}; chains.push(last); } }
+        else if(/^\d/.test(l)){ fixed.push(l); last=null; } }); });
+    return {chains:chains,fixed:fixed,veg:veg}; }
+  function weights(ch){ var sel=ls('aviel_shop_sel',{})[ch.id], learn=ls('aviel_menu_learn',{}), w={}, tot=0;
+    if(sel&&sel.length){ ch.opts.forEach(function(o){ if(sel.indexOf(o.id)>=0){ w[o.id]=1; tot++; } }); }
+    if(!tot){ ch.opts.forEach(function(o){ var c=+((learn[o.key]||{})[o.raw])||0; if(c>0){ w[o.id]=c; tot+=c; } }); if(tot){ Object.keys(w).forEach(function(id){ if(w[id]/tot<0.1){ tot-=w[id]; delete w[id]; } }); } }
+    if(!tot){ w={}; w[ch.opts[0].id]=1; tot=1; ch.unset=true; }
+    Object.keys(w).forEach(function(id){ w[id]=w[id]/tot; }); return w; }
+  function add(agg,order,p,serv){ var key=p.u+'|'+p.n; if(!agg[key]){ agg[key]={q:0,u:p.u,n:p.n,dry:!!p.dry,hint:p.hint||''}; order.push(key); } agg[key].q+=p.q*serv; }
+  function fromMenu(M,days){ var pl=menuPlan(M), agg={}, order=[], unset=0;
+    pl.chains.forEach(function(ch){ var w=weights(ch); if(ch.unset&&ch.opts.length>1) unset++; ch.opts.forEach(function(o){ if(!w[o.id]) return; parts(o.t).forEach(function(p){ add(agg,order,p,days*w[o.id]); }); }); });
+    pl.fixed.forEach(function(l){ parts(l).forEach(function(p){ add(agg,order,p,days); }); });
+    var out=order.map(function(k){ return agg[k]; }); if(pl.veg) out.push({q:pl.veg*days,u:'מנות',n:'ירקות לסלט ולצד הארוחה',veg:1});
+    return {items:out,unset:unset,plan:pl}; }
+  /* תצוגת כמות כמו שקונים */
+  function show1(a){ var n=a.n, q=a.q, u=a.u, note='';
+    if(u==='גרם'){ if(!a.dry) for(var i=0;i<RAW.length;i++) if(RAW[i][0].test(n+' ')){ q=q*RAW[i][1]; note=RAW[i][2]; break; }
+      for(var j=0;j<PACK.length;j++) if(PACK[j][0].test(n)){ return {q:Math.max(1,Math.ceil(q/PACK[j][1]-0.15))+' '+PACK[j][2],note:''}; }
+      if(a.dry) note='יבש'; q=Math.max(50,Math.ceil(q/50-0.2)*50); return {q:'כ-'+(q>=1000?(Math.round(q/100)/10)+' ק״ג':q+' גרם'),note:note}; }
+    q=Math.max(1,Math.ceil(q-0.2)); if(!u&&n==='ביצים') return {q:String(q),note:q>12?'כ-'+Math.ceil(q/12)+' תבניות של 12':''};
+    return {q:q+(u?' '+u:''),note:''}; }
+  /* יומן: שבועיים אחורה, כל יום נמשך פעם אחת ונשמר במכשיר */
+  function ymd(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+  function diaryDays(onProg){ var cache=ls('aviel_shop_fd',{}), need=[], all=[], now=new Date(); for(var i=1;i<=14;i++){ var d=ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()-i)); all.push(d); if(!cache[d]) need.push(d); }
+    var keep={}; all.forEach(function(d){ if(cache[d]) keep[d]=cache[d]; }); cache=keep; var done=0, tot=need.length;
+    return new Promise(function(ok){ if(!tot) return ok(cache); var run=function(){ var d=need.shift(); if(!d){ if(done>=tot){ try{ lsSet('aviel_shop_fd',cache); }catch(e){} ok(cache); } return; }
+        api('foodday',{d:d}).then(function(r){ cache[d]=((r&&r.items)||[]).map(function(x){ return [String(x.f||x.name||'').slice(0,60),+x.g||0]; }); },function(){}).then(function(){ done++; if(onProg) onProg(done,tot); run(); }); };
+      run(); run(); run(); }); }
+  function fromDiary(cache,days){ var by={}, logged=0; Object.keys(cache).forEach(function(d){ var it=cache[d]||[]; if(it.length) logged++; var seen={}; it.forEach(function(x){ var n=clean(x[0]); if(!n) return; var o=by[n]=by[n]||{n:n,g:0,c:0,d:0}; o.g+=x[1]; o.c++; if(!seen[n]){ seen[n]=1; o.d++; } }); });
+    var min=logged>=4?2:1, L=Object.keys(by).map(function(k){ return by[k]; }).filter(function(o){ return o.d>=min; }).sort(function(a,b){ return b.d-a.d||b.c-a.c; }).slice(0,30);
+    return {logged:logged,items:L.map(function(o){ var per=days/Math.max(1,logged); return o.g>0?{q:o.g*per,u:'גרם',n:o.n}:{q:o.c*per,u:'',n:o.n}; })}; }
+  function supps(){ var out=[], seen={}, sp=(typeof INBOX!=='undefined'&&INBOX&&INBOX.supp)||null, put=function(n,u){ n=clean(String(n||'').split(' · ')[0]); if(!n) return; var k=n.replace(/\s*\d+$/,''); if(seen[k]){ if(u&&!seen[k].url) seen[k].url=u; return; } seen[k]={n:n,url:u||''}; out.push(seen[k]); };
+    if(sp&&sp.items) sp.items.forEach(function(x){ put(x.t,x.url); }); ((typeof D!=='undefined'&&D&&D.vit&&D.vit.list)||[]).forEach(function(x){ put(x&&typeof x==='object'?(x.n||x.name||x.t):x,''); }); return out; }
+  var isDiary=function(){ return !(P&&P.mode!=='ערכים'&&P.menu&&P.menu.blocks&&P.menu.blocks.length); };
+
+  function sheet(html){ var s=document.createElement('div'); s.className='sheet'; s.setAttribute('role','dialog'); s.setAttribute('aria-modal','true'); s.innerHTML='<div class="sheet-in shop2">'+html+'</div>'; s.addEventListener('click',function(e){ if(e.target===s) s.remove(); }); document.body.appendChild(s); return s; }
+  /* בחירה חד-פעמית למי שעוד לא סימן בתפריט, ובכל פעם שרוצים לשנות */
+  function picker(M){ var pl=menuPlan(M), sel=ls('aviel_shop_sel',{}), cur={};
+    pl.chains.forEach(function(ch){ if(ch.opts.length<2) return; var w=weights(ch); cur[ch.id]=ch.opts.filter(function(o){ return !ch.unset&&w[o.id]; }).map(function(o){ return o.id; }); });
+    var s=sheet('<h2>מה אוכלים השבוע?</h2><p class="sub" style="margin:0 0 14px">מסמנים את מה שאוהבים מכל ארוחה. אפשר כמה.</p><div class="sh2body">'+pl.chains.filter(function(ch){ return ch.opts.length>1; }).map(function(ch,ci){ var lb=clean(ch.labs[0].replace(/\s*[–-]?\s*לבחור\s*\d*.*$/,'')); return '<div class="sh2grp"><b>'+esc(ch.meal)+(lb?' · '+esc(lb):'')+'</b><div class="sh2chips">'+ch.opts.map(function(o){ return '<button type="button" data-ch="'+esc(ch.id)+'" data-o="'+esc(o.id)+'" aria-pressed="'+(cur[ch.id].indexOf(o.id)>=0)+'">'+esc(o.t)+'</button>'; }).join('')+'</div></div>'; }).join('')+'</div><button type="button" id="sh2go" style="margin-top:12px">לרשימה</button><button type="button" class="ghost" id="sh2cl">סגירה</button>');
+    s.querySelectorAll('[data-o]').forEach(function(b){ b.onclick=function(){ var a=cur[b.dataset.ch], i=a.indexOf(b.dataset.o); if(i>=0) a.splice(i,1); else a.push(b.dataset.o); b.setAttribute('aria-pressed',String(i<0)); }; });
+    s.querySelector('#sh2cl').onclick=function(){ s.remove(); };
+    s.querySelector('#sh2go').onclick=function(){ Object.keys(cur).forEach(function(k){ if(cur[k].length) sel[k]=cur[k]; else delete sel[k]; }); lsSet('aviel_shop_sel',sel); lsSet('aviel_shop_picked',1); s.remove(); list(M); }; }
+  function list(M,diary){ var days=+ls('aviel_shop_days',7)||7, rm=ls('aviel_shop_rm',{}), extra=ls('aviel_shop_add',[]), done=ls('aviel_shop_done',{});
+    var src=diary?fromDiary(diary,days):fromMenu(M,days), rows=src.items.filter(function(a){ return !rm[a.n]; }).map(function(a){ var v=a.veg?{q:'',note:'כ-'+Math.round(a.q)+' מנות'}:show1(a); return {n:a.n,q:v.q,note:[a.hint,v.note].filter(Boolean).join(' · '),c:a.veg?'ירקות ופירות':cat(a.n)}; });
+    (Array.isArray(extra)?extra:[]).forEach(function(n){ rows.push({n:n,q:'',note:'',c:'הוספתי',mine:1}); });
+    var SP=supps().filter(function(x){ return !rm[x.n]; }), order=CATS.map(function(c){ return c[0]; }).concat(['מזווה','הוספתי']), h='';
+    order.forEach(function(c){ var L=rows.filter(function(r){ return r.c===c; }); if(!L.length) return; h+='<div class="sh2cat">'+c+'</div>'+L.map(function(r){ return '<div class="sh2it"><label><input type="checkbox" data-sh="'+esc(r.n)+'"'+(done[r.n]?' checked':'')+'><span class="sh2n">'+esc(r.n)+(r.note?'<small>'+esc(r.note)+'</small>':'')+'</span><span class="sh2q">'+esc(r.q)+'</span></label><button type="button" class="sh2x" data-rm="'+esc(r.n)+'"'+(r.mine?' data-mine="1"':'')+' aria-label="'+esc('להוריד את '+r.n)+'">×</button></div>'; }).join(''); });
+    if(SP.length) h+='<div class="sh2cat">תוספים</div>'+SP.map(function(x){ return '<div class="sh2it"><label><input type="checkbox" data-sh="'+esc(x.n)+'"'+(done[x.n]?' checked':'')+'><span class="sh2n">'+esc(x.n)+'</span></label>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">לרכישה</a>':'')+'<button type="button" class="sh2x" data-rm="'+esc(x.n)+'" aria-label="'+esc('להוריד את '+x.n)+'">×</button></div>'; }).join('');
+    var empty=!rows.length&&!SP.length, conv=rows.some(function(r){ return /יבש|לפני בישול/.test(r.note); });
+    var s=sheet('<h2>רשימת קניות</h2><div class="sh2seg" role="group" aria-label="לכמה ימים קונים">'+[[3,'3 ימים'],[5,'5 ימים'],[7,'שבוע']].map(function(d){ return '<button type="button" data-days="'+d[0]+'" aria-pressed="'+(days===d[0])+'">'+d[1]+'</button>'; }).join('')+'</div>'+
+      (empty?'<p class="sub">'+(diary?'עוד אין מספיק רישומים ביומן. אחרי כמה ימים של רישום הרשימה תיבנה לבד.':'לא מצאתי כמויות בתפריט.')+'</p>':'<div class="sh2body">'+h+'</div>')+
+      '<form class="sh2add"><input type="text" maxlength="40" placeholder="להוסיף פריט" aria-label="להוסיף פריט לרשימה"><button type="submit" aria-label="הוספה">+</button></form>'+
+      (conv?'<p class="sh2note">הכמויות בערך. אורז, פסטה ובורגול מחושבים יבשים, ובשר, עוף ודגים לפני בישול.</p>':'<p class="sh2note">הכמויות בערך.</p>')+
+      (empty?'':'<div class="sh2row"><button type="button" id="sh2wa">שליחה בוואטסאפ</button><button type="button" class="ghost" id="sh2cp">העתקה</button></div>')+
+      '<div class="sh2links">'+(diary?'<span></span>':'<button type="button" class="linkbtn" id="sh2pk">שינוי הבחירות</button>')+'<button type="button" class="linkbtn" id="sh2new">רשימה חדשה</button></div><button type="button" class="ghost" id="sh2cl">סגירה</button>');
+    var re=function(){ var y=(s.querySelector('.sh2body')||{}).scrollTop||0; s.remove(); var n=list(M,diary), b=n.querySelector('.sh2body'); if(b) b.scrollTop=y; };
+    s.querySelectorAll('[data-days]').forEach(function(b){ b.onclick=function(){ lsSet('aviel_shop_days',+b.dataset.days); re(); }; });
+    s.querySelectorAll('[data-sh]').forEach(function(c){ c.onchange=function(){ var d=ls('aviel_shop_done',{}); if(c.checked) d[c.dataset.sh]=1; else delete d[c.dataset.sh]; lsSet('aviel_shop_done',d); }; });
+    s.querySelectorAll('[data-rm]').forEach(function(b){ b.onclick=function(){ if(b.dataset.mine){ lsSet('aviel_shop_add',(ls('aviel_shop_add',[])||[]).filter(function(x){ return x!==b.dataset.rm; })); } else { var r=ls('aviel_shop_rm',{}); r[b.dataset.rm]=1; lsSet('aviel_shop_rm',r); } re(); }; });
+    s.querySelector('.sh2add').onsubmit=function(e){ e.preventDefault(); var v=clean(this.querySelector('input').value).slice(0,40); if(!v) return; var a=ls('aviel_shop_add',[]); if(!Array.isArray(a)) a=[]; if(a.indexOf(v)<0) a.push(v); lsSet('aviel_shop_add',a); re(); };
+    s.querySelector('#sh2cl').onclick=function(){ s.remove(); };
+    s.querySelector('#sh2new').onclick=function(){ lsSet('aviel_shop_done',{}); lsSet('aviel_shop_rm',{}); lsSet('aviel_shop_add',[]); re(); toast('רשימה חדשה'); };
+    var pk=s.querySelector('#sh2pk'); if(pk) pk.onclick=function(){ s.remove(); picker(M); };
+    var text=function(){ var d=ls('aviel_shop_done',{}), t='רשימת קניות'+(days===7?' לשבוע':' ל-'+days+' ימים'); order.forEach(function(c){ var L=rows.filter(function(r){ return r.c===c&&!d[r.n]; }); if(!L.length) return; t+=NL+NL+c+NL+L.map(function(r){ return '• '+r.n+(r.q?' '+r.q:'')+(r.note?' ('+r.note+')':''); }).join(NL); });
+      var S2=SP.filter(function(x){ return !d[x.n]; }); if(S2.length) t+=NL+NL+'תוספים'+NL+S2.map(function(x){ return '• '+x.n+(x.url?' '+x.url:''); }).join(NL); return t; };
+    var wa=s.querySelector('#sh2wa'); if(wa) wa.onclick=function(){ var a=document.createElement('a'); a.href='https://wa.me/?text='+encodeURIComponent(text()); a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); };
+    var cp=s.querySelector('#sh2cp'); if(cp) cp.onclick=function(){ try{ navigator.clipboard.writeText(text()).then(function(){ toast('הועתק'); }).catch(function(){ toast('לא הצלחתי להעתיק',1); }); }catch(e){ toast('לא הצלחתי להעתיק',1); } };
+    return s; }
+  function start(M,btn){ if(isDiary()){ var t0=btn?btn.textContent:''; if(btn){ btn.disabled=true; btn.textContent='אוסף את מה שאכלת…'; }
+      diaryDays(function(a,b){ if(btn) btn.textContent='אוסף את מה שאכלת… '+a+'/'+b; }).then(function(c){ if(btn){ btn.disabled=false; btn.textContent=t0; } list(null,c); }); return; }
+    var r=fromMenu(M,7); if(r.unset&&!ls('aviel_shop_picked',0)) picker(M); else list(M); }
+  /* כפתור אחד: "תכין לי רשימת קניות". עד הלחיצה לא נבנה ולא נמשך כלום */
+  openShop=function(M){ start(M||(P&&P.menu),document.getElementById('shopBtn')); };
+  renderShopBtn=function(M){ var box=document.getElementById('menuBox'); if(!box||document.getElementById('shopCard')||!M||!M.blocks) return; var el=document.createElement('div'); el.id='shopCard'; el.className='card'; el.innerHTML='<div class="row"><h3 style="margin:0;font-size:16px">רשימת קניות</h3></div><p class="sub" style="margin:6px 0 10px">לפי מה שאוכלים מהתפריט, בכמויות של סופר.</p><button type="button" id="shopBtn">תכין לי רשימת קניות</button>'; box.appendChild(el); el.querySelector('#shopBtn').onclick=function(){ openShop(M); }; };
+  if(typeof renderFood==='function'){ var _rfShop=renderFood; renderFood=function(){ var r=_rfShop.apply(this,arguments); try{ var v=document.querySelector('section[data-view="food"]'); if(v&&isDiary()&&!document.getElementById('shopCardF')){ var el=document.createElement('div'); el.id='shopCardF'; el.className='card'; el.innerHTML='<div class="row"><h3 style="margin:0;font-size:16px">רשימת קניות</h3></div><p class="sub" style="margin:6px 0 10px">לפי מה שרשמת ביומן בשבועיים האחרונים.</p><button type="button" id="shopBtnF">תכין לי רשימת קניות</button>'; v.appendChild(el); el.querySelector('#shopBtnF').onclick=function(){ start(null,this); }; } }catch(e){} return r; }; }
+  window.__shop2={parts:parts,menuPlan:menuPlan,fromMenu:fromMenu,fromDiary:fromDiary,show1:show1,cat:cat};
+}catch(e){ try{ console.error('shop2',e); }catch(_){} } })();
 </script>
 <script>
 (function(){ var b=document.getElementById('thBtn'); if(!b) return;
