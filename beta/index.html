@@ -1469,7 +1469,7 @@ function deloadState(){ if(DL) return DL; var ws=(P&&P.wk)||[];
   var cur=wkKey(TODAY), past=ws.filter(function(w){ return w<cur; }).sort(), dw={};
   var PG=P&&P.program, adv=/מתקדם/.test(String((PG&&PG.title)||''))||((PG&&PG.blocks)||[]).filter(function(b){ return b.ex&&b.ex.length; }).length>=5, C=8; /* מתקדם = כתוב בתוכנית, או 5+ אימונים בשבוע */ /* 3.11.26 (אביאל): דילואד רק למתקדמים, כל 8 שבועות (7 עבודה + שבוע קל) */
   past.forEach(function(w,i){ if(adv&&(i+1)%C===0) dw[w]=1; });
-  DL={on:adv&&past.length>=C-1&&(past.length+1)%C===0, dw:dw, n:past.length%C+1, adv:adv}; return DL; }
+  DL={on:!!(P&&P.deloadOk)&&adv&&past.length>=C-1&&(past.length+1)%C===0, dw:dw, n:past.length%C+1, adv:adv}; return DL; } /* 29.12.26 (אביאל: "אל תעשה שבוע הורדה בלי להגיד לי"): שבוע הורדה לא מופעל לבד. רק כשהמאמן אישר למתאמן (P.deloadOk, עוד לא קיים בשרת) */
 /* חזרות שונות לכל סט (1.11.26, אביאל): "12/10/8" = 12 בסט הראשון, 10 בשני, 8 בשלישי */
 function repsArr(r){ var t=String(r||''); if(t.indexOf('/')<0) return null; var a=t.split('/').map(function(x){ return parseInt(x,10); }).filter(function(x){ return x>0; }); return a.length>1?a:null; }
 function warmOf(e){ return /סטי?\s*חימום/.test(String(e.note||'')+' '+String(e.s||'')); } /* "כולל סטי חימום" מהבונה. לא "חימום מפרקי" בהערה */
