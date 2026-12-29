@@ -1416,7 +1416,7 @@ function mealShot(file){ var ov=document.createElement('div'); ov.className='mso
         if(near&&!ov.dataset.dupok){ box.innerHTML='<h2>זו אותה ארוחה?</h2><p class="sub">סימנת לא מזמן את '+esc(near)+' מהתפריט, והיא כבר רשומה ביומן. אם הצילום הוא של אותה ארוחה, לא רושמים אותה פעם שנייה.</p><button type="button" id="msSame">כן, אותה ארוחה</button><button type="button" class="ghost" id="msOther">לא, ארוחה אחרת</button>'; box.querySelector('#msSame').onclick=function(){ api('mealdone',{id:pid,meal:ml,items:on.map(function(x){ return {n:x.n,g:x.g,k:x.k,p:x.p,c:x.c,f:x.f}; }),answers:ans,free:free}).catch(function(){}); close(); toast('הארוחה כבר רשומה מהתפריט. הצילום אצל אביאל'); }; box.querySelector('#msOther').onclick=function(){ ov.dataset.dupok=1; draw(); }; return; } /* 29.12.26: צילום של ארוחה שכבר סומנה בתפריט לא נספר פעמיים */
         bt.dataset.busy=1; bt.disabled=true; bt.textContent='רושם…'; var q=Promise.resolve();
         on.forEach(function(x){ q=q.then(function(){ if(x.logged) return; return api('food',{f:x.n+' (צילום)',g:x.g||0,k:x.k,p:x.p,c:x.c,fat:x.f,m:ml}).then(function(r){ FDAY=r; x.logged=1; }); }); }); /* 18.11.26: 'לנסות שוב' לא רושם שוב מה שכבר נרשם */
-        q.then(function(){ api('mealdone',{id:pid,meal:ml,items:on.map(function(x){ return {n:x.n,g:x.g,k:x.k,p:x.p,c:x.c,f:x.f}; }),answers:ans,free:free}).catch(function(){}); close(); toast('נרשם ביומן: '+t.k+' קק״ל. אביאל רואה את הארוחה'); try{ renderFood(); }catch(e){} try{ renderTodayCard(); }catch(e){} }).catch(function(e){ delete bt.dataset.busy; bt.disabled=false; bt.textContent='לנסות שוב'; toast(e.message||'לא נרשם',1); }); }; };
+        q.then(function(){ try{ lsSet('aviel_shot_'+TODAY,{t:Date.now(),f:on.map(function(x){ return String(x.n+' (צילום)').slice(0,80); })}); }catch(e){} api('mealdone',{id:pid,meal:ml,items:on.map(function(x){ return {n:x.n,g:x.g,k:x.k,p:x.p,c:x.c,f:x.f}; }),answers:ans,free:free}).catch(function(){}); close(); toast('נרשם ביומן: '+t.k+' קק״ל. אביאל רואה את הארוחה'); try{ renderFood(); }catch(e){} try{ renderTodayCard(); }catch(e){} }).catch(function(e){ delete bt.dataset.busy; bt.disabled=false; bt.textContent='לנסות שוב'; toast(e.message||'לא נרשם',1); }); }; };
     var ask=function(){ var pick={};
       box.innerHTML='<h2>רגע לפני שרושמים</h2><p class="sub">כמה שאלות קצרות, כדי שהמספרים יהיו מדויקים.</p><div class="msq">'+Q.map(function(q,i){ return '<div class="msqi"><b>'+esc(q.q)+'</b><div class="msqo">'+q.o.concat(['לא בטוח/ה']).map(function(o){ return '<button type="button" data-q="'+i+'" data-o="'+esc(o)+'">'+esc(o)+'</button>'; }).join('')+'</div></div>'; }).join('')+'</div>'+
         '<label class="msfree">משהו להוסיף? (לא חובה)<input id="msFree" placeholder="למשל: אכלתי רק חצי מהאורז"></label>'+
@@ -4487,9 +4487,15 @@ function mealHelpOn(){ try{ if(D&&D.feat&&D.feat.eff&&D.feat.eff.mealhelp!=null)
 (function(){ if(typeof api0!=='function') return; var _a0=api0, FLY={};
   function menuMeal(f){ f=String(f||''); var m=f.match(/^(.*) \(מהתפריט\)$/); if(m) return {whole:m[1]}; m=f.match(/ · ([^·]+)$/); return m?{part:m[1].trim()}:null; }
   function dupIn(fd,f,mm){ return ((fd&&fd.items)||[]).some(function(x){ var xf=String(x.f||''); return xf===f||(mm.part&&xf===mm.part+' (מהתפריט)'); }); }
+  /* 30.12.26 (אביאל): הכיוון ההפוך — צילמו ארוחה ואז סימנו אותה בתפריט. שואלים פעם אחת; אם זו אותה ארוחה, שורות הצילום יורדות והארוחה נרשמת מהתפריט */
+  function shotCheck(self,fd){ var sh=null; try{ sh=ls('aviel_shot_'+TODAY,null); }catch(e){} if(!sh||sh.asked||Date.now()-sh.t>5400000||typeof confirm!=='function') return Promise.resolve();
+    var names=sh.f||[], has=function(d){ return ((d&&d.items)||[]).filter(function(x){ return names.indexOf(String(x.f))>=0; })[0]; }; if(!has(fd)) return Promise.resolve();
+    sh.asked=1; lsSet('aviel_shot_'+TODAY,sh); if(!confirm('צילמת ארוחה לא מזמן והיא כבר רשומה ביומן.\n\nזו אותה ארוחה?\nאישור: היא תיספר פעם אחת, לפי התפריט.\nביטול: זו ארוחה אחרת, נרשמות שתיהן.')) return Promise.resolve();
+    var n=0, step=function(d){ var it=has(d); if(!it||d.deleted===false||n++>25){ try{ if(d&&d.d===TODAY) FDAY=d; }catch(e){} return Promise.resolve(); } return _a0.call(self,'fooddel',{row:it.row,f:it.f,d:TODAY}).then(step); };
+    return step(fd).catch(function(){}); }
   api0=function(a,p){ var mm=a==='food'&&p&&(!p.d||p.d===TODAY)&&menuMeal(p.f); /* p.d=TODAY נקבע תמיד בשכבת התור */ if(!mm) return _a0.apply(this,arguments);
     var key=String(p.f); try{ var mt=ls('aviel_menut_'+TODAY,{}); mt[mm.whole||mm.part]=Date.now(); lsSet('aviel_menut_'+TODAY,mt); }catch(e){} if(FLY[key]) return FLY[key];
-    var self=this, args=arguments, pr=_a0.call(self,'foodday',{d:TODAY}).then(function(fd){ if(fd&&fd.d===TODAY&&dupIn(fd,key,mm)){ return fd; } return _a0.apply(self,args); });
+    var self=this, args=arguments, pr=_a0.call(self,'foodday',{d:TODAY}).then(function(fd){ if(fd&&fd.d===TODAY&&dupIn(fd,key,mm)){ return fd; } return shotCheck(self,fd).then(function(){ return _a0.apply(self,args); }); });
     FLY[key]=pr; var clr=function(){ delete FLY[key]; }; pr.then(clr,clr); return pr; };
 })();
 
