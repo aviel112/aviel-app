@@ -1479,7 +1479,7 @@ sugg=function(e,L){
   if(!L||!L.hist||!L.hist.length) return null;
   var S=deloadState(), prev=L.hist.filter(function(x){ return x.d && x.d<TODAY && !S.dw[wkKey(x.d)]; }); if(!prev.length) return null;
   if(S.on){ var lt=prev[prev.length-1].d, tp=Math.max.apply(null,prev.filter(function(x){ return x.d===lt; }).map(function(x){ return x.kg; })), Rd=/כשל/.test(e.r)?null:rng(e.r), dk=tp<=10?Math.round(tp*0.85):r25(tp*0.85);
-    return {kg:dk,reps:Rd?Rd[0]:prev[prev.length-1].reps,why:'שבוע הורדה: 85% מהמשקל, סט אחד פחות, עוצרים 3 חזרות לפני כשל',deload:true}; }
+    return {kg:dk,reps:Rd?Rd[0]:prev[prev.length-1].reps,why:'שבוע הורדה: 85% מהמשקל, עוצרים 3 חזרות לפני כשל',deload:true}; }
   var lastD=prev[prev.length-1].d, ses=prev.filter(function(x){ return x.d===lastD; });
   var top=Math.max.apply(null,ses.map(function(x){ return x.kg; })), atTop=ses.filter(function(x){ return x.kg===top; }), minR=Math.min.apply(null,atTop.map(function(x){ return x.reps; }));
   var R=/כשל/.test(e.r)?null:rng(e.r), inc=incFor(e,top), ns=parseInt(e.s,10)||0;
@@ -1572,7 +1572,7 @@ function renderTrain(){
   var vis=SHOWALL?days.map(function(x,i){ return i; }):left;
   var d=applySwaps(days[DAY]), h='<div class="sub">השבוע: '+Object.keys(done).length+' מתוך '+days.length+' אימונים</div>';
   h+=(vis.length>1?'<div class="chips" role="group" aria-label="בחירת אימון">'+vis.map(function(i){ return '<button type="button" class="chip'+(done[i]?' done':'')+'" data-day="'+i+'" aria-pressed="'+(i===DAY)+'">אימון '+(i+1)+'</button>'; }).join('')+'</div>':'');
-  var S0=deloadState(); if(S0.on) h+='<div class="card" style="border-color:var(--gold);margin-top:8px"><b>השבוע: שבוע הורדה (דילואד)</b><div class="exnote" style="margin-top:4px">אחרי 7 שבועות של עבודה הגוף צריך שבוע קל כדי להתאושש ולהתחזק. השבוע עובדים על 85% מהמשקל, סט אחד פחות בכל תרגיל, ולא מגיעים לכשל. בשבוע הבא חוזרים חזקים יותר.</div></div>';
+  var S0=deloadState(); if(S0.on) h+='<div class="card" style="border-color:var(--gold);margin-top:8px"><b>השבוע: שבוע הורדה (דילואד)</b><div class="exnote" style="margin-top:4px">אחרי 7 שבועות של עבודה הגוף צריך שבוע קל כדי להתאושש ולהתחזק. השבוע עובדים על 85% מהמשקל, סט אחד פחות בתרגילים של 4 סטים ומעלה, ולא מגיעים לכשל. בשבוע הבא חוזרים חזקים יותר.</div></div>';
   /* 28.10.26: בלי "שבוע X מתוך 6" — ההסבר מופיע רק בשבוע ההורדה עצמו */
   h+='<div class="sub" style="margin-top:4px">'+esc(String(d.title||'').replace(/^(אימון\s*\d+\s*[–-]\s*)(יום\s+)?(ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)\s*[·:,–-]\s*/,'$1'))+'</div>';
   /* 11.11.26 (שני א׳): אימון שהתחילו אתמול ולא סיימו — הסטים שכבר נרשמו נשארים מסומנים, וממשיכים מהמקום שעצרו.
@@ -1590,7 +1590,7 @@ function renderTrain(){
       (e.note?'<div class="exnote">'+esc(e.note)+'</div>':'')+(P.exKg&&P.exKg[e.ex]?'<div class="exnote" style="color:var(--gold)">משקל עבודה שסיכמנו: <b dir="ltr">'+esc(P.exKg[e.ex])+'</b> ק״ג</div>':''); /* נקבע ע״י אביאל בדשבורד */
     if(!warm){
       h+=vidLink(e);
-      var hist=L?L.hist:[], today=attSets(L,e.ex,TODAY,DAY), cfN=0, /* 10.12.26: רק הסטים של היום ששייכים לאימון הזה */ prev=hist.filter(function(x){ return x.d&&x.d<TODAY; }), n=parseInt(e.s,10)||3, sg=sugg(e,L), R=rng(e.r); if(sg&&sg.deload&&n>1) n--;
+      var hist=L?L.hist:[], today=attSets(L,e.ex,TODAY,DAY), cfN=0, /* 10.12.26: רק הסטים של היום ששייכים לאימון הזה */ prev=hist.filter(function(x){ return x.d&&x.d<TODAY; }), n=parseInt(e.s,10)||3, sg=sugg(e,L), R=rng(e.r); if(sg&&sg.deload&&n>3) n--; /* 29.12.26 (אביאל: "שלא יהיה אף תרגיל 2 סטים, הכול מינימום 3"): שבוע ההורדה מוריד סט רק מ-4 סטים ומעלה */
       if(CDS.length){ var cs=[]; CDS.forEach(function(Y){ cs=cs.concat(attSets(L,e.ex,Y,DAY)); }); if(cs.length){ cfN=cs.length; today=cs.concat(today); } }
       var lastD=prev.length?prev[prev.length-1].d:'', ps=prev.filter(function(x){ return x.d===lastD; });
       var Rh=/כשל/.test(e.r)?null:rng(e.r), nsh=parseInt(e.s,10)||0, tdTop=today.length?Math.max.apply(null,today.map(function(x){ return x.kg; })):0, tdAt=today.filter(function(x){ return x.kg===tdTop; });
