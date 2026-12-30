@@ -768,7 +768,7 @@ body.simple .swp{display:flex!important;padding:0 14px 6px}body.simple .swp .g{b
     var t=totals(S.M), m=function(i){ return Math.round((t.lo[i]+t.hi[i])/2); }, k=m(0), ti=document.getElementById('mT'), T=+(ti&&ti.value)||+S.M.T||0;
     if(!el){ el=document.createElement('button'); el.type='button'; el.id='mLive'; el.onclick=function(){ var s=document.querySelector('.side'); if(s) s.scrollIntoView({behavior:'smooth',block:'start'}); }; document.body.appendChild(el); }
     document.body.classList.add('hasLive'); var sb=document.querySelector('.savebar'); if(sb&&sb.offsetHeight) el.style.bottom=sb.offsetHeight+'px'; var r=T?k/T:0; el.className=!T||!k?'':r>1.08?'over':r<0.92?'low':'fit';
-    var h='<b>'+k.toLocaleString()+'</b>'+(T?' מתוך '+T.toLocaleString():'')+' קק״ל · חלבון '+m(1)+' ג׳'; if(el.innerHTML!==h) el.innerHTML=h; }
+    var h='<b>'+k.toLocaleString()+'</b>'+(T?' מתוך '+T.toLocaleString():'')+' קק״ל · חלבון '+m(1)+' ג׳'; var kg=+((S.msug||{}).kgw)||0, gk=kg?m(1)/kg:0; if(gk) h+=' <span'+(gk>2.4||gk<1.4?' style="color:#ff9f0a;font-weight:700"':'')+'>('+gk.toFixed(1)+' לק״ג)</span>'; if(el.innerHTML!==h) el.innerHTML=h; }
   var r0=render; render=function(){ var r=r0.apply(this,arguments); try{ live(); }catch(e){} return r; };
   if(typeof refreshMenu==='function'){ var f0=refreshMenu; refreshMenu=function(){ var r=f0.apply(this,arguments); try{ live(); }catch(e){} return r; }; }
   document.addEventListener('input',function(){ setTimeout(function(){ try{ live(); }catch(e){} },60); },true);
