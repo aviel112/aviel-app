@@ -291,7 +291,7 @@ var GSEND_AT=0; document.addEventListener('click',function(e){ var b=e.target.cl
 <script>/* ===== הגדרות האפליקציה במקום אחד (29.10.26, אביאל: "יותר מדי דברים, אני רוצה הכל באחד") =====
    יעד משקל, יעדי השבוע, מים, תוספים (כמות + מתי, כמה פעמים ביום), אירובי — בכרטיס אחד עם כפתור שמירה אחד. "מה רואה באפליקציה" מתקפל בתחתית */
 var VT_WHEN=['בוקר','צהריים','ערב','לפני שינה','עם ארוחה','לפני אימון','אחרי אימון'];
-function gsr(fn){ var a=[].slice.call(arguments,1); return new Promise(function(ok,bad){ var r=google.script.run.withSuccessHandler(ok).withFailureHandler(bad); r[fn].apply(r,a); }); }
+function gsr(fn){ var a=[].slice.call(arguments,1); return new Promise(function(ok,bad){ var r=google.script.run.withSuccessHandler(ok).withFailureHandler(bad); window.__gsr=1; /* תשובה אחת בלבד: תמיד הטרייה, לא השמורה */ try{ r[fn].apply(r,a); } finally { window.__gsr=0; } }); }
 function vtChips(row){ if(row.querySelector('.vtw')) return; var inp=row.querySelector('[data-f="when"]'); if(!inp) return; var w=document.createElement('div'); w.className='vtw';
   var cur=function(){ return String(inp.value||'').split(/\s*(?:\+|,|\/)\s*/).map(function(x){ return x.trim(); }).filter(Boolean); };
   var draw=function(){ var c=cur(); w.innerHTML=VT_WHEN.map(function(t){ return '<button type="button" class="'+(c.indexOf(t)>=0?'on':'')+'" data-vw="'+t+'">'+t+'</button>'; }).join(''); };
