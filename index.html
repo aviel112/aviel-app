@@ -2718,7 +2718,7 @@ var SC_LINK='https://www.icloud.com/shortcuts/6316f070639f48c69b1c5e90911f9d39',
 function scHtml(){ if(!SC_LINK||!/iphone|ipad|ipod/i.test(navigator.userAgent)) return ''; var st=ls('aviel_sc_on',false), on=st===true; /* 29.11.26 (P13): true = מחובר (צעדים באמת הגיעו), 'p' = מחכה לאישור, אחרת כבוי */
   return '<div class="card scc"><div class="row"><span class="label">צעדים מהבריאות</span>'+(on?'<span class="scl"><button type="button" class="linkbtn" id="scRe">חיבור מחדש</button><button type="button" class="linkbtn" id="scOff">ניתוק העדכון האוטומטי</button></span>':'')+'</div>'+
     (on?'<button type="button" class="installbtn" id="scRun">עדכון הצעדים של היום</button><div class="sub" style="margin-top:6px">מעכשיו זה קורה לבד: כשפותחים את האפליקציה ועברו 4 שעות, הצעדים מתעדכנים מהבריאות. הכפתור למי שרוצה עכשיו.</div>'
-       :'<div class="sub" style="margin:6px 0 10px">פעם אחת בלבד: לוחצים, ובמסך שנפתח לוחצים "הוספת קיצור דרך". זהו.</div><button type="button" class="installbtn" id="scAdd">חיבור הצעדים מהאייפון</button>'+(st==='p'?'<button type="button" class="linkbtn" id="scRun" style="margin-top:10px">כבר הוספתי, לעדכן צעדים עכשיו</button>':''))+'</div>'; }
+       :'<div class="sub" style="margin:6px 0 10px">פעם אחת בלבד: לוחצים, ובמסך שנפתח לוחצים "הוספת קיצור דרך". זהו.</div><button type="button" class="installbtn" id="scAdd">חיבור הצעדים מהאייפון</button>'+'<button type="button" class="linkbtn" id="scRun" style="margin-top:10px">כבר הוספתי, לעדכן צעדים עכשיו</button>')+'</div>'; }
 function renderSc(){ var h=scHtml(), old=document.querySelector('.scc'); if(!h){ if(old) old.remove(); return; } var sf=document.getElementById('sForm'), host=sf&&sf.closest('.card'); if(!host) return;
   var tmp=document.createElement('div'); tmp.innerHTML=h; var n=tmp.firstChild; if(old) old.replaceWith(n); else host.parentNode.insertBefore(n,host.nextSibling);
   var add=n.querySelector('#scAdd'), run=n.querySelector('#scRun'), re=n.querySelector('#scRe');
@@ -5607,7 +5607,8 @@ function rotAfter(box,RP){ if(!RP) return; var wall=box.querySelector('.wall'), 
     [].slice.call(sec.children).forEach(function(c){ if(c===root||c===more||c.id==='coachGo') return; if(c.id==='hx') mb.insertBefore(c,mb.firstChild); else mb.appendChild(c); }); }
   /* הבית הישן מעגן כרטיסים ליד כרטיס השקילה (#extras אחריו, #extras2 בסוף, #todayCard לפניו) — מה שנחת באזור הנפתח חוזר ל-.stack שבתוך "עוד" */
   function fixSheet(){ var sh=$('h2sheet'), mb=$('h2mb'), stk=mb&&mb.querySelector('.stack'); if(!sh||!stk) return; var wf=$('wForm'), wc=wf&&wf.closest('.card'), ae=document.activeElement, front=stk.firstChild;
-    [].slice.call(sh.children).forEach(function(c){ if(c===wc) return; var had=ae&&c.contains(ae); if(c.id==='extras2') stk.appendChild(c); else stk.insertBefore(c,front); if(had) try{ ae.focus(); }catch(e){} }); }
+    var sc=document.querySelector('.scc'); if(sc&&sc.parentNode!==sh) sh.appendChild(sc); /* 30.12.26: חיבור הצעדים מהאייפון יושב באריח "צעדים", לא ב"עוד" */
+    [].slice.call(sh.children).forEach(function(c){ if(c===wc||c.classList.contains('scc')) return; var had=ae&&c.contains(ae); if(c.id==='extras2') stk.appendChild(c); else stk.insertBefore(c,front); if(had) try{ ae.focus(); }catch(e){} }); }
   function moveKeepFocus(node,host){ var ae=document.activeElement, had=ae&&node.contains(ae); host.appendChild(node); if(had) try{ ae.focus(); }catch(e){} }
 
   /* ---- ציור ---- */
@@ -5691,6 +5692,7 @@ function rotAfter(box,RP){ if(!RP) return; var wall=box.querySelector('.wall'), 
     /* האזור הנפתח: כרטיס השקילה המקורי, בלי מסגרת נוספת סביבו */
     '#h2sheet{margin-top:10px}#h2sheet[hidden]{display:none}#h2sheet>.card{margin:0;border-radius:20px;box-shadow:none;border:0;background:var(--panel)}'+
     '#h2sheet[data-m="weigh"] #sForm,#h2sheet[data-m="weigh"] #actBox,#h2sheet[data-m="weigh"] #sGoalBig,#h2sheet[data-m="weigh"] #sgoal{display:none!important}'+
+    '#h2sheet:not([data-m="steps"])>.scc{display:none!important}#h2sheet[data-m="steps"]>.scc>.row:first-child{display:flex!important}'+
     '#h2sheet[data-m="steps"] #wForm,#h2sheet[data-m="steps"] #wDone,#h2sheet[data-m="steps"] #week,#h2sheet[data-m="steps"] #wstreak,#h2sheet[data-m="steps"] #wBack,#h2sheet[data-m="steps"] #weekNote,#h2sheet[data-m="steps"]>.card>.row:first-child{display:none!important}'+
     '#h2sheet[data-m="steps"] #sForm{margin-top:0}'+
     '#h2req{margin-top:24px}#h2goals{margin-top:26px}#h2goals:empty{display:none}.h2gt{font-size:13px;color:var(--mute);margin:0 0 4px}.h2g{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:8px 0;border-top:1px solid var(--line)}.h2g span{display:flex;flex-direction:column;min-width:0}.h2g span b{font-weight:600;font-size:16px}.h2g span small{font-size:12.5px;color:var(--mute)}.h2g em{font-style:normal;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}.h2g em.ok{color:var(--good,#5cc489)}.h2g em.bad{color:var(--bad,#e5484d)}'+
