@@ -5830,6 +5830,18 @@ function rotAfter(box,RP){ if(!RP) return; var wall=box.querySelector('.wall'), 
   if(typeof renderFood==='function'){ var _rfShop=renderFood; renderFood=function(){ var r=_rfShop.apply(this,arguments); try{ var v=document.querySelector('section[data-view="food"]'); if(v&&isDiary()&&!document.getElementById('shopCardF')){ var el=document.createElement('div'); el.id='shopCardF'; el.className='card'; el.innerHTML='<div class="row"><h3 style="margin:0;font-size:16px">רשימת קניות</h3></div><p class="sub" style="margin:6px 0 10px">לפי מה שרשמת ביומן בשבועיים האחרונים.</p><button type="button" id="shopBtnF">תכין לי רשימת קניות</button>'; v.appendChild(el); el.querySelector('#shopBtnF').onclick=function(){ start(null,this); }; } }catch(e){} return r; }; }
   window.__shop2={parts:parts,menuPlan:menuPlan,fromMenu:fromMenu,fromDiary:fromDiary,show1:show1,cat:cat};
 }catch(e){ try{ console.error('shop2',e); }catch(_){} } })();
+
+/* ===== 30.12.26 (אביאל, מאיה יקיר): מי ששכח להזין צעדים אתמול יכול להשלים. כפתור קטן מתחת לשדה הצעדים; השרת מקבל d עד שבוע אחורה ===== */
+(function(){ var f=document.getElementById('sForm'), i=document.getElementById('sIn'); if(!f||!i||document.getElementById('sYest')) return; var Y=false, b=document.createElement('button'); b.type='button'; b.id='sYest'; b.className='ghost sm'; b.style.cssText='display:block;margin:8px 0 0;font-size:13px;padding:6px 10px';
+  function yd(){ var d=new Date(TODAY+'T12:00:00'); d.setDate(d.getDate()-1); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+  function draw(){ b.textContent=Y?'חזרה לצעדים של היום':'להזין צעדים של אתמול'; if(Y) i.placeholder='צעדים של אתמול'; }
+  f.insertAdjacentElement('afterend',b); draw();
+  b.onclick=function(){ Y=!Y; draw(); if(Y){ try{ i.focus(); }catch(e){} } else { try{ render(); }catch(e){} } };
+  if(typeof homeSteps==='function'){ var _hsY=homeSteps; homeSteps=function(){ var r=_hsY.apply(this,arguments); if(Y) i.placeholder='צעדים של אתמול'; return r; }; }
+  f.addEventListener('submit',function(e){ if(!Y) return; e.preventDefault(); e.stopImmediatePropagation(); var v=parseInt(String(i.value).replace(/[^0-9]/g,''),10); if(!(v>=0&&v<100000)){ toast('מקלידים מספר צעדים, למשל 8500',1); return; }
+    var d=yd(), sb=document.getElementById('sBtn'); if(sb) sb.disabled=true; i.value='';
+    api('steps',{n:v,d:d}).then(function(r){ D=r; Y=false; draw(); render(); toast('נשמר לאתמול · '+v.toLocaleString('en')+' צעדים'); }).catch(function(er){ i.value=v; toast(er.message||'לא נשמר',1); }).then(function(){ if(sb) sb.disabled=false; }); },true);
+})();
 </script>
 <script>
 (function(){ var b=document.getElementById('thBtn'); if(!b) return;
