@@ -14,12 +14,28 @@ window.__H0=location.hash; /* 10.12.26: נשמר לפני שהדשבורד מנ�
   if(Q.get('k')||Q.get('w')) history.replaceState(null,'',location.pathname);
   if(ls('coach_k')&&ls('coach_k')===ls('coach_w')) ls('coach_k',null); /* 28.12.26: הבונה רשם מאמן עצמאי כבעלים */
   var K=ls('coach_k'), W=ls('coach_w'); window.__MODE=W&&!K?'w':''; window.__AUTH=!!(K||W); window.__CK=K||''; /* 10.11.26: הבונה נפתח מיד, בלי לחכות לשרת */ window.__API=API;
-  function call(fn,args,ok,bad){ var body=K?{api:'coach',k:K,fn:fn,args:args}:{api:'staff',k:W,fn:fn,args:args};
+  /* 30.12.26 (אביאל: "הטעינה כשאני לוחץ איטית"): כל בקשה לשרת לוקחת 3-7 שניות.
+     READ = קריאות בלבד: שתי בקשות זהות באותו רגע הופכות לאחת. כל פעולה אחרת נחשבת כתיבה: מנתקת שיתוף (GEN) ומוחקת את השמור של אותו מתאמן, כדי שלא יוצג מידע ישן אחרי שמירה */
+  var GEN=0, NG={}, FLY={}, READ={dashboardClientCard:1,dashboardOverview:1,dashboardList:1,dashboardTasks:1,dashboardLeads:1,dashboardPulseC:1,dashboardExKg:1,dashboardFoodDay:2,dashboardWeekFacts:1};
+  var KEEP={dashboardStepsGoal:1,dashboardExKg:1,dashboardFoodDay:2}; /* קופסאות בכרטיס שמצוירות מיד מהשמור; המספר = כמה ארגומנטים זו קריאה (עם יותר זו שמירה) */
+  function isRead(fn,a){ return (READ[fn]&&a.length<=READ[fn])||(fn==='dashboardStepsGoal'&&a[1]==null)||SWR[fn]; }
+  function drop(n){ GEN++; if(!n) return; NG[n]=(NG[n]||0)+1; try{ localStorage.removeItem('mc_ov_'+n); Object.keys(localStorage).forEach(function(k){ if(k.indexOf('mc_y_')===0&&k.indexOf(JSON.stringify(n))>0) localStorage.removeItem(k); }); }catch(e){} }
+  function call(fn,args,ok,bad){
+    if(!isRead(fn,args)){ var n=typeof args[0]==='string'?args[0]:''; drop(n); return call0(fn,args,function(r){ drop(n); if(ok) ok(r); },bad); }
+    var k=GEN+'|'+fn+JSON.stringify(args), L=FLY[k]; if(L){ L.push([ok,bad]); return; } L=FLY[k]=[[ok,bad]];
+    var fin=function(i){ return function(v){ delete FLY[k]; L.forEach(function(x){ if(x[i]) try{ x[i](v); }catch(e){ setTimeout(function(){ throw e; }); } }); }; };
+    call0(fn,args,fin(0),fin(1)); }
+  function call0(fn,args,ok,bad){ var body=K?{api:'coach',k:K,fn:fn,args:args}:{api:'staff',k:W,fn:fn,args:args};
     fetch(API,{method:'POST',body:JSON.stringify(body)}).then(function(r){ return r.json(); })
       .then(function(j){ if(j&&j.ok){ if(ok) ok(j.r); } else { var m=(j&&j.error)||'שגיאה'; if(/מפתח לא תקין|לא בתוקף/.test(m)&&fn==='dashboardList'){ /* 11.11.26: רק כשהרשימה עצמה נדחית — לא כל שגיאה מוחקת את הכניסה */ ls('coach_k',null); ls('coach_w',null); setTimeout(function(){ location.reload(); },1800); } if(bad) bad(new Error(m)); } })
       .catch(function(){ if(bad) bad(new Error('אין חיבור לשרת. נסו שוב בעוד רגע')); }); }
   function runner(s,f){ return new Proxy({}, {get:function(_,p){ if(p==='withSuccessHandler') return function(h){ return runner(h,f); }; if(p==='withFailureHandler') return function(h){ return runner(s,h); }; if(p==='withUserObject') return function(){ return runner(s,f); };
-    return function(){ var args=[].slice.call(arguments); if(!SWR[p]||!s||SEEN[p]||args.some(Boolean)) return call(p,args,s,f); SEEN[p]=1; /* רק בקריאה הראשונה בכניסה */
+    return function(){ var args=[].slice.call(arguments); if(p==='dashboardStepsGoal'&&args[1]==null) args.length=1; /* בלי מספר = קריאה */
+      if(KEEP[p]&&s&&!window.__gsr&&args.length===KEEP[p]&&args[0]){ var yk='mc_y_'+p+JSON.stringify(args), was='', shown=false, g=NG[args[0]]||0; try{ was=localStorage.getItem(yk)||''; }catch(e){}
+        if(was){ try{ var yv=JSON.parse(was); shown=true; Promise.resolve().then(function(){ s(yv); }); }catch(e){} }
+        return call(p,args,function(r){ var j=''; try{ j=JSON.stringify(r); if(g===(NG[args[0]]||0)) localStorage.setItem(yk,j); }catch(e){} if(shown&&j===was) return;
+          var ae=document.activeElement; if(shown&&ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&ae.closest('#cardBody')) return; /* מקלידים בכרטיס: לא מציירים מתחת לאצבע */ s(r); },shown?function(){}:f); }
+      if(!SWR[p]||!s||SEEN[p]||args.some(Boolean)) return call(p,args,s,f); SEEN[p]=1; /* רק בקריאה הראשונה בכניסה */
       /* 11.11.26: קופסאות שנטענות מאוחר (מאכלים לבדיקה, ניצחונות, פגישות...) מצוירות מיד מהשמור בטלפון, ומתעדכנות רק אם משהו השתנה — בלי קפיצות בכניסה */
       var key='mc_x_'+p+(args.length?JSON.stringify(args):''), old=ls(key), had=false; if(old){ try{ var v=JSON.parse(old); had=true; Promise.resolve().then(function(){ s(v); }); }catch(e){ old=''; } }
       call(p,args,function(r){ var j=''; try{ j=JSON.stringify(r); }catch(e){} if(had&&j===old) return; try{ if(j&&j.length<400000) localStorage.setItem(key,j); }catch(e){} s(r); },had?function(){}:f); }; }}); }
@@ -700,10 +716,15 @@ function baCollage(d){ var W=1080, H=1350, cv=document.createElement('canvas'); 
 /* 30.10.26 אביאל: "לוקח המון זמן להיפתח" — הכרטיס נשמר במכשיר בלי התמונות הכבדות (קודם השמירה נכשלה בגלל גודל), ונטען מראש למתאמנים האחרונים */
 function cardSlim(d){ return JSON.stringify({at:Date.now(),d:d},function(k,v){ return typeof v==='string'&&v.length>20000?'':v; }); }
 function cardSave(name,d){ var js=cardSlim(d); try{ localStorage.setItem('mc_card_'+name,js); }catch(e){ try{ Object.keys(localStorage).filter(function(k){ return k.indexOf('mc_card_')===0&&k!=='mc_card_'+name; }).forEach(function(k){ localStorage.removeItem(k); }); localStorage.setItem('mc_card_'+name,js); }catch(e2){} } }
+function ovSave(n,o){ try{ localStorage.setItem('mc_ov_'+n,JSON.stringify({at:Date.now(),d:o})); }catch(e){} }
+function ovLoad(n){ try{ var c=JSON.parse(localStorage.getItem('mc_ov_'+n)||'null'); return c&&Date.now()-c.at<3*864e5?c.d:null; }catch(e){ return null; } }
 var CARDPRE=false; function cardPrefetch(){ if(CARDPRE) return; CARDPRE=true; var rc=[]; try{ rc=JSON.parse(localStorage.getItem('m_recent')||'[]'); }catch(e){} rc=rc.slice(0,5);
   /* 11.11.26 (אביאל: "שיהיה מהיר יותר"): כרטיס לוקח לשרת 5-10 שניות. טוענים מראש את כל המתאמנים הפעילים, 3 במקביל, כך שפתיחה מראה מיד את השמור */
   try{ ((L&&L.clients)||[]).forEach(function(c){ if(c.status==='פעיל'&&rc.indexOf(c.name)<0) rc.push(c.name); }); }catch(e){}
-  var q=rc.slice(), run=function(){ var n=q.shift(); if(!n) return; if(CARD[n]) return run(); google.script.run.withSuccessHandler(function(d){ CARD[n]=d; cardSave(n,d); setTimeout(run,300); }).withFailureHandler(function(){ setTimeout(run,300); }).dashboardClientCard(n); };
+  var fresh=function(k,min){ try{ var m=(localStorage.getItem(k)||'').slice(0,40).match(/"at":(\d+)/); return !!m&&Date.now()-m[1]<min*6e4; }catch(e){ return false; } };
+  /* 30.12.26: אחרי הכרטיסים נטענת מראש גם הסקירה (המשקל, האוכל והצעדים בראש הכרטיס), רק למי שאין לו שמור מהשעות האחרונות */
+  var oq=rc.slice(), ovRun=function(){ var n=oq.shift(); if(!n) return; if(fresh('mc_ov_'+n,240)) return ovRun(); google.script.run.withSuccessHandler(function(o){ ovSave(n,o); setTimeout(ovRun,300); }).withFailureHandler(function(){ setTimeout(ovRun,300); }).dashboardOverview(n); };
+  var q=rc.slice(), run=function(){ var n=q.shift(); if(!n) return ovRun(); if(CARD[n]||fresh('mc_card_'+n,20)) return run(); google.script.run.withSuccessHandler(function(d){ CARD[n]=d; cardSave(n,d); setTimeout(run,300); }).withFailureHandler(function(){ setTimeout(run,300); }).dashboardClientCard(n); };
   run(); run(); run(); }
 setTimeout(function w(){ if(!(typeof L!=='undefined'&&L&&L.clients)) return setTimeout(w,1000); cardPrefetch(); },4000);
 function openCard(name){ try{ var rc=JSON.parse(localStorage.getItem('m_recent')||'[]').filter(function(x){ return x!==name; }); rc.unshift(name); localStorage.setItem('m_recent',JSON.stringify(rc.slice(0,5))); }catch(e){} var ov=document.createElement('div'); ov.className='ov'; ov.id='ov'; ov.innerHTML='<div class="sheet"><div class="sh"><h2>'+esc(name)+'</h2><button class="x" aria-label="סגירה">×</button></div><div id="cardBody"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>';
@@ -719,7 +740,7 @@ function openCard(name){ try{ var rc=JSON.parse(localStorage.getItem('m_recent')
 document.addEventListener('click',function(e){ var b=e.target&&e.target.closest&&e.target.closest('[data-fday]'); if(!b) return; var p=String(b.dataset.fday).split('/'), now=new Date(), y=now.getFullYear(), dt=new Date(y,(+p[1]||1)-1,+p[0]||1); if(dt-now>2*864e5) dt.setFullYear(y-1);
   var iso=dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2), box=document.getElementById('fdayBox'); if(!box) return; document.querySelectorAll('.fb.sel').forEach(function(x){ x.classList.remove('sel'); }); b.classList.add('sel');
   box.innerHTML='<div class="skel" style="height:60px;margin-top:8px"></div>';
-  google.script.run.withSuccessHandler(function(r){ var it=(r&&r.items)||[]; if(!it.length){ box.innerHTML='<div class="s" style="font-size:13px;color:var(--mute);margin-top:8px">לא נרשם כלום ב-'+esc(b.dataset.fday)+'</div>'; return; }
+  google.script.run.withSuccessHandler(function(r){ if(!b.classList.contains('sel')) return; var it=(r&&r.items)||[]; if(!it.length){ box.innerHTML='<div class="s" style="font-size:13px;color:var(--mute);margin-top:8px">לא נרשם כלום ב-'+esc(b.dataset.fday)+'</div>'; return; }
       var t={k:0,p:0,c:0,f:0}; it.forEach(function(x){ t.k+=+x.k||0; t.p+=+x.p||0; t.c+=+x.c||0; t.f+=+x.fat||0; });
       box.innerHTML='<div class="fday"><div class="fdh"><b>'+esc(b.dataset.fday)+'</b><span class="num">'+Math.round(t.k).toLocaleString('he-IL')+' קק״ל · ח '+Math.round(t.p)+' · פ '+Math.round(t.c)+' · ש '+Math.round(t.f)+'</span></div>'+it.map(function(x){ return '<div class="fdi"><span>'+esc(x.f)+(x.m?' <small>'+esc(x.m)+'</small>':'')+'</span><span class="num">'+(+x.g?esc(x.g)+' ג׳ · ':'')+esc(x.k)+'</span></div>'; }).join('')+'</div>'; })
     .withFailureHandler(function(er){ box.innerHTML='<div class="s" style="color:var(--red)">'+esc(er.message)+'</div>'; }).dashboardFoodDay(b.dataset.fdn,iso); });
@@ -1084,7 +1105,7 @@ function renderCard(d){ var oh=$('#ov h2'); if(!d||!oh||oh.textContent!==d.name)
   $('#alSend').onclick=function(){ alGo(this.dataset.mode); };
   $('#alOther').onclick=function(e){ e.preventDefault(); alGo($('#alSend').dataset.mode==='pkg'?'link':'pkg'); };
   $('#alBtn').onclick=function(){ var bt=this; bt.disabled=true; google.script.run.withSuccessHandler(function(r){ bt.disabled=false; var beta=String(r.link).replace(/aviel-app\/(\?|index\.html\?)/,'aviel-app/beta/?'); $('#alBox').innerHTML='<div>'+esc(r.link)+'</div><div class="kv"><a class="btn p" href="'+esc(r.link)+'" target="_blank" rel="noopener" style="flex:1">פתיחת האפליקציה שלו/ה</a><button class="btn" id="alCopy">העתקה</button></div>'; $('#alCopy').onclick=function(){ var t=document.createElement('textarea'); t.value=r.link; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); toast('הועתק'); }catch(e){} t.remove(); }; }).withFailureHandler(function(e){ bt.disabled=false; $('#alBox').textContent=e.message; }).dashboardAppLink(d.name); };
-  (function(){ var si=$('#sgIn'), sb=$('#sgSave'); if(!si||!sb) return; google.script.run.withSuccessHandler(function(r){ r=r||{}; if(r.n) si.value=r.n; si.placeholder=r.sug?'אוטומטי: '+r.sug:'למשל 8000'; var hn=document.createElement('div'); hn.className='s'; hn.style.cssText='font-size:12.5px;color:var(--mute);margin-top:4px'; hn.textContent=r.sug?'בלי יעד ידני: '+r.sug.toLocaleString('he-IL')+' (ממוצע שבועיים + 2,000)':'בלי יעד ידני: ממוצע שבועיים + 2,000, אחרי 5 ימים של צעדים'; if(r.bonus) hn.textContent+=' · עליות רמה: +'+r.bonus.toLocaleString('he-IL'); si.parentNode.parentNode.appendChild(hn); }).dashboardStepsGoal(d.name);
+  (function(){ var si=$('#sgIn'), sb=$('#sgSave'); if(!si||!sb) return; google.script.run.withSuccessHandler(function(r){ r=r||{}; if(r.n) si.value=r.n; si.placeholder=r.sug?'אוטומטי: '+r.sug:'למשל 8000'; var ph0=si.parentNode.parentNode.querySelector('.sgHint'); if(ph0) ph0.remove(); var hn=document.createElement('div'); hn.className='s sgHint'; hn.style.cssText='font-size:12.5px;color:var(--mute);margin-top:4px'; hn.textContent=r.sug?'בלי יעד ידני: '+r.sug.toLocaleString('he-IL')+' (ממוצע שבועיים + 2,000)':'בלי יעד ידני: ממוצע שבועיים + 2,000, אחרי 5 ימים של צעדים'; if(r.bonus) hn.textContent+=' · עליות רמה: +'+r.bonus.toLocaleString('he-IL'); si.parentNode.parentNode.appendChild(hn); }).dashboardStepsGoal(d.name);
     sb.onclick=function(){ var n=parseInt(String(si.value).replace(/[^0-9]/g,''),10)||0; sb.disabled=true; google.script.run.withSuccessHandler(function(){ sb.disabled=false; toast(n?'יעד צעדים נשמר, מופיע אצלו/ה באפליקציה':'חזר ליעד האוטומטי'); }).withFailureHandler(function(e){ sb.disabled=false; toast(e.message); }).dashboardStepsGoal(d.name,n); }; })();
   moWire(d);
   var dlc=$('#delC'); if(dlc){ dlc.onclick=function(){ $('#delQ').hidden=false; dlc.hidden=true; }; $('#delNo').onclick=function(){ $('#delQ').hidden=true; dlc.hidden=false; };
@@ -1635,7 +1656,7 @@ google.script.run.withSuccessHandler(function(d){ swrSave('leads',d||[]); LEADS=
         pb.innerHTML=L.map(function(g){ return '<div class="om-pr"><b>'+esc(g.pose)+' <small>('+g.n+')</small></b><div class="om-pi"><figure><img src="'+g.first.data+'" alt="'+esc(g.pose)+' ראשונה"><figcaption>'+dd(g.first)+'</figcaption></figure>'+(g.last?'<figure><img src="'+g.last.data+'" alt="'+esc(g.pose)+' אחרונה"><figcaption>'+dd(g.last)+'</figcaption></figure>':'<div class="om-e">תמונה אחת עד עכשיו</div>')+'</div></div>'; }).join(''); }).catch(function(e){ pb.innerHTML='<div class="om-e">'+esc(e.message||String(e))+'</div>'; ph.dataset.ld=''; }); });
     var vis=function(){ box.style.display=CTAB==='over'?'':'none'; ph.style.display=box.style.display; }; vis(); var g0=window.__ctGo; if(g0&&!g0.__om){ window.__ctGo=function(k){ g0(k); vis(); }; window.__ctGo.__om=1; } bar.addEventListener('click',function(){ setTimeout(vis,0); });
     var nm=d.name, show=function(o){ if(document.getElementById('ovMain')===box) draw(box,o); };
-    if(OVC[nm]) show(OVC[nm]); gsr('dashboardOverview',nm).then(function(o){ OVC[nm]=o; show(o); }).catch(function(e){ if(!OVC[nm]) box.innerHTML='<div class="om-e">'+esc(e.message||String(e))+'</div>'; }); }
+    if(!OVC[nm]) OVC[nm]=ovLoad(nm); if(OVC[nm]) show(OVC[nm]); gsr('dashboardOverview',nm).then(function(o){ var same=OVC[nm]&&JSON.stringify(OVC[nm])===JSON.stringify(o); OVC[nm]=o; ovSave(nm,o); if(!same) show(o); }).catch(function(e){ if(!OVC[nm]) box.innerHTML='<div class="om-e">'+esc(e.message||String(e))+'</div>'; }); }
   var _ct=cardTabs; cardTabs=function(d){ var r=_ct.apply(this,arguments); try{ mount(d); }catch(e){} return r; };
 })();
 </script>
