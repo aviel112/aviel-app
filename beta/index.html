@@ -5572,6 +5572,7 @@ function rotAfter(box,RP){ if(!RP) return; var wall=box.querySelector('.wall'), 
     try{ isMenu=!!(P&&P.mode!=='ערכים'&&P.menu&&P.menu.blocks&&P.menu.blocks.length); nm=isMenu&&typeof window.__nextMeal==='function'?window.__nextMeal():null; }catch(e){}
     return {T:T,k:k,isMenu:isMenu,nm:nm}; }
   function stepsData(){ var on=false; try{ on=typeof hxStepsOn==='function'&&hxStepsOn(); }catch(e){} return {on:on,n:+todayRow().steps||0,g:+(D&&D.stepsGoal)||0}; }
+  function wkPic(nm){ var t=String(nm||''), m=[[/גב|רחב|טרפז|pull/i,'wk-back.jpg'],[/חזה|כתפ|יד אחורית|push|עליון/i,'wk-push.jpg'],[/ישבן|מרחיק/,'wk-glutes.jpg'],[/ארבע ראשי|רגליים|המסטרינג|תאומים|מקרבים|תחתון|legs/i,'wk-legs.jpg']].filter(function(x){ return x[0].test(t); })[0]; return m?m[1]:'wk-full.jpg'; }
   function reqList(){ var out=[]; try{ var bl=document.querySelector('#extras > .blood'); if(bl&&/חובה/.test(bl.textContent||'')&&bl.querySelector('#bloodIn')) out.push({t:'בדיקות דם',s:'חובה',k:'blood'}); }catch(e){}
     try{ if(typeof ciOpen==='function'&&ciOpen()&&D&&!D.checkinDone&&(typeof FEAT!=='function'||FEAT('checkin'))) out.push({t:'צ׳ק-אין שבועי',s:'נפתח השבוע',k:'ci'}); }catch(e){}
     return out; }
@@ -5592,7 +5593,7 @@ function rotAfter(box,RP){ if(!RP) return; var wall=box.querySelector('.wall'), 
   function setMore(o,save){ var m=$('h2more'); if(!m) return; if(m.open!==!!o) m.open=!!o; if(save) try{ localStorage.setItem(MK,o?'1':'0'); }catch(e){} }
   function ensure(sec){ var root=$('h2'), more=$('h2more');
     if(!root){ root=document.createElement('div'); root.id='h2';
-      root.innerHTML='<div class="h2hi" id="h2hi"></div><div class="h2hero" id="h2hero"></div><div class="h2tiles" id="h2tiles"></div><div id="h2sheet" hidden></div><div id="h2goals"></div><div id="h2req"></div><div id="h2msg"></div>';
+      root.innerHTML='<div class="h2hi" id="h2hi"></div><div class="h2hero" id="h2hero"></div><div class="h2gt h2day">היום</div><div id="h2tiles"></div><div id="h2sheet" hidden></div><div id="h2goals"></div><div id="h2req"></div><div id="h2msg"></div>';
       root.addEventListener('click',onClick); try{ if(mo) mo.observe(root.querySelector('#h2sheet'),{childList:true}); }catch(e){} }
     if(!more){ more=document.createElement('details'); more.id='h2more'; more.innerHTML='<summary><span>עוד</span>'+CH+'</summary><div class="h2mb" id="h2mb"></div>';
       more.open=false; /* 30.12.26: תמיד נפתח סגור, כדי שהשקילה, האוכל והאימון יהיו מול העיניים */
@@ -5615,17 +5616,21 @@ function rotAfter(box,RP){ if(!RP) return; var wall=box.querySelector('.wall'), 
   function paintSheet(){ var s=$('h2sheet'); if(!s) return; s.hidden=!SH; s.dataset.m=SH; [].forEach.call(document.querySelectorAll('#h2tiles [data-h2]'),function(b){ var k=b.dataset.h2; if(k==='weigh'||k==='steps') b.setAttribute('aria-expanded',String(SH===k)); }); }
   function paint(hx){
     var hh=hx.querySelector('.hxh'); put($('h2hi'),'hi',E(hh?hh.textContent:''));
-    var H=heroData(), long=String(H.h||'').length>13;
-    put($('h2hero'),'hero','<div class="h2l">'+E(H.l)+'</div>'+(H.h?'<div class="h2h'+(long?' sm':'')+'">'+E(H.h)+'</div>':'')+(H.s?'<div class="h2s'+(H.h?'':' lone')+'">'+E(H.s)+'</div>':'')+(H.b?'<button type="button" class="h2go'+(H.soft?' soft':'')+'" data-a="'+H.a+'">'+E(H.b)+'</button>':''));
+    var H=heroData();
+var pic=(H.a==='start'||H.a==='resume')&&!H.soft?wkPic(H.h):'';
+    put($('h2hero'),'hero','<div class="h2nx">'+(pic?'<img src="'+pic+'" alt="" width="84" height="64">':'')+'<div><div class="h2l">'+E(H.l)+'</div>'+(H.h?'<div class="h2h">'+E(H.h)+'</div>':'')+(H.s?'<div class="h2s'+(H.h?'':' lone')+'">'+E(H.s)+'</div>':'')+'</div></div>'+(H.b?'<button type="button" class="h2go'+(H.soft?' soft':'')+'" data-a="'+H.a+'">'+E(H.b)+'</button>':''));
     var W=weighData(hx), F=foodData(), S=stepsData(), t='';
     var fmt=function(n){ return (n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(1); };
-    t+='<button type="button" class="h2t" data-h2="weigh" aria-controls="h2sheet"><span class="h2l">שקילה</span><b class="h2n">'+(W.kg!=null?W.kg:'—')+'</b><span class="h2s">'+(W.dl!=null?'<bdi dir="ltr">'+fmt(W.dl)+'</bdi> השבוע':(W.kg!=null?'ק״ג':'עוד אין שקילה'))+'</span><span class="h2f"><span class="h2a">'+(W.today?'תיקון':'לשקול')+'</span></span></button>';
-    if(F.T&&(F.k||!F.isMenu)){ var left=Math.round(F.T-F.k), ns=N(Math.abs(left));
-      t+='<button type="button" class="h2t" data-h2="'+(F.isMenu?'meal':'food')+'"><span class="h2l">אוכל</span><b class="h2n'+(ns.length>5?' sm':'')+'">'+ns+'</b><span class="h2s">'+(left>=0?'קל׳ נשארו':'קל׳ מעל היעד')+'</span><span class="h2f"><span class="h2bar"><i'+(left<0?' class="over"':'')+' style="width:'+Math.max(0,Math.min(100,F.k/F.T*100))+'%"></i></span></span></button>'; }
-    else if(F.isMenu) t+='<button type="button" class="h2t" data-h2="meal"><span class="h2l">אוכל</span><b class="h2n tx">תפריט</b><span class="h2s">'+E(F.nm&&F.nm.title?F.nm.title:'התפריט של היום')+'</span><span class="h2f"><span class="h2a">לפתיחה</span></span></button>';
-    else t+='<button type="button" class="h2t" data-h2="food"><span class="h2l">אוכל</span><b class="h2n tx">יומן</b><span class="h2s">'+(F.k?N(F.k)+' קל׳ היום':'היומן של היום')+'</span><span class="h2f"><span class="h2a">לפתיחה</span></span></button>';
-    if(S.on){ var sn=N(S.n); t+='<button type="button" class="h2t" data-h2="steps" aria-controls="h2sheet"><span class="h2l">צעדים</span><b class="h2n'+(sn.length>5?' sm':'')+'">'+sn+'</b><span class="h2s">'+(S.g?'מ-'+N(S.g):'היום')+'</span><span class="h2f">'+(S.g?'<span class="h2bar"><i style="width:'+Math.max(0,Math.min(100,S.n/S.g*100))+'%"></i></span>':'<span class="h2a">לעדכן</span>')+'</span></button>'; }
-    var tl=$('h2tiles'); if(tl){ tl.classList.toggle('two',!S.on); put(tl,'tiles',t); }
+    /* 30.12.26 (אביאל: "לא עם טבעות זה גרוע, תעשה את זה בצורה הכי ברורה שיש"): שורה לכל דבר — מה זה, כמה נשאר במילים, ופעולה. וי ירוק כשזה נעשה */
+    var row=function(x){ return '<button type="button" class="h2k'+(x.ok?' ok':'')+(x.over?' over':'')+'" '+x.at+'><i class="h2ck" aria-hidden="true">'+(x.ok?'<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4L18 8"/></svg>':'')+'</i><span class="h2kt"><b>'+x.l+'</b><span class="h2s">'+x.s+'</span>'+(x.v!=null?'<span class="h2bar"><i style="width:'+Math.max(0,Math.min(100,x.v*100))+'%"></i></span>':'')+'</span>'+(x.a?'<span class="h2wa'+(x.big?'':' soft')+'">'+x.a+'</span>':'')+'</button>'; };
+    var kgT=W.kg!=null?W.kg+' ק״ג':'';
+    t+=row({l:'משקל',ok:W.today,s:W.today?'נשקלת היום: '+kgT:kgT?'האחרון: '+kgT:'עוד לא נשקלת',a:W.today?'תיקון':'לשקול',big:!W.today,at:'data-h2="weigh" aria-controls="h2sheet"'});
+    var left=Math.round(F.T-F.k), fa='data-h2="'+(F.isMenu?'meal':'food')+'"', nmT=F.nm&&F.nm.title?E(F.nm.title):'';
+    if(F.isMenu&&!F.k) t+=row({l:'אוכל',s:nmT?'הבא בתפריט: '+nmT:'התפריט של היום',a:'לתפריט',at:fa});
+    else if(F.T) t+=row({l:'אוכל',ok:F.k>=F.T*.85&&left>=-F.T*.05,over:left<-F.T*.05,s:left<0?N(-left)+' קלוריות מעל היעד':F.k?'נשארו '+N(left)+' קלוריות':'היעד היום: '+N(F.T)+' קלוריות',v:F.k/F.T,a:'להוסיף',at:fa});
+    else t+=row({l:'אוכל',s:F.k?'רשמת '+N(F.k)+' קלוריות היום':'היומן של היום',a:'להוסיף',at:fa});
+    if(S.on) t+=row({l:'צעדים',ok:S.g>0&&S.n>=S.g,s:S.g?(S.n>=S.g?'הגעת ליעד: '+N(S.n)+' צעדים':S.n?N(S.n)+' מתוך '+N(S.g):'היעד היום: '+N(S.g)+' צעדים'):(S.n?N(S.n)+' צעדים היום':'עוד לא נרשמו היום'),v:S.g?S.n/S.g:null,a:'לעדכן',at:'data-h2="steps" aria-controls="h2sheet"'});
+    put($('h2tiles'),'tiles',t);
     put($('h2goals'),'goals',goalsHtml());
     put($('h2req'),'req',reqList().map(function(r){ return '<button type="button" class="h2r" data-req="'+r.k+'"><span><b>'+E(r.t)+'</b><small>'+E(r.s)+'</small></span>'+CH+'</button>'; }).join(''));
     /* נשמר: הטופס נסגר והמספר מופיע באריח */
@@ -5675,19 +5680,19 @@ function rotAfter(box,RP){ if(!RP) return; var wall=box.querySelector('.wall'), 
     '#h2 .h2hi{font-size:15px;color:var(--mute)}'+
     '#h2 .h2l{display:block;font-size:13px;font-weight:600;color:var(--gold);letter-spacing:.01em}'+
     '#h2 .h2s{display:block;font-size:13.5px;color:var(--mute);line-height:1.35}'+
-    '#h2 .h2hero{margin-top:26px}'+
-    '#h2 .h2h{font-size:40px;font-weight:700;line-height:1.08;letter-spacing:-.02em;margin:8px 0 8px;overflow-wrap:anywhere}#h2 .h2h.sm{font-size:30px}'+
+    '#h2 .h2hero{margin-top:18px}'+
+    '#h2 .h2h{font-size:20px;font-weight:700;line-height:1.2;margin:3px 0;overflow-wrap:anywhere}'+
     '#h2 .h2hero .h2s{font-size:15px}#h2 .h2hero .h2s.lone{font-size:17px;color:var(--text);margin-top:10px}'+
-    '#h2 .h2go{display:block;width:100%;height:54px;margin-top:22px;border:0;border-radius:16px;background:var(--gold);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer}'+
+    '#h2 .h2go{display:block;width:100%;height:54px;margin-top:14px;border:0;border-radius:16px;background:var(--gold);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer}'+
     '#h2 .h2go.soft{background:none;color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}'+
-    '#h2 .h2go:focus-visible,#h2 .h2t:focus-visible,#h2 .h2r:focus-visible,#h2more summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}'+
-    '#h2 .h2tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:26px}#h2 .h2tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}'+
-    '#h2 .h2t{display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:128px;margin:0;padding:14px 11px 12px;border:0;border-radius:20px;background:var(--panel);color:var(--text);text-align:start;cursor:pointer}'+
-    '#h2 .h2t[aria-expanded="true"]{box-shadow:inset 0 0 0 1px var(--gold)}'+
-    '#h2 .h2n{display:block;font-size:26px;font-weight:600;line-height:1.15;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums;white-space:nowrap}#h2 .h2n.sm{font-size:21px;line-height:1.43}#h2 .h2n.tx{font-size:22px;line-height:1.36;letter-spacing:0}'+
-    '#h2 .h2t .h2s{margin-top:2px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
-    '#h2 .h2f{display:block;margin-top:auto;padding-top:10px}#h2 .h2a{font-size:15px;font-weight:600;color:var(--gold)}'+
-    '#h2 .h2bar{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-bottom:7px}#h2 .h2bar i{display:block;height:100%;border-radius:2px;background:var(--gold)}#h2 .h2bar i.over{background:var(--bad)}'+
+    '#h2 .h2go:focus-visible,#h2 .h2k:focus-visible,#h2 .h2r:focus-visible,#h2more summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}'+
+    '#h2 .h2nx{display:flex;align-items:center;gap:14px}#h2 .h2nx img{width:84px;height:64px;flex:none;object-fit:cover;border-radius:14px}#h2 .h2nx>div{min-width:0}'+
+    '#h2 .h2day{margin:26px 0 4px}'+
+    '#h2 .h2k{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;margin:0;padding:14px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--text);text-align:start;cursor:pointer}'+
+    '#h2 .h2ck{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--mute);opacity:.55}#h2 .ok .h2ck{border:0;opacity:1;background:var(--good,#5cc489)}#h2 .h2ck svg{display:block;width:26px;height:26px;fill:none;stroke:var(--bg,#000);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}'+
+    '#h2 .h2kt{flex:1;min-width:0}#h2 .h2kt b{display:block;font-size:19px;font-weight:700;line-height:1.25}#h2 .h2kt .h2s{font-size:15.5px;margin-top:2px}#h2 .over .h2s{color:var(--bad,#e5484d)}'+
+    '#h2 .h2bar{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:9px}#h2 .h2bar i{display:block;height:100%;border-radius:3px;background:var(--gold)}#h2 .ok .h2bar i{background:var(--good,#5cc489)}#h2 .over .h2bar i{background:var(--bad,#e5484d)}'+
+    '#h2 .h2wa{flex:none;min-width:78px;padding:11px 14px;border-radius:12px;background:var(--gold);color:var(--ink);font-size:16px;font-weight:700;text-align:center}#h2 .h2wa.soft{background:var(--panel);color:var(--text)}'+
     '#h2 .h2ch,#h2more .h2ch{width:9px;height:15px;flex:none;color:var(--mute);opacity:.7}'+
     /* האזור הנפתח: כרטיס השקילה המקורי, בלי מסגרת נוספת סביבו */
     '#h2sheet{margin-top:10px}#h2sheet[hidden]{display:none}#h2sheet>.card{margin:0;border-radius:20px;box-shadow:none;border:0;background:var(--panel)}'+
@@ -5708,7 +5713,10 @@ function rotAfter(box,RP){ if(!RP) return; var wall=box.querySelector('.wall'), 
     '#h2more>summary .h2ch{transform:rotate(-90deg);transition:transform .2s}#h2more[open]>summary .h2ch{transform:rotate(90deg)}'+
     '#h2more .h2mb{padding-top:4px}'+
     '#h2more #hx{overflow:visible}#h2more #hx .hxbg,#h2more #hx .hxbrand,#h2more #hx .hxh,#h2more #hx #qAct{display:none!important}#h2more #hx .hxin{padding-top:0}#h2more #hx .hxs{margin-bottom:12px}'+
-    '@media (max-width:374px){#h2 .h2tiles{gap:8px}#h2 .h2t{padding:13px 9px 11px}#h2 .h2n{font-size:23px}#h2 .h2n.sm{font-size:19px}#h2 .h2h{font-size:36px}}'+
+    /* 30.12.26: מסך ההתקדמות באותו מראה: בלי קופסה בתוך קופסה, קווים דקים במקום מסגרות */
+    'body.h2on section[data-view="prog"] .card{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding-inline:0}body.h2on section[data-view="prog"] #progHero{border-top:0;padding-top:4px}'+
+    'body.h2on section[data-view="prog"] #progHero .phv{background:none;padding:0;border:0}body.h2on section[data-view="prog"] .tgoal{background:none;border:0;border-radius:0;padding:12px 0}body.h2on section[data-view="prog"] .tgoal+.tgoal{border-top:1px solid var(--line)}'+
+    '@media (max-width:374px){#h2 .h2k{gap:10px}#h2 .h2wa{min-width:66px;padding:10px}}'+
     '@media (prefers-reduced-motion:reduce){#h2more>summary .h2ch{transition:none}}';
   document.head.appendChild(st);
   try{ apply(); }catch(e){}
