@@ -3657,7 +3657,7 @@ var _renderTrainWK=renderTrain; renderTrain=function(){ _renderTrainWK.apply(thi
       card.querySelectorAll('.opt>b').forEach(function(b){ var t=b.textContent.replace(/\s*[–-]\s*לבחור\s*1\s*:?\s*$/,'').replace(/^לבחור 1\s*:?$/,'לבחור אחד').replace(/:$/,''); if(t!==b.textContent) b.textContent=t; });
       card.querySelectorAll('p.plain').forEach(function(p){ var t=p.textContent.trim();
         var m=t.match(/^(ערכים ממוצעים|ערכי הארוחה)[^:]*:\s*(.*)$/); if(m){ var g=function(re){ var x=m[2].match(re); return x?Math.round(+x[1].replace(/,/g,'')):null; }, k=g(/([\d.,]+)\s*קלוריות/), pr=g(/([\d.,]+)\s*גרם חלבון/), c=g(/([\d.,]+)\s*גרם פחמימ/), f=g(/([\d.,]+)\s*גרם שומן/);
-          var d=document.createElement('div'); d.className='mvals'; d.innerHTML=(k!=null?'<span class="k">כ-<b>'+k+'</b> קק״ל</span>':'')+(pr!=null?'<span><i style="background:#5b9be0"></i>חלבון <b>'+pr+'</b></span>':'')+(c!=null?'<span><i style="background:#d9a347"></i>פחמימה <b>'+c+'</b></span>':'')+(f!=null?'<span><i style="background:#c46b9e"></i>שומן <b>'+f+'</b></span>':''); p.replaceWith(d);
+          /* 30.12.26 (אביאל: "אם משהו מבלבל תסיר אותו"): שורת חלבון/פחמימה/שומן בתחתית הארוחה ירדה — מתאמנת הבינה "שומן 9" כ-9 גרם אבוקדו. הקלוריות נשארות ליד שם הארוחה */ p.remove();
           var h3=card.querySelector('.mealhead h3'); if(h3&&k!=null&&!h3.querySelector('.mkc')) h3.insertAdjacentHTML('beforeend','<span class="mkc">'+k+' קק״ל</span>'); return; }
         if(!p.classList.contains('mitem')&&!p.querySelector('b')) p.classList.add('mquiet'); });
     }); }
