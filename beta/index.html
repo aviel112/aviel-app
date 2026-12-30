@@ -5659,6 +5659,9 @@ function rotAfter(box,RP){ if(!RP) return; var wall=box.querySelector('.wall'), 
   if(typeof renderExtras==='function'){ var _reH2=renderExtras; renderExtras=function(){ var r=_reH2.apply(this,arguments); try{ if(!busy){ busy=true; try{ fixSheet(); }finally{ try{ if(mo) mo.takeRecords(); }catch(e){} busy=false; } } }catch(e){} return r; }; }
   if(typeof renderTodayCard==='function'){ var _rtH2=renderTodayCard; renderTodayCard=function(){ var r=_rtH2.apply(this,arguments); try{ if(!busy){ busy=true; try{ fixSheet(); }finally{ try{ if(mo) mo.takeRecords(); }catch(e){} busy=false; } } }catch(e){} return r; }; }
   var _rH2=render; render=function(){ var r=_rH2.apply(this,arguments); try{ apply(); }catch(e){} return r; };
+  /* 30.12.26: שמירת משקל שנכשלה סגרה את הטופס והמספר נעלם, אז זה נראה כאילו אי אפשר להזין. עכשיו הטופס נפתח שוב עם המספר, והסיבה נשארת כתובה עד שמירה מוצלחת */
+  function wErr(t){ var f=$('wForm'), n=$('wErr'); if(!t){ if(n) n.remove(); return; } if(!f) return; if(!n){ n=document.createElement('div'); n.id='wErr'; n.setAttribute('role','alert'); n.style.cssText='font-size:14px;line-height:1.4;color:var(--text);margin-top:8px'; f.after(n); } n.textContent='המשקל לא נשמר. '+t; }
+  if(typeof api==='function'){ var _apH2=api; api=function(a,p){ var r=_apH2.apply(this,arguments); if(a==='weigh'&&r&&r.then&&!(p&&p.del)) r.then(function(){ wErr(''); },function(er){ setTimeout(function(){ try{ SH='weigh'; paintSheet(); wErr((er&&er.message)||'לנסות שוב'); }catch(e){} },60); }); return r; }; }
   if(typeof show==='function'){ var _shH2=show; show=function(tab){ var r=_shH2.apply(this,arguments); try{ if(tab==='home') apply(); }catch(e){} return r; }; }
   try{ var sec0=document.querySelector('section[data-view="home"]'); if(sec0&&typeof MutationObserver!=='undefined'){ mo=new MutationObserver(function(){ try{ apply(); }catch(e){} }); mo.observe(sec0,{childList:true}); } }catch(e){}
 
