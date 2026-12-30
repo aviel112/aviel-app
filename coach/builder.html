@@ -301,6 +301,7 @@ document.addEventListener('submit',function(e){ if(!e.target||e.target.id!=='xCm
     X._ts=Date.now(); if(pg) S.P=X; else S.M=X; saveDraft(); render(); toast(r.summary||'בוצע. בודקים ולוחצים "שמירה באפליקציה"'); var i2=$('#xCmd'); if(i2) i2.value='';
   }).catch(function(er){ toast(er.message||'לא הצלחתי',1); var b2=$('#xCmdGo'); if(b2){ b2.disabled=false; b2.textContent='בצע'; } var i3=$('#xCmd'); if(i3){ i3.disabled=false; i3.value=t; } }); });
 document.addEventListener('click',function(e){ var b=e.target&&e.target.closest&&e.target.closest('#bk'); if(!b) return; try{ saveDraft(); }catch(x){}
+  if(window.parent!==window){ window.parent.postMessage({bPane:'back'},location.origin); return; } /* פתוח בפאנל של מסך המאמן */
   var ref=document.referrer||''; if(history.length>1&&ref.indexOf('/coach/')>=0&&ref.indexOf('builder.html')<0) history.back(); else location.href='./?'+(SUBK?'w':'k')+'='+encodeURIComponent(K); });
 window.addEventListener('beforeunload',function(e){ if((S.M&&S.M._saved===false)||(S.P&&S.P._saved===false)){ e.preventDefault(); e.returnValue=''; } });
 document.addEventListener('keydown',function(e){ if(!AC||e.target!==AC.input) return; if(e.key==='ArrowDown'){ AC.i=Math.min(AC.list.length-1,AC.i+1); hiAC(); e.preventDefault(); } else if(e.key==='ArrowUp'){ AC.i=Math.max(0,AC.i-1); hiAC(); e.preventDefault(); } else if(e.key==='Enter'&&AC.list[AC.i]){ var x=AC.list[AC.i], cb=AC.onPick; closeAC(); cb(x); e.preventDefault(); } else if(e.key==='Escape') closeAC(); });
