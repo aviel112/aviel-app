@@ -1956,7 +1956,7 @@ body.h5home #qsI{border:0;border-radius:14px;background:var(--card);padding:0 14
 body.h5home #qsMic{font-size:0!important;width:46px;min-width:46px;min-height:46px;padding:0;border:0;border-radius:14px;background:var(--card);color:var(--mute);display:inline-flex;align-items:center;justify-content:center}
 body.h5home #qsMic::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:var(--h5mic) center/contain no-repeat;mask:var(--h5mic) center/contain no-repeat;--h5mic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v3'/%3E%3C/svg%3E")}
 body.h5home #qsMic.on{background:var(--red);color:#16130c}
-.h5s{font-size:15px;color:var(--mute);margin:30px 0 6px}
+.h5s{font-size:15px;color:var(--mute);margin:30px 0 6px}.h5goal{margin:14px 0 0}.h5goal>div{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.h5goal b{font-size:22px;font-weight:800}.h5goal span{font-size:15px}.h5goal small{margin-inline-start:auto;font-size:13px;color:var(--mute)}.h5goal>i{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}.h5goal u{display:block;height:100%;background:var(--blue);border-radius:2px}
 #h5a .h5s:first-child{margin-top:14px}
 .h5n{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;background:none;border:0;color:var(--ink);font:inherit;font-size:17px;text-align:start;cursor:pointer}
 .h5n:active,.h5c:active{opacity:.6}
@@ -2157,6 +2157,12 @@ body.h5home #qsMic.on{background:var(--red);color:#16130c}
     try{ var dn=nDone(); dn[x.n]=1; localStorage.setItem(nKey(),JSON.stringify(dn)); }catch(_){}
     if(ext||typeof composeWa!=='function'){ var a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); } else composeWa(u,x.n);
     safe(); });
+  /* 2.1.27 (אביאל בחר בסקר): יעד 20 חדשים עד 28.2.27. נספר מי שתאריך ההתחלה שלו מ-1.1.27 ושולם עליו משהו, בלי משפחה, בדיקה ומאמנים. לא מוצג למאמן עצמאי */
+  var GOAL={n:20,from:'2027-01-01',to:'2027-02-28'};
+  function goalHtml(){ try{ if(typeof sjSub==='function'&&sjSub()) return ''; var now=new Date(), end=new Date(GOAL.to+'T23:59:59'); if(now>end) return '';
+      var k=L.clients.filter(function(c){ return c.start>=GOAL.from&&c.start<=GOAL.to&&+c.paid>0&&!has(c.name,'משפחה')&&!has(c.name,'בדיקה')&&!has(c.name,'מאמן'); }).length;
+      var t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()), e0=new Date(end.getFullYear(),end.getMonth(),end.getDate()), days=Math.round((e0-t0)/864e5)+1, left=Math.max(0,GOAL.n-k), wk=Math.ceil(left/Math.max(1,days/7)*10)/10;
+      return '<div class="h5goal"><div><b><bdi dir="ltr">'+k+' / '+GOAL.n+'</bdi></b><span>חדשים עד 28.2</span><small>'+(left?'עוד '+days+' ימים, '+wk+' בשבוע':'היעד הושלם')+'</small></div><i><u style="width:'+Math.min(100,k/GOAL.n*100)+'%"></u></i></div>'; }catch(e){ return ''; } }
   function draw(){ var box=document.querySelector('section[data-v="clients"]'); if(!box) return;
     var g=document.getElementById('cxG'), more=box.querySelector(':scope>details.cxmore');
     if(!document.body.classList.contains('cx')||!g||g.parentNode!==box||typeof L==='undefined'||!L||!L.clients){ off(box); return; }
@@ -2169,6 +2175,7 @@ body.h5home #qsMic.on{background:var(--red);color:#16130c}
       else ha=needHtml(g);
       if(G.length&&h5view()==='list'){ if(ALL) ha=''; hb=listHtml(G); } /* 29.12: הרשימה הקצרה "מי צריך אותי היום" מעל הכרטיסים, רק מי שדורש טיפול ועם הודעה מוכנה */ else if(G.length) hb=tog('הציון השבועי')+'<div class="h5g">'+G.map(function(x){ return '<button type="button" class="h5c" data-cx="'+esc(x.c.name)+'" aria-label="'+esc(x.c.name+', ציון '+(x.s==null?'אין':x.s))+'">'+ring(x.s)+'<span>'+esc(x.f)+'</span>'+(x.pc&&!x.pc.stale?'<em class="h5p'+(x.pc.ok?'':' bad')+'" title="קצב בשבוע מול היעד"><bdi dir="ltr">'+x.pc.v+' / '+x.pc.t+'</bdi></em>':x.pc&&x.pc.stale?'<em class="h5p bad">בלי שקילה</em>':'')+'</button>'; }).join('')+'</div>';
       hb+=extHtml(); hb+=btn; }
+    ha=goalHtml()+ha;
     a.innerHTML=ha; b.innerHTML=hb;
     if(a.parentNode!==box||a.nextSibling!==g) box.insertBefore(a,g);
     if(b.parentNode!==box||b.previousSibling!==g) box.insertBefore(b,g.nextSibling);
