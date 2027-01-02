@@ -5618,7 +5618,7 @@ function rotAfter(box,RP){ if(!RP) return; var wall=box.querySelector('.wall'), 
     var hh=hx.querySelector('.hxh'); put($('h2hi'),'hi',E(hh?hh.textContent:''));
     var H=heroData();
 var pic=(H.a==='start'||H.a==='resume')&&!H.soft?wkPic(H.h):'';
-    put($('h2hero'),'hero','<div class="h2nx">'+(pic?'<img src="'+pic+'" alt="" width="84" height="64">':'')+'<div><div class="h2l">'+E(H.l)+'</div>'+(H.h?'<div class="h2h">'+E(H.h)+'</div>':'')+(H.s?'<div class="h2s'+(H.h?'':' lone')+'">'+E(H.s)+'</div>':'')+'</div></div>'+(H.b?'<button type="button" class="h2go'+(H.soft?' soft':'')+'" data-a="'+H.a+'">'+E(H.b)+'</button>':''));
+    put($('h2hero'),'hero','<div class="h2nx">'+(pic?'<img src="'+pic+'" alt="" width="84" height="64">':'')+'<div><div class="h2l">'+E(H.l)+'</div>'+(H.h?'<div class="h2h">'+E(H.h)+'</div>':'')+(H.s?'<div class="h2s'+(H.h?'':' lone')+'">'+E(H.s)+'</div>':'')+'</div></div>'+(H.b?'<button type="button" class="h2go'+(H.soft?' soft':'')+'" data-a="'+H.a+'">'+E(H.b)+'</button>':'')+(H.a==='start'&&!H.soft&&window.__homeWo?'<button type="button" class="h2nogym" data-a="homewo">'+(window.__homeWoDone&&window.__homeWoDone()?'האימון הביתי הושלם היום':'אין לי מכון היום')+'</button>':''));
     var W=weighData(hx), F=foodData(), S=stepsData(), t='';
     var fmt=function(n){ return (n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(1); };
     /* 30.12.26 (אביאל: "לא עם טבעות זה גרוע, תעשה את זה בצורה הכי ברורה שיש"): שורה לכל דבר — מה זה, כמה נשאר במילים, ופעולה. וי ירוק כשזה נעשה */
@@ -5650,6 +5650,7 @@ var pic=(H.a==='start'||H.a==='resume')&&!H.soft?wkPic(H.h):'';
     try{ var f=m==='steps'?$('sIn'):$('wIn'); if(f&&f.offsetParent!==null){ try{ f.focus({preventScroll:true}); }catch(e){ f.focus(); } } if(s) SIV.call(s,{behavior:'smooth',block:'center'}); }catch(e){} }
   document.addEventListener('click',function(e){ try{ var c=e.target.closest&&e.target.closest('#hx .gl'); if(!c||!c.querySelector('.wlogk')) return; e.preventDefault(); e.stopImmediatePropagation(); openSheet('weigh'); setTimeout(function(){ try{ var i=$('wIn'), y=i.getBoundingClientRect(); if(y.top<60||y.bottom>innerHeight-90) SIV.call(i,{block:'center',behavior:'instant'}); if(document.activeElement!==i) i.focus({preventScroll:true}); }catch(er){} },450); }catch(er){} },true);
   function onClick(e){ try{ var b=e.target.closest('[data-h2],[data-a],[data-req]'); if(!b||!$('h2').contains(b)) return;
+      if(b.dataset.a==='homewo'){ window.__homeWo(); return; }
       if(b.dataset.a){ var a=b.dataset.a, q=document.querySelector('#qAct [data-q="s"]'), g=$('hWoGo');
         if(a==='resume'&&g) g.click(); else if(a==='start'&&q) q.click(); else if(a==='start'&&g) g.click(); else go('train'); return; }
       if(b.dataset.req){ setMore(true,false); var k=b.dataset.req, t=k==='blood'?'בדיקות דם':'צ׳ק-אין שבועי', pb=null;
@@ -5893,6 +5894,46 @@ var pic=(H.a==='start'||H.a==='resume')&&!H.soft?wkPic(H.h):'';
     S.addEventListener('click',function(e){ if(e.target===S) close(); }); S.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); }); document.body.appendChild(S); load(); S.querySelector('#ydB').focus(); }
   function mount(){ var box=document.getElementById('menuBox'); if(!box||document.getElementById('ydBar')||!meals().length) return; box.insertAdjacentHTML('afterbegin',bar('היום',['ydGo','ydFw','ydBar'],false,true)); document.getElementById('ydGo').onclick=open; }
   var _rm=renderMenu; renderMenu=function(){ var r=_rm.apply(this,arguments); try{ mount(); }catch(e){} return r; };
+})();
+
+/* ===== 2.1.27 (אביאל: "תעשה את זה"): "אין לי מכון היום" — אימון ביתי קבוע בלי ציוד. 4 תרגילים, 40 שניות עבודה, 20 מנוחה, 3 סבבים.
+   לכל תרגיל גרסה קלה. בסיום נרשם כ"אימון ביתי" ביומן האירובי (הדקות שנעשו בפועל); האימון מהתוכנית לא מסומן כבוצע ומחכה למכון.
+   להחליף תרגיל: רק ברשימה HW */
+(function(){
+  var B='https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises/', ON=40, OFF=20, RND=3, K='aviel_homewo', KE='aviel_homewo_easy';
+  var HW=[
+    {n:'סקוואט',p:'Bodyweight_Squat',e:'ישיבה וקימה מכיסא'},
+    {n:'שכיבות סמיכה',p:'Pushups',e:'שכיבות סמיכה על הברכיים'},
+    {n:'מכרע לאחור',p:'Bodyweight_Walking_Lunge',t:'צעד אחורה, כל פעם רגל אחרת',e:'גשר ישבן',ep:'Butt_Lift_Bridge',why:'עדיף למי שכואבות הברכיים'},
+    {n:'פלאנק',p:'Plank',one:1,e:'פלאנק על הברכיים'}];
+  var easy=ls(KE,{})||{}, open=null;
+  function nm(i){ return easy[i]?HW[i].e:HW[i].n; }
+  function pic(i){ var x=HW[i], id=easy[i]&&x.ep?x.ep:x.p; return '<div class="exanim hmw-p">'+(x.one?'<img alt="" src="'+B+id+'/1.jpg">':'<img alt="" src="'+B+id+'/0.jpg"><img alt="" src="'+B+id+'/1.jpg">')+'</div>'; }
+  window.__homeWoDone=function(){ return ls(K,'')===TODAY; };
+  function repaint(){ try{ render(); }catch(e){} }
+  function close(){ if(!open) return; clearInterval(open.tm); try{ wakeOff(); }catch(e){} open.el.remove(); open=null; }
+  function list(){ var s=open.el.querySelector('.hmw-o'); s.innerHTML='<h2 id="hwT">אימון ביתי, 12 דקות</h2><p class="sub">בלי ציוד. 40 שניות עבודה, 20 שניות מנוחה, 3 סבבים.</p>'+HW.map(function(x,i){
+      return '<div class="hmw-r">'+pic(i)+'<div class="hmw-t"><b>'+esc(nm(i))+'</b><small>'+esc(easy[i]?(x.why||'גרסה קלה'):(x.t||''))+'</small><button type="button" class="hmw-e" data-e="'+i+'" aria-pressed="'+!!easy[i]+'">'+(easy[i]?'לחזור ל'+esc(x.n):'קל יותר: '+esc(x.e))+'</button></div></div>'; }).join('')+
+      '<button type="button" class="hmw-go" id="hwGo">להתחיל</button><button type="button" class="ghost" id="hwX">סגירה</button>';
+    s.querySelectorAll('[data-e]').forEach(function(b){ b.onclick=function(){ var i=+b.dataset.e; if(easy[i]) delete easy[i]; else easy[i]=1; lsSet(KE,easy); list(); var nb=s.querySelector('[data-e="'+i+'"]'); if(nb) nb.focus(); }; });
+    s.querySelector('#hwGo').onclick=run; s.querySelector('#hwX').onclick=close; }
+  function run(){ var ph=[{k:'ready',s:10,x:0,r:1}], i=0, left=10, end=Date.now()+10000, paused=false, spent=0, s=open.el.querySelector('.hmw-o');
+    for(var r=0;r<RND;r++) for(var x=0;x<HW.length;x++){ ph.push({k:'on',s:ON,x:x,r:r+1}); if(!(r===RND-1&&x===HW.length-1)) ph.push({k:'off',s:OFF,x:(x+1)%HW.length,r:x===HW.length-1?r+2:r+1}); }
+    try{ wakeOn(); }catch(e){} try{ var AC=window.AudioContext||window.webkitAudioContext; if(typeof ACX!=='undefined'){ if(AC&&!ACX) ACX=new AC(); if(ACX&&ACX.state==='suspended') ACX.resume(); } }catch(e){}
+    var snd=function(f,ms){ try{ beep(f,ms); }catch(e){} try{ if(navigator.vibrate) navigator.vibrate(f>1000?[60,60,120]:40); }catch(e){} };
+    s.innerHTML='<div class="hmw-ph" id="hwP" aria-live="polite"></div><div class="hmw-n num" id="hwN"></div><h2 id="hwT"></h2><div id="hwI"></div><div class="sub" id="hwS"></div><div class="hmw-bar" aria-hidden="true"><i id="hwB"></i></div><button type="button" class="hmw-go" id="hwGo">השהיה</button><button type="button" class="ghost" id="hwX">לסיים עכשיו</button>';
+    var q=function(id){ return s.querySelector('#'+id); }, GO=q('hwGo');
+    var show=function(){ var p=ph[i]; q('hwP').textContent=p.k==='ready'?'מתכוננים':p.k==='on'?'עובדים':'מנוחה'; q('hwP').className='hmw-ph '+p.k; q('hwT').textContent=(p.k==='on'?'':'הבא: ')+nm(p.x); q('hwI').innerHTML=pic(p.x); q('hwS').textContent='סבב '+p.r+' מתוך '+RND+', תרגיל '+(p.x+1)+' מתוך '+HW.length; q('hwB').style.width=Math.round(i/ph.length*100)+'%'; q('hwN').textContent=Math.ceil(left); };
+    var done=function(all){ if(!paused&&i<ph.length&&i>0) spent+=ph[i].s-Math.max(0,left); else if(paused&&i<ph.length&&i>0) spent+=ph[i].s-Math.max(0,left); var min=all?12:Math.round(spent/60); close();
+      if(min<3){ if(spent>0) toast('נעצר בהתחלה, לא נרשם'); return; }
+      lsSet(K,TODAY); repaint(); snd(1320,450); toast(all?'כל הכבוד, האימון הביתי נרשם':'נרשמו '+min+' דקות אימון ביתי');
+      api('cardio',{d:TODAY,min:min,type:'אימון ביתי',id:'hw'+Date.now()}).then(function(r){ if(r&&r.log&&D&&D.cardio) D.cardio.log=r.log; }).catch(function(e){ lsSet(K,''); repaint(); toast((e&&e.message)||'לא נשמר, אין חיבור',1); }); };
+    var next=function(){ if(i>0) spent+=ph[i].s; i++; if(i>=ph.length){ done(true); return; } left=ph[i].s; end=Date.now()+left*1000; snd(ph[i].k==='on'?1320:880,ph[i].k==='on'?350:200); show(); };
+    open.tm=setInterval(function(){ if(paused) return; left=(end-Date.now())/1000; if(left<=0){ next(); return; } var c=String(Math.ceil(left)); if(q('hwN').textContent!==c){ q('hwN').textContent=c; if(+c<=3) snd(700,90); } },100);
+    GO.onclick=function(){ if(paused){ paused=false; end=Date.now()+left*1000; GO.textContent='השהיה'; } else { left=Math.max(0,(end-Date.now())/1000); paused=true; GO.textContent='המשך'; } };
+    q('hwX').onclick=function(){ done(false); }; show(); GO.focus(); }
+  window.__homeWo=function(){ if(open) return; var el=document.createElement('div'); el.className='sheet'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-labelledby','hwT'); el.innerHTML='<div class="sheet-in hmw-o"></div>'; open={el:el,tm:null}; document.body.appendChild(el); list(); el.querySelector('#hwGo').focus(); };
+  var st=document.createElement('style'); st.textContent='.hmw-o{max-height:92vh;overflow-y:auto}.hmw-o h2{margin:0 0 4px}.hmw-o .sub{margin:0 0 12px}.hmw-r{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.hmw-r .hmw-p{flex:none;width:104px;height:78px;margin:0;border-radius:12px;overflow:hidden}.hmw-p img{object-fit:cover}.hmw-t{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.hmw-t b{font-size:17px}.hmw-t small{font-size:13px;color:var(--mute)}.hmw-t small:empty{display:none}.hmw-o .hmw-e{background:none;border:0;padding:8px 0;min-height:36px;width:auto;margin:0;color:var(--gold);font-size:14px;font-weight:600;text-align:start}.hmw-o .hmw-go{display:block;width:100%;height:54px;margin:14px 0 8px;border:0;border-radius:16px;background:var(--gold);color:var(--ink);font-size:17px;font-weight:700}.hmw-ph{text-align:center;font-size:16px;font-weight:700;color:var(--mute)}.hmw-ph.on{color:var(--gold)}.hmw-n{text-align:center;font-size:92px;font-weight:800;line-height:1.05}.hmw-n+h2{text-align:center}.hmw-n~.sub{text-align:center;margin:10px 0}.hmw-n~#hwI .hmw-p{width:100%;height:auto;aspect-ratio:3/2;border-radius:16px;overflow:hidden;margin:10px 0 0}.hmw-bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden}.hmw-bar i{display:block;height:100%;background:var(--gold)}#h2 .h2nogym{display:block;width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:var(--mute);font-size:15px;font-weight:600;cursor:pointer}#h2 .h2nogym:focus-visible,.hmw-o button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}'; document.head.appendChild(st);
 })();
 </script>
 <script>
